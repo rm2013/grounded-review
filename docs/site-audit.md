@@ -551,3 +551,13 @@ and `375` px unless noted):
 edge `375`, zero clipped header elements and zero page errors. Desktop captures
 were refreshed for all six pages too (`walkthrough.png`, `review-queue.png`,
 `rules.png`, `eval.png`, `audit-log.png`, `about.png`).
+
+**Live deployment verification** (`https://grounded-review.ssc-i.com`, commit
+`ac48536`, public read-only mode): the same 153 browser/HTTP checks passed
+online (153/153, exit 0) - `/api/health` reports `confidence_threshold: 0.9`
+and `public_mode: true`; the live Eval API includes the learning-split sweep
+and neutral walkthrough names; all six routes have unclipped headers at 1280,
+1024 and 375 px; all seven determinism cycles including R6 are visible; the
+Rules summary/evidence toggles/validator labels and the Walkthrough Start here
+panel render as specified; and public POST attempts return 403 without changing
+the live audit log.
