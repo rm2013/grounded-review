@@ -25,7 +25,6 @@ from app.extractors.mock import MockExtractor
 from app.metrics import (
     compute_field_metrics,
     determinism_share,
-    percentile_interval,
     routing_metrics,
     safe_div,
     wilson_interval,
@@ -64,31 +63,6 @@ def _normalized_prediction(field: str, raw: str | None) -> str | None:
     return normalized if normalized is not None else raw
 
 
-def _bootstrap_determinism(
-    per_record_rule_fields: list[int],
-    per_record_rule_correct: list[int],
-    *,
-    samples: int,
-    seed: int,
-) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
-    n = len(per_record_rule_fields)
-    if n == 0:
-        return None, None
-    rng = random.Random(seed)
-    shares: list[float | None] = []
-    accuracies: list[float | None] = []
-    for _ in range(samples):
-        rule_total = 0
-        rule_correct = 0
-        for _i in range(n):
-            idx = rng.randrange(n)
-            rule_total += per_record_rule_fields[idx]
-            rule_correct += per_record_rule_correct[idx]
-        shares.append(rule_total / (n * len(FIELDS)))
-        accuracies.append(rule_correct / rule_total if rule_total else None)
-    return percentile_interval(shares), percentile_interval(accuracies)
-
-
 def _format_drift_diagnostics(
     records: list[dict[str, Any]],
     per_record: dict[str, dict[str, Any]],
@@ -116,6 +90,7 @@ def _format_drift_diagnostics(
             "resolved_by_promoted_rule": 0,
             "rule_coverage_under_drift": None,
             "rule_coverage_under_drift_ci": None,
+            "interval_method": "wilson",
             "per_rule": [],
             "examples": [],
             "records_routed_to_review": 0,
@@ -185,23 +160,12 @@ def _format_drift_diagnostics(
     total_correct = sum(per_record_correct)
     total_slots = sum(per_record_slots)
     coverage = safe_div(total_correct, total_slots)
-    coverage_ci = None
-    if include_intervals and drift_records:
-        rng = random.Random(seed)
-        n = len(drift_records)
-        values = []
-        for _ in range(samples):
-            c = s = 0
-            for _i in range(n):
-                idx = rng.randrange(n)
-                c += per_record_correct[idx]
-                s += per_record_slots[idx]
-            values.append(c / s if s else None)
-        coverage_ci = percentile_interval(values)
+    coverage_ci = wilson_interval(total_correct, total_slots) if total_slots else None
 
     per_rule = []
     for rule in extraction_rules:
         a = per_rule_accum[rule["id"]]
+        ci = wilson_interval(a["correct"], a["slots"]) if a["slots"] else None
         per_rule.append(
             {
                 "rule_id": rule["id"],
@@ -210,7 +174,8 @@ def _format_drift_diagnostics(
                 "correct": a["correct"],
                 "slots": a["slots"],
                 "coverage": safe_div(a["correct"], a["slots"]),
-                "wilson_ci": wilson_interval(a["correct"], a["slots"]) if a["slots"] else None,
+                "coverage_ci": ci,
+                "wilson_ci": ci,
             }
         )
 
@@ -222,15 +187,41 @@ def _format_drift_diagnostics(
         "resolved_by_promoted_rule": total_correct,
         "rule_coverage_under_drift": coverage,
         "rule_coverage_under_drift_ci": coverage_ci,
-        "rule_coverage_under_drift_wilson_ci": wilson_interval(total_correct, total_slots)
-        if total_slots
-        else None,
-        "interval_method": "record_bootstrap",
+        "rule_coverage_under_drift_wilson_ci": coverage_ci,
+        "interval_method": "wilson",
         "records_routed_to_review": records_routed,
         "records_fell_back_to_model": records_fallback,
         "per_rule": per_rule,
         "examples": examples,
     }
+
+
+def _slice_diagnostics(
+    records: list[dict[str, Any]],
+    per_record: dict[str, dict[str, Any]],
+    slice_name: str,
+    *,
+    track_r6: bool = False,
+) -> dict[str, Any]:
+    subset = [r for r in records if r.get("slice") == slice_name]
+    ids = [r["record_id"] for r in subset]
+    routed = [rid for rid in ids if per_record[rid]["route"] == "human_review"]
+    silent = [rid for rid in ids if per_record[rid]["silent_error"]]
+    result: dict[str, Any] = {
+        "slice": slice_name,
+        "record_count": len(ids),
+        "record_ids": ids,
+        "routed_to_review": len(routed),
+        "auto_accepted": len(ids) - len(routed),
+        "silent_errors": len(silent),
+        "silent_error_record_ids": silent,
+    }
+    if track_r6:
+        detected = [rid for rid in ids if "R6" in per_record[rid]["rule_ids_fired"]]
+        result["detected_by_r6"] = len(detected)
+        result["missed_by_r6"] = len(ids) - len(detected)
+        result["detected_by_r6_record_ids"] = detected
+    return result
 
 
 def evaluate_system(
@@ -367,15 +358,10 @@ def evaluate_system(
 
     det = determinism_share(rule_fields, model_fields)
     rule_accuracy = safe_div(rule_fields_correct, rule_fields)
-    det_share_ci = None
-    rule_accuracy_ci = None
-    if include_intervals:
-        det_share_ci, rule_accuracy_ci = _bootstrap_determinism(
-            per_record_rule_fields,
-            per_record_rule_correct,
-            samples=samples,
-            seed=seed,
-        )
+    # Item 2: proportions use Wilson (not bootstrap), including determinism
+    # share and rule-resolved accuracy.
+    det_share_ci = wilson_interval(rule_fields, rule_fields_total) if include_intervals else None
+    rule_accuracy_ci = wilson_interval(rule_fields_correct, rule_fields) if include_intervals else None
 
     drift = _format_drift_diagnostics(
         records,
@@ -384,6 +370,10 @@ def evaluate_system(
         samples=samples,
         seed=seed,
         include_intervals=include_intervals,
+    )
+    residual = _slice_diagnostics(records, per_record, "residual_unruleable")
+    r6_format_drift = _slice_diagnostics(
+        records, per_record, "r6_format_drift", track_r6=True
     )
 
     return {
@@ -421,10 +411,12 @@ def evaluate_system(
             "rule_fields_correct": rule_fields_correct,
             "rule_resolved_accuracy": rule_accuracy,
             "rule_resolved_accuracy_ci": rule_accuracy_ci,
-            "interval_method": "record_bootstrap",
+            "interval_method": "wilson",
             "by_field": determinism_by_field,
         },
         "format_drift": drift,
+        "residual": residual,
+        "r6_format_drift": r6_format_drift,
         "records": per_record,
     }
 

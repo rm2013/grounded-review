@@ -1,22 +1,31 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Juniper Ridge Foods Inc. and Meridian Sample Bank
-Dated as of January 20, 2026
+Kestrel Point Diagnostics LLC and Meridian Sample Bank
+Dated as of January 10, 2026
 
-Summary Table
-| Term | Value |
-| --- | --- |
-| Borrower | Juniper Ridge Foods Inc. |
-| Facility Amount | US$ 59,500,000 |
-| Currency | US$ |
-| Maturity Date | 2030-12-31 |
-| Interest Rate Margin | 3.75% per annum |
-| Financial Covenant Leverage Maximum | 3.50x |
-| Governing Law | California |
+Section 1.01 Parties
+Borrower: Kestrel Point Diagnostics LLC
+
+Section 2.01 Facility and Currency
+Facility Amount: USD 70,000,000
+Currency: USD
+
+Section 3.01 Maturity
+Maturity Date: 2032-01-15
+
+Section 4.01 Interest
+Interest Rate Margin: 3.75% per annum
+
+Section 5.02 Financial Covenants
+Financial Covenant Leverage Maximum: 3.50x
+Following the first anniversary of the Closing Date, the financial covenant steps down to 3.25x and that reduced level has become effective.
+
+Section 8.01 Governing Law
+Governing Law: Oregon
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Juniper Ridge Foods Inc. shall deliver to Meridian Sample Bank the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Kestrel Point Diagnostics LLC shall deliver to Meridian Sample Bank the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -30,9 +39,9 @@ Section 9.03 Preservation of Records and Audit Cooperation
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Juniper Ridge Foods Inc.
+Kestrel Point Diagnostics LLC
 By: /s/ Synthetic Authorized Officer
 Meridian Sample Bank
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 8946]
+[End of synthetic excerpt 1108]

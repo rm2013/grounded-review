@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPost } from '../api.js';
 import {
+  AboutNumbers,
   DocumentPanel,
   ErrorBox,
   FieldTable,
@@ -9,7 +10,7 @@ import {
   RuleChip,
   StatusBadge,
 } from '../components/Common.jsx';
-import { displayTimestamp, short } from '../format.js';
+import { displayUtcTimestamp, short } from '../format.js';
 
 const ACTIONS = [
   { value: 'accept', label: 'Accept extracted value' },
@@ -28,6 +29,7 @@ export default function ReviewQueuePage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [submission, setSubmission] = useState(null);
+  const [sandboxPreview, setSandboxPreview] = useState(null);
   const [reloadTick, setReloadTick] = useState(0);
 
   const loadQueue = () => {
@@ -54,6 +56,7 @@ export default function ReviewQueuePage() {
     setDetailError(null);
     setDetail(null);
     setSubmitError(null);
+    setSandboxPreview(null);
     apiGet(`/api/records/${encodeURIComponent(selectedId)}`)
       .then((data) => {
         if (cancelled) return;
@@ -88,6 +91,7 @@ export default function ReviewQueuePage() {
   const selectRecord = (recordId) => {
     if (recordId === selectedId) return;
     setSubmission(null);
+    setSandboxPreview(null);
     setSelectedId(recordId);
   };
 
@@ -128,6 +132,61 @@ export default function ReviewQueuePage() {
         fieldDecisions[f.field] = { action: 'accept' };
       }
     }
+
+    if (queueData.public_mode) {
+      // Visitor sandbox: build the audit event entirely in the browser. This
+      // branch returns before any fetch/apiPost, so there is no server write.
+      const beforeValues = {};
+      const afterValues = {};
+      const changedFields = {};
+      Object.values(detail.fields).forEach((f) => {
+        const choice = fieldDecisions[f.field];
+        beforeValues[f.field] = f.value;
+        let next = null;
+        if (choice.action === 'accept') next = f.value;
+        else if (choice.action === 'edit') next = choice.value;
+        else if (choice.action === 'not_stated') next = null;
+        afterValues[f.field] = next;
+        if (next !== f.value) {
+          changedFields[f.field] = { before: f.value, after: next };
+        }
+      });
+      const actionParts = [];
+      let remaining = 0;
+      Object.values(detail.fields).forEach((f) => {
+        const choice = fieldDecisions[f.field];
+        if (choice.action === 'accept') remaining += 1;
+        else if (choice.action === 'edit') actionParts.push(`edited ${f.field} to '${choice.value}'`);
+        else if (choice.action === 'not_stated') {
+          actionParts.push(`marked ${f.field} as not stated in document`);
+        }
+      });
+      if (actionParts.length === 0) {
+        actionParts.push('accepted all extracted values');
+      } else if (remaining > 0) {
+        actionParts.push(`accepted remaining ${remaining} fields`);
+      }
+      setSandboxPreview({
+        event_type: 'reviewer_decision',
+        timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+        record_id: detail.record_id,
+        title: detail.title,
+        route: 'human_review',
+        rule_ids_fired: detail.rule_ids_fired,
+        reviewer: reviewer.trim() || 'sandbox-visitor',
+        reviewer_action: actionParts.join('; '),
+        before_values: beforeValues,
+        after_values: afterValues,
+        changed_fields: changedFields,
+        system_generated: false,
+        origin: 'visitor_sandbox_client_only',
+        persisted: false,
+        note: 'Preview generated in the browser only. Nothing was sent to the server and shared state is unchanged.',
+      });
+      setSubmitError(null);
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -166,25 +225,23 @@ export default function ReviewQueuePage() {
           evidence gap and the source document, then accept, edit, or mark a field “not stated in
           document”.
         </p>
-        {queueData.dataset ? <div className="dataset-line">{queueData.dataset.label}</div> : null}
-        <div className="dataset-line dataset-note">
-          Live reviews on this set write to the audit log only. They never feed corrections, clustering or
-          rule promotion; those come from the scripted synthetic reviewer on the benchmark learning split.
-        </div>
       </div>
 
-      {queueData.public_mode ? (
-        <div className="notice-strip notice-good" role="status">
-          <strong>Public read-only mode.</strong> Visitor review actions are disabled on this deployment and
-          do not change shared state. You can still inspect the flagged records, evidence gaps and source
-          documents.
-        </div>
-      ) : null}
+      <AboutNumbers
+        items={[
+          queueData.dataset?.label,
+          'The default extractor is a deterministic mock. This page uses the 40-record walkthrough set; it is disjoint from the 300-record benchmark.',
+          'Live reviews on this set write to the audit log only. They never feed corrections, clustering or rule promotion; those come from the scripted synthetic reviewer on the benchmark learning split.',
+          queueData.public_mode
+            ? 'Public read-only mode: visitor actions are disabled and do not change shared state. Use the client-side visitor sandbox below to preview an audit event without any server write.'
+            : 'Submitting writes one reviewer-decision audit event with before/after values.',
+        ]}
+      />
 
       {rejectedSubmission ? (
         <div className="success-box" role="status">
           <strong>Review submitted for {submission.title} ({submission.record_id}).</strong> The decision was
-          written to the audit log at {displayTimestamp(submission.audit_entry.timestamp)}. Select another
+          written to the audit log at {displayUtcTimestamp(submission.audit_entry.timestamp)}. Select another
           record to continue.
         </div>
       ) : null}
@@ -260,13 +317,6 @@ export default function ReviewQueuePage() {
               <h3>Extracted fields and evidence</h3>
               <FieldTable fields={detail.fields} threshold={detail.validation.threshold} />
 
-              {queueData.public_mode && !isSubmitted ? (
-                <div className="notice-strip">
-                  <strong>Read-only public demo.</strong> The review form is disabled. The API rejects
-                  visitor review submissions with HTTP 403, and live corrections never feed rule promotion.
-                </div>
-              ) : null}
-
               {isSubmitted ? (
                 <div className="success-box" role="status">
                   <h3>Decision recorded</h3>
@@ -274,7 +324,7 @@ export default function ReviewQueuePage() {
                     <strong>{submission.review.reviewer_action}</strong>
                   </p>
                   <p className="muted">
-                    Reviewer: {submission.review.reviewer} · {displayTimestamp(submission.audit_entry.timestamp)} ·
+                    Reviewer: {submission.review.reviewer} · {displayUtcTimestamp(submission.audit_entry.timestamp)} ·
                     audit event: <code>{submission.audit_entry.event_type}</code>
                   </p>
                   <div className="mini-table-wrap" tabIndex={0}>
@@ -303,14 +353,23 @@ export default function ReviewQueuePage() {
                     </table>
                   </div>
                 </div>
-              ) : queueData.public_mode ? null : (
+              ) : (
                 <form className="review-form" onSubmit={submit}>
-                  <h3>Reviewer decision</h3>
+                  <h3>
+                    {queueData.public_mode ? 'Visitor sandbox - preview audit event' : 'Reviewer decision'}
+                    {queueData.public_mode ? (
+                      <span className="badge badge-amber" style={{ marginLeft: '8px' }}>
+                        CLIENT-SIDE ONLY · NO SERVER WRITE
+                      </span>
+                    ) : null}
+                  </h3>
                   <p className="muted small">
                     Every field flagged by a rule has <strong>no default action</strong> - you must choose
                     accept, edit, or “not stated in document”. Non-flagged fields default to accept, and you
-                    may still change them. Submitting writes a reviewer-decision audit event; this live review
-                    never feeds rule promotion.
+                    may still change them.{' '}
+                    {queueData.public_mode
+                      ? 'In this public demo the form never calls the API: it builds a preview audit event in your browser only. The shared audit log and rule state stay unchanged.'
+                      : 'Submitting writes one reviewer-decision audit event with before/after values; live reviews never feed rule promotion.'}
                   </p>
                   <div className="reviewer-row">
                     <label htmlFor="reviewer-name">Reviewer</label>
@@ -423,14 +482,34 @@ export default function ReviewQueuePage() {
                   ) : null}
                   <div className="form-actions">
                     <button type="submit" className="btn btn-primary" disabled={submitting}>
-                      {submitting ? 'Submitting…' : 'Submit review decision'}
+                      {submitting
+                        ? 'Preparing…'
+                        : queueData.public_mode
+                          ? 'Preview audit event (no server write)'
+                          : 'Submit review decision'}
                     </button>
                     <span className="muted small">
-                      Writes one reviewer-decision audit event with before/after values.
+                      {queueData.public_mode
+                        ? 'Client-side preview only: no HTTP request, no shared-state change.'
+                        : 'Writes one reviewer-decision audit event with before/after values.'}
                     </span>
                   </div>
                 </form>
               )}
+
+              {queueData.public_mode && sandboxPreview ? (
+                <div className="success-box sandbox-preview" role="status">
+                  <h3>
+                    Sandbox audit preview{' '}
+                    <span className="badge badge-amber">NOT SENT · CLIENT-SIDE ONLY</span>
+                  </h3>
+                  <p>
+                    No server request was made. This event exists only in this browser tab; the shared audit
+                    log and rule state are unchanged.
+                  </p>
+                  <pre className="sandbox-json">{JSON.stringify(sandboxPreview, null, 2)}</pre>
+                </div>
+              ) : null}
 
               <DocumentPanel document={detail.document} title="Source document" defaultOpen />
             </>

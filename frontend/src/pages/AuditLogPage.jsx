@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet } from '../api.js';
 import {
+  AboutNumbers,
   AuditChanges,
   ErrorBox,
   EventTypeBadge,
@@ -54,23 +55,19 @@ export default function AuditLogPage() {
           at routing time; a separate <strong>decision</strong> event records the reviewer action (or the
           deterministic auto-accept) with before and after values.
         </p>
-        {data.dataset ? <div className="dataset-line">{data.dataset.label}</div> : null}
-        <div className="dataset-line dataset-note">
-          Benchmark records are never written to this audit log; benchmark evaluation runs do not create
-          runtime audit events.
-        </div>
-        {data.public_mode ? (
-          <div className="dataset-line dataset-note">
-            Public read-only mode: visitor review actions are disabled and cannot change this log.
-          </div>
-        ) : null}
       </div>
 
-      <div className="notice-strip">
-        <strong>Seeded entries are system-generated.</strong> Seeded audit events use the fixed seed clock
-        <code> 2026-02-14T09:00:00Z</code> and <code>origin: seeded_system</code>. New review events use
-        the current UTC time and <code>origin: runtime</code>.
-      </div>
+      <AboutNumbers
+        items={[
+          data.dataset?.label,
+          'Seeded entries are system-generated: fixed seed clock 2026-02-14T09:00:00Z, origin seeded_system. New runtime review events use current UTC time and origin runtime.',
+          `Audit source: ${data.audit_source || 'runtime'} · all timestamps are displayed in UTC.`,
+          'Benchmark records are never written to this audit log; benchmark evaluation runs do not create runtime audit events.',
+          data.public_mode
+            ? 'Public read-only mode: visitor review actions are disabled and cannot change this log.'
+            : null,
+        ]}
+      />
 
       <div className="toolbar">
         {FILTERS.map((f) => (

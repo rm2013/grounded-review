@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import WalkthroughPage from './pages/WalkthroughPage.jsx';
 import ReviewQueuePage from './pages/ReviewQueuePage.jsx';
 import RulesPage from './pages/RulesPage.jsx';
 import EvalPage from './pages/EvalPage.jsx';
 import AuditLogPage from './pages/AuditLogPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
 
 const NAV = [
   { to: '/', label: 'Walkthrough', end: true },
@@ -15,6 +16,8 @@ const NAV = [
 ];
 
 const SITE_URL = 'https://grounded-review.ssc-i.com';
+const GITHUB_URL = 'https://github.com/rm2013/grounded-review';
+const CASE_NOTE_URL = `${GITHUB_URL}/blob/main/docs/case-note.md`;
 
 const ROUTE_META = {
   '/': {
@@ -25,7 +28,7 @@ const ROUTE_META = {
   '/review': {
     title: 'Review queue · grounded-review',
     description:
-      'Synthetic review queue: inspect flagged fields, evidence gaps and source spans, then choose an explicit decision.',
+      'Synthetic review queue: inspect flagged fields, evidence gaps and source spans, then choose an explicit decision or preview a client-side visitor sandbox decision.',
   },
   '/rules': {
     title: 'Rules · grounded-review',
@@ -35,12 +38,17 @@ const ROUTE_META = {
   '/eval': {
     title: 'Evaluation · grounded-review',
     description:
-      'Held-out benchmark evaluation: field P/R/F1, routing confusion matrix, silent errors, format drift and PR curve.',
+      'Held-out benchmark evaluation: field P/R/F1, routing confusion matrix, review rate, silent errors, format drift and PR curve.',
   },
   '/audit': {
     title: 'Audit log · grounded-review',
     description:
       'Append-only synthetic audit log of routing events, auto-accept decisions and reviewer decisions.',
+  },
+  '/about': {
+    title: 'About · grounded-review',
+    description:
+      'About grounded-review: a synthetic demo of deterministic evidence routing, guarded rule promotion and public read-only evaluation.',
   },
 };
 
@@ -81,18 +89,25 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className="synthetic-banner" aria-label="Synthetic demo notice">
-        <strong>SYNTHETIC DEMO - NOT REAL DATA</strong>
-        <span>
-          Fictional companies, generated credit-agreement excerpts and synthetic demo results only.
-        </span>
-      </aside>
       <header className="app-header">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">GR</div>
-          <div>
-            <div className="brand-name">grounded-review</div>
-            <div className="brand-sub">Evidence routing and a guarded learning loop for credit-agreement extraction</div>
+        <div className="header-top">
+          <div className="brand">
+            <div className="brand-mark" aria-hidden="true">GR</div>
+            <div>
+              <div className="brand-name">grounded-review</div>
+              <div className="brand-sub">Evidence routing and a guarded learning loop for credit-agreement extraction</div>
+            </div>
+          </div>
+          <div className="header-actions">
+            <div className="synthetic-banner" aria-label="Synthetic demo notice">
+              <strong>SYNTHETIC DEMO - NOT REAL DATA</strong>
+            </div>
+            <div className="header-links" aria-label="Project links">
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>
+              <a href={CASE_NOTE_URL} target="_blank" rel="noreferrer">Case note</a>
+              <Link to="/about">About</Link>
+              <a href="https://ssc-i.com/" target="_blank" rel="noreferrer">SSC-i</a>
+            </div>
           </div>
         </div>
         <nav className="main-nav" aria-label="Main navigation">
@@ -115,6 +130,7 @@ export default function App() {
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/eval" element={<EvalPage />} />
           <Route path="/audit" element={<AuditLogPage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

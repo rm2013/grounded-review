@@ -1,12 +1,51 @@
 import React from 'react';
 import {
   STATUS_LABEL,
-  displayTimestamp,
+  displayUtcTimestamp,
   fmt,
   fmtCI,
   ruleShort,
   short,
 } from '../format.js';
+
+export const BOOT_TIP =
+  '95% interval from seeded record-level bootstrap (1,000 resamples, seed 20260214).';
+export const WILSON_TIP = '95% Wilson score interval for a pooled proportion.';
+
+export function BootTag() {
+  return (
+    <abbr className="ci-tag" title={BOOT_TIP}>
+      [BOOT]
+    </abbr>
+  );
+}
+
+export function WilsonTag() {
+  return (
+    <abbr className="ci-tag" title={WILSON_TIP}>
+      [WILSON]
+    </abbr>
+  );
+}
+
+export function AboutNumbers({ items, defaultOpen = false }) {
+  const clean = (items || []).filter(Boolean);
+  return (
+    <details className="about-numbers" open={defaultOpen || undefined}>
+      <summary>
+        About these numbers
+        <span className="about-numbers-hint">dataset · intervals · scope</span>
+      </summary>
+      <div className="about-numbers-body">
+        {clean.map((item, index) => (
+          <div key={index} className="about-numbers-item">
+            {item}
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 export function Loading({ label = 'Loading…' }) {
   return <div className="state-box">{label}</div>;
@@ -330,5 +369,5 @@ export function AuditChanges({ entry }) {
 }
 
 export function Time({ value }) {
-  return <time title={value || ''}>{displayTimestamp(value)}</time>;
+  return <time title={value || ''}>{displayUtcTimestamp(value)}</time>;
 }

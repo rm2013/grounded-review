@@ -6,6 +6,7 @@ rules are applied later by rules_engine, not here.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -113,8 +114,31 @@ class MockExtractor:
         # Longest first avoids a shorter label shadowing a longer one.
         return sorted(dict.fromkeys(base), key=len, reverse=True)
 
-    def _confidence(self, quote: str) -> float:
-        return self.ambiguous_confidence if self.ambiguous_re.search(quote) else self.base_confidence
+    # Deterministic per-field offsets plus a stable hash-based jitter make the
+    # mock confidence realistic rather than one constant for every field.
+    FIELD_CONFIDENCE_OFFSETS: dict[str, float] = {
+        "borrower_name": -0.02,
+        "facility_amount": -0.01,
+        "currency": 0.01,
+        "maturity_date": -0.02,
+        "interest_rate_margin": -0.01,
+        "governing_law": -0.05,
+        "financial_covenant_leverage_max": -0.03,
+    }
+
+    def _confidence(self, field: str, quote: str) -> float:
+        if self.ambiguous_re.search(quote):
+            return self.ambiguous_confidence
+        digest = int(
+            hashlib.sha256(f"{field}|{quote}".encode("utf-8")).hexdigest()[:8], 16
+        )
+        jitter = ((digest % 9) - 4) * 0.01
+        value = (
+            self.base_confidence
+            + self.FIELD_CONFIDENCE_OFFSETS.get(field, 0.0)
+            + jitter
+        )
+        return round(max(0.84, min(0.99, value)), 2)
 
     def _matches_for(self, field: str, document: str) -> list[dict[str, Any]]:
         found: list[dict[str, Any]] = []
@@ -134,7 +158,7 @@ class MockExtractor:
                     {
                         "start": match.start("value"),
                         "value": raw,
-                        "confidence": self._confidence(quote),
+                        "confidence": self._confidence(field, quote),
                         "source_span": {
                             "quote": quote,
                             "section": section_for(document, match.start("value")),

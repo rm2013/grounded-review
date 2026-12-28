@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPost } from '../api.js';
-import { ErrorBox, Loading } from '../components/Common.jsx';
+import { AboutNumbers, BootTag, ErrorBox, Loading } from '../components/Common.jsx';
 import { FIELD_LABELS, fmt, fmtCI, pct, pctCI } from '../format.js';
 
 function DecisionBadge({ decision }) {
@@ -133,7 +133,7 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
         <div><span>Support (fires / required)</span><strong>{held.fires ?? 'undefined'} / {minSupport}</strong></div>
         <div><span>Learning fires / correct</span><strong>{learn.fires ?? 'undefined'} / {learn.correct ?? 'undefined'}</strong></div>
         <div><span>Learning precision</span><strong>{fmtCI(learn.precision, learn.precision_ci)}</strong></div>
-        <div><span>Micro-F1 before → after [boot]</span><strong>{fmtCI(ev.before?.micro_f1, ev.before?.micro_f1_ci)} → {fmtCI(ev.after?.micro_f1, ev.after?.micro_f1_ci)}</strong></div>
+        <div><span>Micro-F1 before → after <BootTag /></span><strong>{fmtCI(ev.before?.micro_f1, ev.before?.micro_f1_ci)} → {fmtCI(ev.after?.micro_f1, ev.after?.micro_f1_ci)}</strong></div>
         <div><span>Routing recall before → after [Wilson]</span><strong>{fmtCI(ev.before?.routing_recall, ev.before?.routing_recall_ci)} → {fmtCI(ev.after?.routing_recall, ev.after?.routing_recall_ci)}</strong></div>
         <div><span>Determinism before → after</span><strong>{pctCI(ev.before?.determinism_share, ev.before?.determinism_share_ci)} → {pctCI(ev.after?.determinism_share, ev.after?.determinism_share_ci)}</strong></div>
       </div>
@@ -228,8 +228,8 @@ function DeterminismChart({ cycles }) {
       <p className="chart-caption">
         Determinism share = fields resolved by enabled promoted rules ÷ all benchmark held-out field
         slots (110 × 7 = 770). Axis top: {pct(axisMax, 0)}. A rejected candidate leaves the bar flat; R6
-        is a routing validator and does not change this share. Intervals are seeded record-level bootstrap
-        95%. All values are synthetic demo results.
+        is a routing validator and does not change this share. Determinism-share intervals are Wilson 95%.
+        All values are synthetic demo results.
       </p>
     </div>
   );
@@ -285,43 +285,29 @@ export default function RulesPage() {
           does not regress a previously correct record. Promoted rules shift fields out of the probabilistic
           extractor; R6 is a promoted routing validator and does not change determinism share.
         </p>
-        {data.dataset_label ? <div className="dataset-line">{data.dataset_label}</div> : null}
-        <div className="dataset-line dataset-note">
-          Corrections come only from the benchmark learning split via the scripted synthetic reviewer.
-          Live reviews on the 40-record walkthrough set write to the audit log only and never affect
-          promotion. Benchmark checksum: <code>{data.benchmark_checksum || 'not generated'}</code>
-        </div>
       </div>
 
-      {data.public_mode ? (
-        <div className="notice-strip notice-good" role="status">
-          <strong>Public read-only mode.</strong> Visitor rule toggles are disabled on this deployment and do
-          not change shared state.
-        </div>
-      ) : null}
-
-      <div className="notice-strip">
-        <strong>Synthetic demo results.</strong> Corrections and candidate rules come only from the
-        300-record benchmark learning split (190 records). Rule precision, coverage, support, micro-F1 and
-        routing recall below are measured on the 110-record benchmark held-out split. Extraction-rule gates:
-        precision ≥ {data.min_rule_precision.toFixed(2)} · support ≥ {data.min_rule_support} fires · cluster
-        threshold {data.cluster_threshold}. R6 validator gate: ≥ 10 held-out flags · routing recall rises or
-        holds · routing precision ≥ {data.r6_min_routing_precision.toFixed(2)} · newly routed clean records ≤{' '}
-        {data.r6_fp_budget}. Intervals: Wilson 95% for pooled proportions; seeded record-level bootstrap 95%
-        for F1, F2, macro averages and determinism share.
-      </div>
-
-      {data.live_drift.differs ? (
-        <div className="drift-banner" role="status">
-          <strong>Live rule toggles differ from the reproducible baseline.</strong> {data.live_drift.banner}
-        </div>
-      ) : (
-        <div className="notice-strip notice-good">
-          <strong>Live rules match the reproducible learning baseline.</strong> Live registry version{' '}
-          {data.live_registry_version} ({data.live_ruleset_label}). Use the toggle on a promoted rule to
-          simulate a rollback and see this banner appear.
-        </div>
-      )}
+      <AboutNumbers
+        defaultOpen={data.live_drift.differs}
+        items={[
+          data.dataset_label,
+          `Synthetic demo results. Corrections and candidate rules come only from the 300-record benchmark learning split (190 records) via the scripted synthetic reviewer. Rule precision, coverage, support, micro-F1 and routing recall are measured on the 110-record held-out split.`,
+          `Extraction-rule gates: precision ≥ ${data.min_rule_precision.toFixed(2)} · support ≥ ${data.min_rule_support} fires · cluster threshold ${data.cluster_threshold} · routing recall does not drop · no correct record regresses. R6 validator gate: ≥ 10 held-out flags · routing recall rises or holds · routing precision ≥ ${data.r6_min_routing_precision.toFixed(2)} · newly routed clean records ≤ ${data.r6_fp_budget}.`,
+          'Intervals: Wilson 95% for every proportion (rule precision/coverage, routing precision/recall/accuracy, determinism share, rule-resolved accuracy); seeded record-level bootstrap 95% for F1, F2 and macro averages, with point-inclusive endpoints and Clopper-Pearson fallback if degenerate.',
+          'Live reviews on the 40-record walkthrough set write to the audit log only and never affect promotion. Validators (R6) do not change determinism share.',
+          `Benchmark checksum: ${data.benchmark_checksum || 'not generated'}. Live registry version ${data.live_registry_version} (${data.live_ruleset_label}).`,
+          data.public_mode
+            ? 'Public read-only mode: visitor rule toggles are disabled on this deployment and do not change shared state.'
+            : null,
+          data.live_drift.differs ? (
+            <>
+              <strong>Live rule toggles differ from the reproducible baseline.</strong> {data.live_drift.banner}
+            </>
+          ) : (
+            'Live rules match the reproducible learning baseline. Use the toggle on a promoted rule to simulate a rollback and see the drift banner appear.'
+          ),
+        ]}
+      />
 
       {toggleError ? <div className="inline-error" role="alert">{toggleError}</div> : null}
 
@@ -337,14 +323,14 @@ export default function RulesPage() {
           <div className="metric-sub">Kept for evidence; never applied. Includes insufficient-support and bad-precision cases.</div>
         </div>
         <div className="metric-card metric-blue">
-          <div className="metric-label">Live determinism share [boot]</div>
+          <div className="metric-label">Live determinism share <BootTag /></div>
           <div className="metric-values"><span className="metric-after">{pctCI(det.share, det.share_ci)}</span></div>
           <div className="metric-sub">
             {det.resolved_by_rule} of {det.total_fields} fields · model {det.resolved_by_model} · validators do not count
           </div>
         </div>
         <div className="metric-card metric-amber">
-          <div className="metric-label">Rule-resolved accuracy [boot]</div>
+          <div className="metric-label">Rule-resolved accuracy <BootTag /></div>
           <div className="metric-values"><span className="metric-after">{fmtCI(det.rule_resolved_accuracy, det.rule_resolved_accuracy_ci)}</span></div>
           <div className="metric-sub">
             {det.rule_fields_correct} correct of {det.resolved_by_rule} rule-resolved fields

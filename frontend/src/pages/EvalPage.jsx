@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { apiGet } from '../api.js';
 import {
+  AboutNumbers,
+  BootTag,
   ConfusionMatrix,
   ErrorBox,
   Loading,
   RuleDecisionList,
+  WilsonTag,
 } from '../components/Common.jsx';
 import PrCurve from '../components/PrCurve.jsx';
 import { FIELD_LABELS, delta, fmt, fmtCI, pct, pctCI } from '../format.js';
@@ -110,9 +113,8 @@ function FormatDriftSection({ drift, intervalNote }) {
         <strong>Rule coverage under drift</strong> = correct fires by promoted extraction rules on the
         held-out format-drift slice ÷ gold-positive drift field slots targeted by those rules.{' '}
         <strong>Point: {fmtCI(drift.rule_coverage_under_drift, drift.rule_coverage_under_drift_ci)}</strong>{' '}
-        ({drift.resolved_by_promoted_rule}/{drift.targeted_slots} slots; seeded record bootstrap;
-        Wilson approx {fmtCI(drift.rule_coverage_under_drift, drift.rule_coverage_under_drift_wilson_ci)}).
-        Drift slice: {drift.record_count} records; routed to review:{' '}
+        ({drift.resolved_by_promoted_rule}/{drift.targeted_slots} slots; Wilson 95% interval on drift
+        field slots). Drift slice: {drift.record_count} records; routed to review:{' '}
         <strong>{drift.records_routed_to_review}</strong>; fell back to model:{' '}
         <strong>{drift.records_fell_back_to_model}</strong>.
       </div>
@@ -125,7 +127,7 @@ function FormatDriftSection({ drift, intervalNote }) {
               <th>Drift fires</th>
               <th>Drift slots</th>
               <th>Correct fires</th>
-              <th>Coverage under drift [Wilson approx]</th>
+              <th>Coverage under drift <WilsonTag /></th>
             </tr>
           </thead>
           <tbody>
@@ -241,67 +243,77 @@ export default function EvalPage() {
           Every number below is a <strong>synthetic demo result</strong> computed on the 300-record
           benchmark held-out split: {data.evaluation_split.count} records,{' '}
           {data.evaluation_split.field_slots} field slots. The 190 benchmark learning records and the
-          disjoint 40-record walkthrough set never enter these evaluations.
+          disjoint 40-record walkthrough set never enter these evaluations. The default extractor is a
+          deterministic mock: these metrics show workflow mechanics and learning-loop guardrails, not LLM
+          extraction quality.
         </p>
-        <DatasetLine label={data.dataset_label} />
       </div>
 
-      <div className="notice-strip">
-        <strong>Synthetic demo results.</strong> {data.split_note}
-      </div>
-      <div className="dataset-line dataset-note">
-        The default extractor is a deterministic mock. These metrics show workflow mechanics and the
-        learning-loop guardrails, not LLM extraction quality.
-      </div>
+      <AboutNumbers
+        defaultOpen={votes.differs || (report && !report.live_state_overwritten)}
+        items={[
+          data.dataset_label,
+          `Synthetic demo results. ${data.split_note}`,
+          data.interval_note,
+          data.public_mode
+            ? 'Public read-only mode: visitor actions are disabled; evaluation and rule state are read-only on this deployment.'
+            : null,
+          votes.differs ? (
+            <>
+              <strong>Live rule state differs from the reproducible learning baseline.</strong> {votes.banner}
+            </>
+          ) : null,
+          report && !report.live_state_overwritten ? (
+            <>
+              <strong>The latest learn report has not been applied to live state.</strong> The “After
+              learning” columns reflect the live state; run <code>make learn RESET=1</code> to apply the
+              report’s accepted mock config and promoted rules.
+            </>
+          ) : null,
+        ]}
+      />
 
-      {data.public_mode ? (
-        <div className="notice-strip notice-good" role="status">
-          <strong>Public read-only mode.</strong> Visitor actions are disabled; evaluation and rule state are
-          read-only on this deployment.
-        </div>
-      ) : null}
-
-      {votes.differs ? (
-        <div className="drift-banner" role="status">
-          <strong>Live rule state differs from the reproducible learning baseline.</strong> {votes.banner}
-        </div>
-      ) : null}
-
-      {report && !report.live_state_overwritten ? (
-        <div className="drift-banner">
-          <strong>The latest learn report has not been applied to live state.</strong> The “After learning”
-          columns reflect the live state; run <code>make learn RESET=1</code> to apply the report’s accepted
-          mock config and promoted rules.
-        </div>
-      ) : null}
-
-      <div className="metric-grid">
+      <div className="metric-grid metric-grid-6">
         <MetricCard
-          label="Micro-F1 (field extraction)"
+          label={<>Micro-F1 (field extraction) <BootTag /></>}
           before={fmtCI(bfm.micro.f1, bfm.micro.f1_ci)}
           after={fmtCI(afm.micro.f1, afm.micro.f1_ci)}
-          sub={`Change ${delta(bfm.micro.f1, afm.micro.f1)} · interval: seeded record-level bootstrap`}
+          sub={`Change ${delta(bfm.micro.f1, afm.micro.f1)} · seeded record-level bootstrap`}
           tone="teal"
         />
         <MetricCard
-          label="Routing recall (safety)"
+          label={<>Routing recall (safety) <WilsonTag /></>}
           before={fmtCI(before.routing.recall, before.routing.recall_ci)}
           after={fmtCI(after.routing.recall, after.routing.recall_ci)}
-          sub={`F2 ${fmtCI(before.routing.f2, before.routing.f2_ci)} → ${fmtCI(after.routing.f2, after.routing.f2_ci)} · Wilson for recall`}
+          sub={`F2 ${fmtCI(before.routing.f2, before.routing.f2_ci)} → ${fmtCI(after.routing.f2, after.routing.f2_ci)}`}
           tone="amber"
+        />
+        <MetricCard
+          label={<>Review rate <WilsonTag /></>}
+          before={fmtCI(before.routing.review_rate, before.routing.review_rate_ci)}
+          after={fmtCI(after.routing.review_rate, after.routing.review_rate_ci)}
+          sub={`${before.routing.review_count} of ${before.routing.total} held-out records routed → ${after.routing.review_count} of ${after.routing.total}`}
+          tone="blue"
+        />
+        <MetricCard
+          label={<>Routing precision <WilsonTag /></>}
+          before={fmtCI(before.routing.precision, before.routing.precision_ci)}
+          after={fmtCI(after.routing.precision, after.routing.precision_ci)}
+          sub={`TP / (TP + FP): ${before.routing.tp}/${before.routing.tp + before.routing.fp} → ${after.routing.tp}/${after.routing.tp + after.routing.fp}`}
+          tone="blue"
         />
         <MetricCard
           label="Silent errors (auto-accepted with a wrong value)"
           before={`${before.silent_errors.count} of ${before.silent_errors.heldout_records}`}
           after={`${after.silent_errors.count} of ${after.silent_errors.heldout_records}`}
-          sub={`Held-out rate ${pctCI(before.silent_errors.rate, before.silent_errors.rate_ci)} → ${pctCI(after.silent_errors.rate, after.silent_errors.rate_ci)} · secondary among auto-accepted ${before.silent_errors.count}/${before.silent_errors.auto_accepted} → ${after.silent_errors.count}/${after.silent_errors.auto_accepted}`}
+          sub={`Held-out rate ${pctCI(before.silent_errors.rate, before.silent_errors.rate_ci)} → ${pctCI(after.silent_errors.rate, after.silent_errors.rate_ci)} · secondary among auto-accepted ${before.silent_errors.count}/${before.silent_errors.auto_accepted} → ${after.silent_errors.count}/${after.silent_errors.auto_accepted} (can fall merely because the denominator grew)`}
           tone="red"
         />
         <MetricCard
-          label="Determinism share (rule-resolved fields)"
+          label={<>Determinism share (rule-resolved fields) <WilsonTag /></>}
           before={pctCI(before.determinism.share, before.determinism.share_ci)}
           after={pctCI(after.determinism.share, after.determinism.share_ci)}
-          sub={`Rule-resolved accuracy ${fmtCI(before.determinism.rule_resolved_accuracy, before.determinism.rule_resolved_accuracy_ci)} → ${fmtCI(after.determinism.rule_resolved_accuracy, after.determinism.rule_resolved_accuracy_ci)} · seeded record bootstrap`}
+          sub={`Rule-resolved accuracy ${fmtCI(before.determinism.rule_resolved_accuracy, before.determinism.rule_resolved_accuracy_ci)} → ${fmtCI(after.determinism.rule_resolved_accuracy, after.determinism.rule_resolved_accuracy_ci)}`}
           tone="blue"
         />
       </div>
@@ -309,7 +321,7 @@ export default function EvalPage() {
       <section className="card">
         <div className="section-heading">
           <h2>Level 1 · Field extraction</h2>
-          <span className="count-pill">Per field, micro, macro · bootstrap 95%</span>
+          <span className="count-pill">P/R: Wilson 95% · F1/macro: bootstrap 95%</span>
         </div>
         <p className="muted">
           Strict matching. <strong>TP</strong>: non-null prediction equals gold. <strong>FP</strong>:
@@ -322,13 +334,13 @@ export default function EvalPage() {
             <thead>
               <tr>
                 <th>Field</th>
-                <th>Before P [boot]</th>
-                <th>Before R [boot]</th>
-                <th>Before F1 [boot]</th>
+                <th>Before P <BootTag /></th>
+                <th>Before R <BootTag /></th>
+                <th>Before F1 <BootTag /></th>
                 <th>Before TP / FP / FN / TN</th>
-                <th>After P [boot]</th>
-                <th>After R [boot]</th>
-                <th>After F1 [boot]</th>
+                <th>After P <BootTag /></th>
+                <th>After R <BootTag /></th>
+                <th>After F1 <BootTag /></th>
                 <th>After TP / FP / FN / TN</th>
               </tr>
             </thead>
@@ -411,7 +423,8 @@ export default function EvalPage() {
           efficiency). <strong>Recall</strong> is the share of problem records that were routed (safety).
           <strong> F2</strong> weights recall more heavily because a missed error costs more than an extra
           review. Plain accuracy is shown beside them. Precision, recall and accuracy use Wilson 95%
-          intervals at the record level; F1 and F2 use the seeded record bootstrap.
+          intervals at the record level; F1 and F2 use the seeded record bootstrap (point-inclusive, with
+          Clopper-Pearson fallback if the bootstrap degenerates).
         </p>
         <div className="matrix-grid">
           <ConfusionMatrix metrics={before.routing} title="Confusion matrix · before learning" />
@@ -448,7 +461,25 @@ export default function EvalPage() {
             flagged {r6.heldout_flags} records ({r6.correct_flags} correct, {r6.false_positive_flags} benign
             false positives); newly routed clean records: {r6.newly_routed_clean} (budget{' '}
             {data.learn_report?.r6_gate?.false_positive_budget ?? 8}). R6 is a validator and does not change
-            determinism share.
+            determinism share. <strong>R6 targets the synthetic <code>Footnote N - …</code> format.</strong>
+          </div>
+        ) : null}
+        {after.residual && after.residual.record_count > 0 ? (
+          <div className="note-box">
+            <strong>Residual category - errors no rule can catch ({after.residual.record_count} held-out records).</strong>{' '}
+            {after.residual.silent_errors} remain silent errors after learning. These are prose step-downs
+            with no configured label and no footnote, so R1-R6 and the promoted extraction regexes all
+            pass. IDs: <code>{after.residual.silent_error_record_ids.join(', ')}</code>.
+          </div>
+        ) : null}
+        {after.r6_format_drift && after.r6_format_drift.record_count > 0 ? (
+          <div className="note-box">
+            <strong>R6 format-drift slice ({after.r6_format_drift.record_count} held-out records).</strong>{' '}
+            R6 targets the synthetic <code>Footnote N - …</code> format and detected{' '}
+            {after.r6_format_drift.detected_by_r6} of {after.r6_format_drift.record_count} records;{' '}
+            {after.r6_format_drift.missed_by_r6} using the nonstandard <code>Note 1 - …</code> form were
+            missed and remain silent errors. IDs:{' '}
+            <code>{after.r6_format_drift.silent_error_record_ids.join(', ')}</code>.
           </div>
         ) : null}
       </section>
@@ -501,9 +532,11 @@ export default function EvalPage() {
               {report.live_state_overwritten ? ' applied with --reset.' : ' not overwritten by that run.'}
             </p>
             <p className="muted small">
-              Intervals: Wilson 95% for pooled routing precision/recall/accuracy; seeded record-level
-              bootstrap 95% (1,000 resamples, seed 20260214) for micro-F1, macro averages, field P/R/F1 and
-              routing F1/F2.
+              Intervals: Wilson 95% for every proportion (routing precision/recall/accuracy, per-field
+              precision/recall, review rate, silent-error rates, determinism share, rule-resolved accuracy,
+              rule precision/coverage); seeded record-level bootstrap 95% (1,000 resamples, seed 20260214)
+              for F1, F2 and macro averages, with point-inclusive endpoints and Clopper-Pearson fallback
+              when the bootstrap degenerates.
             </p>
             <h3>Soft extractor candidates</h3>
             <RuleDecisionList candidates={report.soft.candidates} />

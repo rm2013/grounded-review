@@ -251,3 +251,52 @@ def test_field_metrics_bootstrap_is_seeded_and_covers_precision_recall_f1():
             assert first[scope][f"{name}_ci"] == second[scope][f"{name}_ci"]
     # Micro F1 is a composite, bootstrapped from resampling whole records.
     assert first["micro"]["f1_ci"] is not None
+
+
+def test_clopper_pearson_known_values():
+    from app.metrics import clopper_pearson_interval
+
+    assert clopper_pearson_interval(8, 10) == pytest.approx((0.4439045, 0.9747893), abs=1e-6)
+    assert clopper_pearson_interval(0, 10) == pytest.approx((0.0, 0.3084971), abs=1e-6)
+    assert clopper_pearson_interval(10, 10) == pytest.approx((0.6915029, 1.0), abs=1e-6)
+    assert clopper_pearson_interval(0, 0) is None
+
+
+def test_bootstrap_encoder_double_counts_wrong_non_null():
+    from app.metrics import _field_outcomes, bootstrap_field_intervals
+
+    assert _field_outcomes(["A"], ["B"]) == [4]  # wrong non-null = FP + FN
+    assert _field_outcomes([None], ["B"]) == [1]  # guessed missing = FP only
+    assert _field_outcomes(["A"], [None]) == [2]  # abstain = FN only
+    assert _field_outcomes([None], [None]) == [3]  # both null = TN
+
+    # Half correct / half wrong-non-null: micro P=R=F1=0.5. With the old
+    # encoder (FP only), recall and F1 were inflated to 1.0 and 0.6667.
+    gold = {"f": ["A"] * 10}
+    pred = {"f": ["A"] * 5 + ["B"] * 5}
+    from app.metrics import compute_field_metrics
+
+    report = compute_field_metrics(gold, pred, samples=300)
+    m = report["per_field"]["f"]
+    assert m["tp"] == 5 and m["fp"] == 5 and m["fn"] == 5
+    assert m["precision"] == pytest.approx(0.5)
+    assert m["recall"] == pytest.approx(0.5)
+    assert m["f1"] == pytest.approx(0.5)
+    assert m["f1_ci"][0] <= m["f1"] <= m["f1_ci"][1]
+
+
+def test_degenerate_bootstrap_falls_back_to_nonzero_exact_interval():
+    from app.metrics import compute_field_metrics
+
+    gold = {"f": ["A"] * 10}
+    pred = {"f": ["A"] * 10}
+    report = compute_field_metrics(gold, pred, samples=50)
+    ci = report["per_field"]["f"]["f1_ci"]
+    assert ci[1] == pytest.approx(1.0)
+    assert ci[0] < 1.0  # Clopper-Pearson fallback, not a zero-width [1, 1]
+    assert ci[0] == pytest.approx(0.6915029, abs=1e-4)
+
+    routed = routing_metrics([True] * 10, [True] * 10)
+    assert routed["f1"] == pytest.approx(1.0)
+    assert routed["f1_ci"][0] < 1.0 and routed["f1_ci"][1] == pytest.approx(1.0)
+    assert routed["f2_ci"][0] < 1.0 and routed["f2_ci"][1] == pytest.approx(1.0)

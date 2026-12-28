@@ -37,6 +37,7 @@ from app.config import (
 )
 from app.core import FIELD_LABELS, FIELDS, NormalizationError, format_field_value, normalize_field
 from app.eval_runner import evaluate_active, evaluate_baseline, evaluate_system, load_golden
+from app.metrics import routing_metrics
 from app.models import ExtractionResult, ReviewDecisionError, ValidationResult
 from app.pipeline import review_decision_from_payload, run_pipeline
 from app.rule_learning import cluster_corrections, load_corrections
@@ -58,7 +59,7 @@ SPLIT_NOTE = (
 
 WALKTHROUGH_DATASET = {
     "name": "walkthrough",
-    "label": "Dataset: 40-record walkthrough set (28 learning + 12 held-out; disjoint from the benchmark)",
+    "label": "Dataset: 40-record walkthrough set",
     "records": 40,
     "learning": 28,
     "heldout": 12,
@@ -218,7 +219,7 @@ def get_walkthrough() -> dict[str, Any]:
     only_missing_rules = [r for r in missing["rule_ids_fired"] if r not in complete["rule_ids_fired"]]
     descriptions = {r["rule_id"]: r for r in rule_catalog()}
     rule_text = "; ".join(
-        f"{rid} ({descriptions[rid]['name']}: {descriptions[rid]['description']})"
+        f"{rid} ({descriptions[rid]['name']}: {descriptions[rid]['description'].rstrip('.')})"
         for rid in only_missing_rules
     )
     if only_missing_rules:
@@ -548,7 +549,17 @@ def toggle_rule(rule_id: str, enabled: bool) -> dict[str, Any]:
 # -----------------------------------------------------------------------
 
 
-def _sweep_thresholds(extractor: Any, rules: list[dict[str, Any]], records: list[dict[str, Any]]) -> list[float]:
+def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Sweep R4 by re-evaluating precomputed extractions (not whole graph runs).
+
+    Only the R4 threshold changes: a record is routed when a non-R4 rule fired
+    or when any extracted field's confidence is below the threshold. This is
+    the same condition validate_extraction applies, without re-running the
+    extractor for every threshold.
+    """
+    expected: list[bool] = []
+    non_r4_fired: list[bool] = []
+    confidences: list[list[float]] = []
     values: set[float] = {0.0, confidence_threshold(), 1.0}
     for record in records:
         out = run_pipeline(
@@ -561,26 +572,24 @@ def _sweep_thresholds(extractor: Any, rules: list[dict[str, Any]], records: list
             threshold=0.0,
         )
         extraction = ExtractionResult.model_validate(out["extraction"])
-        for field in FIELDS:
-            fd = extraction.fields[field]
-            if fd.value is not None:
-                values.add(round(float(fd.confidence), 4))
-    return sorted(values)
-
-
-def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[str, Any]]) -> dict[str, Any]:
-    thresholds = _sweep_thresholds(extractor, rules, records)
+        expected.append(bool(record["needs_review"]))
+        non_r4_fired.append(any(r != "R4" for r in out["rule_ids_fired"]))
+        confs = [
+            float(fd.confidence)
+            for fd in extraction.fields.values()
+            if fd.value is not None
+        ]
+        confidences.append(confs)
+        for c in confs:
+            values.add(round(c, 4))
+    thresholds = sorted(values)
     points = []
     for threshold in thresholds:
-        summary = evaluate_system(
-            extractor,
-            rules,
-            records,
-            split_label="held-out",
-            threshold=threshold,
-            include_intervals=False,
-        )
-        routing = summary["routing"]
+        predicted = [
+            non_r4 or any(c < threshold - 1e-12 for c in confs)
+            for non_r4, confs in zip(non_r4_fired, confidences)
+        ]
+        routing = routing_metrics(expected, predicted, bootstrap=False)
         points.append(
             {
                 "threshold": threshold,
@@ -602,7 +611,7 @@ def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[st
         "current_threshold": confidence_threshold(),
         "non_r4_recall_floor": floor,
         "caption": (
-            "Sweep changes only the R4 confidence threshold; R1, R2, R3 and R5 stay fixed. "
+            "Sweep changes only the R4 confidence threshold; R1, R2, R3, R5 and any active R6 stay fixed. "
             "The curve is step-like because routing is a deterministic rule set: even at an R4 threshold "
             "of 0.0, recall cannot fall below the floor set by the non-R4 rules "
             f"({floor if floor is not None else 'undefined'})."

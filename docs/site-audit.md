@@ -432,3 +432,12 @@ The Audit page now displays the 54 seeded events when the runtime log is absent.
 - `vercel.json` - CSP and security headers, nightly cron, FastAPI preset
 - `backend/tests/test_public_mode.py` - public-mode, rate-limit, input-limit, header, metadata, nightly-reset tests
 - `backend/tests/test_vercel_deploy.py` - metadata, header, cron and 1200x630 image assertions
+
+## Addendum - later UI/metrics changes
+
+After this audit, the UI was refined again (see commits after `9ff6f7d`):
+
+- The full-width synthetic banner was replaced by one compact **header badge** plus one collapsible **“About these numbers”** panel per page. The badge still reads `SYNTHETIC DEMO - NOT REAL DATA` and remains fully visible at 375px (CDP measured it at `left=16, right=249, top=106, bottom=137` on every route, with no page-level horizontal overflow).
+- A new `/about` route was added; the sitemap and Vercel SPA rewrites include it.
+- The Eval page added **Review rate** and **Routing precision** cards, plus residual and R6 format-drift sections.
+- Intervals were revised: Wilson 95% for all proportion metrics; seeded record-level bootstrap 95% only for F1, F2 and macro averages, with point-inclusive endpoints and Clopper-Pearson fallback for degenerate bootstraps. This fixed the micro-F1 point estimate previously falling outside its bootstrap interval (the bootstrap encoder had counted wrong non-null values as FP only instead of FP+FN).

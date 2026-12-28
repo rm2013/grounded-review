@@ -15,7 +15,7 @@ def test_vercel_config_uses_fastapi_preset_public_output_and_spa_rewrites():
     assert "npm --prefix frontend run build" in config["buildCommand"]
     assert "cp -r frontend/dist public" in config["buildCommand"]
     sources = {r["source"] for r in config["rewrites"]}
-    assert sources == {"/review", "/rules", "/eval", "/audit"}
+    assert sources == {"/review", "/rules", "/eval", "/audit", "/about"}
     assert all(r["destination"] == "/index.html" for r in config["rewrites"])
     # The old /api file-function rewrite must not compete with the FastAPI preset.
     assert not any("/api/" in r["source"] for r in config["rewrites"])

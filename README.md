@@ -189,7 +189,7 @@ The two sets are disjoint by record ID and document path. Live corrections on th
 - Ambiguous phrase: `approximately` (`record_ambiguous_amount`) and `as amended` (`record_as_amended`).
 - Table value changed by a footnote: visible conflict (`record_table_footnote`) and silent held-out footnote cases in the benchmark.
 - Currency/date variations: `US$`, `$`, `€`, `£`, `USD`, `EUR`, `GBP`; `September 30, 2030`, `30 September 2031`, `2030-12-31`, `09/30/2030`; ambiguous `30/09/2030` rejected by R5.
-- Benchmark held-out slices include 20 `format_drift` records with unseen phrasing.
+- Benchmark held-out slices include 20 `format_drift` records with unseen phrasing, 6 `r6_format_drift` records using `Note 1 - ...` instead of `Footnote 1 - ...`, and 4 `residual_unruleable` records (prose leverage step-downs) that no current rule can catch.
 - Benchmark held-out includes 6 benign numeric footnotes so R6 has false positives.
 
 ### Deterministic rules
@@ -214,9 +214,9 @@ Full definitions are in [`docs/metrics.md`](docs/metrics.md). The live deploymen
 - **Field extraction:** strict matching. A wrong non-null value is both FP and FN; a guessed value for a missing field is an FP; abstaining when a value exists is an FN; both null is TN. Zero denominators display `undefined`, never 0. Per-field, micro and macro precision/recall/F1 are reported.
 - **Routing:** positive gold = fixed golden `needs_review`; predicted positive = sent to `human_review`. Confusion matrix, precision, recall, F1, F2 (recall-weighted), plain accuracy, and a never-route baseline (accuracy paradox).
 - **Silent errors:** headline is **N of M held-out records** with the rate over all 110 held-out records. The rate among auto-accepted records is secondary and explicitly noted as able to fall merely because its denominator grew.
-- **Intervals:** Wilson 95% for pooled record-level proportions (routing precision/recall/accuracy, silent-error and rule-coverage rates). Seeded record-level bootstrap 95% (1,000 resamples, seed `20260214`) for field-level P/R/F1, macro averages, routing F1/F2, determinism share and rule-resolved accuracy.
-- **Format drift:** held-out `format_drift` slice with unseen phrasing, plus **rule coverage under drift** (correct rule fires ÷ gold-positive drift slots targeted by promoted extraction rules).
-- **Determinism share:** fields resolved by enabled promoted extraction rules ÷ all 770 held-out field slots. **Rule-resolved accuracy** is reported next to it; validators (R6) do not change either.
+- **Intervals:** Wilson 95% (with Clopper-Pearson exact fallback) for every proportion: routing precision/recall/accuracy, review rate, silent-error rates, per-field precision/recall, rule precision/coverage, format-drift coverage, determinism share and rule-resolved accuracy. Seeded record-level bootstrap 95% (1,000 resamples, seed `20260214`) is reserved for F1, F2 and macro averages; bootstrap intervals are point-inclusive and degenerate bootstraps fall back to the exact Clopper-Pearson component interval.
+- **Format drift:** held-out `format_drift` slice with unseen phrasing, plus **rule coverage under drift** (correct rule fires ÷ gold-positive drift slots targeted by promoted extraction rules). The `r6_format_drift` slice shows nonstandard footnote labels that R6 misses; the `residual_unruleable` slice shows errors no current rule catches.
+- **Determinism share:** fields resolved by enabled promoted extraction rules ÷ all 770 held-out field slots. **Rule-resolved accuracy** is reported next to it; both use Wilson intervals, and validators (R6) do not change either.
 
 ### Learning and held-out split
 
@@ -228,7 +228,7 @@ Corrections come only from the **scripted synthetic reviewer** on the benchmark 
 3. Routing recall does not drop.
 4. No previously correct record regresses.
 
-**R6 validator gates:** at least 10 held-out flags; routing recall rises or holds; routing precision ≥ `0.50`; newly routed clean records ≤ `8`.
+**R6 validator gates:** at least 10 held-out flags; routing recall rises or holds; routing precision ≥ `0.50`; newly routed clean records ≤ `8`. R6 targets the synthetic `Footnote N - ...` format: benign numeric footnotes are false positives, while nonstandard `Note 1 - ...` labels and unlabelled prose changes are not detected (the benchmark includes both slices). Validators never change determinism share.
 
 ### Run directories, reset and drift
 
@@ -267,15 +267,15 @@ All figures below are **synthetic demo results** computed by this repository on 
 ```text
 .venv/bin/python scripts/seed_data.py --check
 SYNTHETIC DEMO - NOT REAL DATA
-Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggregate 86e5025726ad258bee077ec00d584165b411e6119fb94e304efa8a06d604fd03).
+Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggregate a54e2341b2375e92aae5bf412ceb842d8dd0950fcad35d546640d0a110d41897).
 ```
 
 ### `make test`
 
 ```text
 .venv/bin/python -m pytest -q
-........................................................................ [ 76%]
-......................                                                   [100%]
+........................................................................ [ 63%]
+..........................................                               [100%]
 ```
 
 ### `make learn RESET=1`
@@ -295,9 +295,9 @@ Intervals: Wilson 95% for pooled routing precision/recall/accuracy and silent-er
 === Part 1 - Soft extractor candidates (benchmark held-out) ===
 Candidate                                           Micro-F1 before             Micro-F1 after        Route recall before         Route recall after Decision
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
-soft_accept_applicable_rate                 0.9071 [0.9023, 0.9396]    0.9176 [0.9173, 0.9466]    0.5833 [0.4220, 0.7286]    0.5833 [0.4220, 0.7286] ACCEPTED
+soft_accept_applicable_rate                 0.8932 [0.8736, 0.9107]    0.9038 [0.8872, 0.9183]    0.4565 [0.3215, 0.5982]    0.4565 [0.3215, 0.5982] ACCEPTED
   -> ACCEPTED: micro-F1 did not drop, routing recall did not drop, and no previously-correct record regressed.
-soft_reject_original_principal_amount       0.9071 [0.9023, 0.9396]    0.9097 [0.9073, 0.9431]    0.5833 [0.4220, 0.7286]    0.5833 [0.4220, 0.7286] REJECTED
+soft_reject_original_principal_amount       0.8932 [0.8736, 0.9107]    0.8959 [0.8760, 0.9125]    0.4565 [0.3215, 0.5982]    0.4565 [0.3215, 0.5982] REJECTED
   -> REJECTED: blocked by no_previously_correct_record_regresses. would regress previously-correct record(s): bench_h_original_guard_001 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'); route: auto_accept -> human_review); bench_h_original_guard_002 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'); route: auto_accept -> human_review); bench_h_original_guard_003 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'); route: auto_accept -> human_review)
 
 === Part 2 - Rule promotion clusters (benchmark learning corrections only) ===
@@ -312,56 +312,56 @@ For a rejected candidate, before->candidate columns show what would happen if it
 Rule    Field / validator                        Fires Correct         Precision [Wilson]          Coverage [Wilson] Decision
 ------------------------------------------------------------------------------------------------------------------------------
 DR-001  facility_amount                             14      14    1.0000 [0.7847, 1.0000]    0.1273 [0.0773, 0.2024] PROMOTED
-  -> micro-F1 0.9176 [0.9173, 0.9466] -> 0.9279 [0.9302, 0.9549]; routing precision [Wilson] 0.3559 [0.2460, 0.4834] -> 0.3559 [0.2460, 0.4834]; routing recall [Wilson] 0.5833 [0.4220, 0.7286] -> 0.5833 [0.4220, 0.7286]
+  -> micro-F1 0.9038 [0.8872, 0.9183] -> 0.9143 [0.8995, 0.9278]; routing precision [Wilson] 0.3559 [0.2460, 0.4834] -> 0.3559 [0.2460, 0.4834]; routing recall [Wilson] 0.4565 [0.3215, 0.5982] -> 0.4565 [0.3215, 0.5982]
   -> learning-set fires=6, correct=6; held-out fires=14, correct=14
   -> PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.
 DR-002  facility_amount                             12       9    0.7500 [0.4677, 0.9111]    0.0818 [0.0436, 0.1482] REJECTED
-  -> micro-F1 0.9279 [0.9302, 0.9549] -> 0.9304 [0.9344, 0.9604]; routing precision [Wilson] 0.3559 [0.2460, 0.4834] -> 0.4200 [0.2938, 0.5577]; routing recall [Wilson] 0.5833 [0.4220, 0.7286] -> 0.5833 [0.4220, 0.7286]
+  -> micro-F1 0.9143 [0.8995, 0.9278] -> 0.9168 [0.9019, 0.9305]; routing precision [Wilson] 0.3559 [0.2460, 0.4834] -> 0.4200 [0.2938, 0.5577]; routing recall [Wilson] 0.4565 [0.3215, 0.5982] -> 0.4565 [0.3215, 0.5982]
   -> learning-set fires=5, correct=5; held-out fires=12, correct=9
   -> REJECTED: rule precision below minimum; previously-correct record regression. rule precision 0.7500 on n=12 fires (required >= 0.98); correct=9 | would regress previously-correct record(s): bench_h_original_guard_001 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_002 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_003 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'))
      FAILED rule_precision: rule precision 0.7500 on n=12 fires (required >= 0.98); correct=9
      FAILED no_previously_correct_record_regresses: would regress previously-correct record(s): bench_h_original_guard_001 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_002 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_003 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'))
 DR-003  governing_law                               14      14    1.0000 [0.7847, 1.0000]    0.1308 [0.0796, 0.2077] PROMOTED
-  -> micro-F1 0.9279 [0.9302, 0.9549] -> 0.9380 [0.9404, 0.9654]; routing precision [Wilson] 0.3559 [0.2460, 0.4834] -> 0.4667 [0.3294, 0.6092]; routing recall [Wilson] 0.5833 [0.4220, 0.7286] -> 0.5833 [0.4220, 0.7286]
+  -> micro-F1 0.9143 [0.8995, 0.9278] -> 0.9245 [0.9090, 0.9391]; routing precision [Wilson] 0.3559 [0.2460, 0.4834] -> 0.4667 [0.3294, 0.6092]; routing recall [Wilson] 0.4565 [0.3215, 0.5982] -> 0.4565 [0.3215, 0.5982]
   -> learning-set fires=6, correct=6; held-out fires=14, correct=14
   -> PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.
 DR-004  interest_rate_margin                        14      14    1.0000 [0.7847, 1.0000]    0.1273 [0.0773, 0.2024] PROMOTED
-  -> micro-F1 0.9380 [0.9404, 0.9654] -> 0.9380 [0.9404, 0.9654]; routing precision [Wilson] 0.4667 [0.3294, 0.6092] -> 0.4667 [0.3294, 0.6092]; routing recall [Wilson] 0.5833 [0.4220, 0.7286] -> 0.5833 [0.4220, 0.7286]
+  -> micro-F1 0.9245 [0.9090, 0.9391] -> 0.9245 [0.9090, 0.9391]; routing precision [Wilson] 0.4667 [0.3294, 0.6092] -> 0.4667 [0.3294, 0.6092]; routing recall [Wilson] 0.4565 [0.3215, 0.5982] -> 0.4565 [0.3215, 0.5982]
   -> learning-set fires=6, correct=6; held-out fires=14, correct=14
   -> PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.
 DR-005  maturity_date                                5       5    1.0000 [0.5655, 1.0000]    0.0455 [0.0196, 0.1020] REJECTED
-  -> micro-F1 0.9380 [0.9404, 0.9654] -> 0.9416 [0.9447, 0.9690]; routing precision [Wilson] 0.4667 [0.3294, 0.6092] -> 0.5250 [0.3750, 0.6706]; routing recall [Wilson] 0.5833 [0.4220, 0.7286] -> 0.5833 [0.4220, 0.7286]
+  -> micro-F1 0.9245 [0.9090, 0.9391] -> 0.9281 [0.9130, 0.9426]; routing precision [Wilson] 0.4667 [0.3294, 0.6092] -> 0.5250 [0.3750, 0.6706]; routing recall [Wilson] 0.4565 [0.3215, 0.5982] -> 0.4565 [0.3215, 0.5982]
   -> learning-set fires=5, correct=5; held-out fires=5, correct=5
   -> REJECTED: insufficient support. insufficient support: fires=5 on held-out (required >= 10)
      FAILED insufficient_support: insufficient support: fires=5 on held-out (required >= 10)
-R6      footnote_modified_value                     21      15    0.7143 [0.5004, 0.8619]    0.4167 [0.2714, 0.5780] PROMOTED
-  -> micro-F1 0.9380 [0.9404, 0.9654] -> 0.9380 [0.9404, 0.9654]; routing precision [Wilson] 0.4667 [0.3294, 0.6092] -> 0.5455 [0.4262, 0.6598]; routing recall [Wilson] 0.5833 [0.4220, 0.7286] -> 1.0000 [0.9036, 1.0000]
+R6      footnote_modified_value                     21      15    0.7143 [0.5004, 0.8619]    0.3261 [0.2087, 0.4703] PROMOTED
+  -> micro-F1 0.9245 [0.9090, 0.9391] -> 0.9245 [0.9090, 0.9391]; routing precision [Wilson] 0.4667 [0.3294, 0.6092] -> 0.5455 [0.4262, 0.6598]; routing recall [Wilson] 0.4565 [0.3215, 0.5982] -> 0.7826 [0.6443, 0.8774]
   -> learning-set fires=20, correct=15; held-out fires=21, correct=15
-  -> PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.5833 -> 1.0000; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.
+  -> PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.4565 -> 0.7826; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.
   -> newly routed clean records (false-positive budget): 6 ['bench_h_benign_footnote_01', 'bench_h_benign_footnote_02', 'bench_h_benign_footnote_03', 'bench_h_benign_footnote_04', 'bench_h_benign_footnote_05', 'bench_h_benign_footnote_06']
 
 === Part 4 - Determinism share across learning cycles (benchmark held-out) ===
 Cycle Label                            Rule fields Model fields         Determinism share [boot]        Rule-resolved accuracy [boot]             Micro-F1 [boot]       Route recall [Wilson]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-0     Baseline (no promoted rules)               0          770           0.00% [0.0000, 0.0000]                            undefined     0.9176 [0.9173, 0.9466]     0.5833 [0.4220, 0.7286]
-1     DR-001 promoted                           14          756           1.82% [0.0104, 0.0286]              1.0000 [1.0000, 1.0000]     0.9279 [0.9302, 0.9549]     0.5833 [0.4220, 0.7286]
-2     DR-002 rejected                           14          756           1.82% [0.0104, 0.0286]              1.0000 [1.0000, 1.0000]     0.9279 [0.9302, 0.9549]     0.5833 [0.4220, 0.7286]
-3     DR-003 promoted                           28          742           3.64% [0.0208, 0.0571]              1.0000 [1.0000, 1.0000]     0.9380 [0.9404, 0.9654]     0.5833 [0.4220, 0.7286]
-4     DR-004 promoted                           42          728           5.45% [0.0312, 0.0857]              1.0000 [1.0000, 1.0000]     0.9380 [0.9404, 0.9654]     0.5833 [0.4220, 0.7286]
-5     DR-005 rejected                           42          728           5.45% [0.0312, 0.0857]              1.0000 [1.0000, 1.0000]     0.9380 [0.9404, 0.9654]     0.5833 [0.4220, 0.7286]
-6     R6 promoted (validator)                   42          728           5.45% [0.0312, 0.0857]              1.0000 [1.0000, 1.0000]     0.9380 [0.9404, 0.9654]     1.0000 [0.9036, 1.0000]
+0     Baseline (no promoted rules)               0          770           0.00% [0.0000, 0.0050]                            undefined     0.9038 [0.8872, 0.9183]     0.4565 [0.3215, 0.5982]
+1     DR-001 promoted                           14          756           1.82% [0.0109, 0.0303]              1.0000 [0.7847, 1.0000]     0.9143 [0.8995, 0.9278]     0.4565 [0.3215, 0.5982]
+2     DR-002 rejected                           14          756           1.82% [0.0109, 0.0303]              1.0000 [0.7847, 1.0000]     0.9143 [0.8995, 0.9278]     0.4565 [0.3215, 0.5982]
+3     DR-003 promoted                           28          742           3.64% [0.0253, 0.0521]              1.0000 [0.8794, 1.0000]     0.9245 [0.9090, 0.9391]     0.4565 [0.3215, 0.5982]
+4     DR-004 promoted                           42          728           5.45% [0.0406, 0.0729]              1.0000 [0.9162, 1.0000]     0.9245 [0.9090, 0.9391]     0.4565 [0.3215, 0.5982]
+5     DR-005 rejected                           42          728           5.45% [0.0406, 0.0729]              1.0000 [0.9162, 1.0000]     0.9245 [0.9090, 0.9391]     0.4565 [0.3215, 0.5982]
+6     R6 promoted (validator)                   42          728           5.45% [0.0406, 0.0729]              1.0000 [0.9162, 1.0000]     0.9245 [0.9090, 0.9391]     0.7826 [0.6443, 0.8774]
 
 === Final benchmark held-out summary after accepted changes ===
-Micro precision / recall / F1: 0.9667 [0.9551, 0.9779] / 0.9110 [0.9157, 0.9633] / 0.9380 [0.9404, 0.9654]
-Macro precision / recall / F1: 0.9653 [0.9531, 0.9774] / 0.9111 [0.9138, 0.9624] / 0.9364 [0.9372, 0.9645]
-Routing precision [Wilson] / recall [Wilson] / F1 [boot] / F2 [boot] / accuracy [Wilson]: 0.5455 [0.4262, 0.6598] / 1.0000 [0.9036, 1.0000] / 0.7059 [0.5998, 0.7963] / 0.8571 [0.7893, 0.9072] / 0.7273 [0.6374, 0.8018]
-Routing confusion matrix: TP=36 FP=30 FN=0 TN=44
-SILENT ERRORS (headline): 0 of 110 held-out records (0.00% [0.0000, 0.0337])
-  Secondary: 0 of 44 auto-accepted records (0.00% [0.0000, 0.0803]); this can fall merely because the auto-accepted denominator grew.
-Determinism share: 42 / 770 (5.45% [0.0312, 0.0857]); model-resolved 728; rule-resolved accuracy: 1.0000 [1.0000, 1.0000] (42/42); interval method: record_bootstrap
-Format drift: rule coverage under drift = 0/60 (0.00% [0.0000, 0.0000]); routed to review=10; fell back to model=20
+Micro precision / recall / F1: 0.9528 [0.9347, 0.9660] / 0.8979 [0.8744, 0.9174] / 0.9245 [0.9090, 0.9391]
+Macro precision / recall / F1: 0.9519 [0.9390, 0.9647] / 0.8978 [0.8748, 0.9192] / 0.9231 [0.9069, 0.9381]
+Routing precision [Wilson] / recall [Wilson] / F1 [boot] / F2 [boot] / accuracy [Wilson]: 0.5455 [0.4262, 0.6598] / 0.7826 [0.6443, 0.8774] / 0.6429 [0.5321, 0.7420] / 0.7200 [0.6103, 0.8109] / 0.6364 [0.5433, 0.7202]
+Routing confusion matrix: TP=36 FP=30 FN=10 TN=34
+SILENT ERRORS (headline): 10 of 110 held-out records (9.09% [0.0501, 0.1593])
+  Secondary: 10 of 44 auto-accepted records (22.73% [0.1284, 0.3699]); this can fall merely because the auto-accepted denominator grew.
+Determinism share: 42 / 770 (5.45% [0.0406, 0.0729]); model-resolved 728; rule-resolved accuracy: 1.0000 [0.9162, 1.0000] (42/42); interval method: wilson
+Format drift: rule coverage under drift = 0/60 (0.00% [0.0000, 0.0602]); routed to review=10; fell back to model=20
 
-Run directory: runs/learn-20261228T094328Z
+Run directory: runs/learn-20261228T142548Z
 Learn report for the UI: reports/learn_latest.json
 Live state WAS overwritten (--reset): extractor_config/mock_active.json and rules/registry.json now match this run.
 ```
@@ -383,37 +383,40 @@ Intervals: Wilson 95% for routing precision/recall/accuracy and proportion count
 Level 1 - Field extraction (strict match; wrong non-null = FP and FN)
 Field                               TP  FP  FN  TN       Precision [95% boot]          Recall [95% boot]              F1 [95% boot]
 -----------------------------------------------------------------------------------------------------------------------------------
-borrower_name                      110   0   0   0    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]
-facility_amount                     69   8  41   0    0.8961 [0.8228, 0.9595]    0.6273 [0.5810, 0.7630]    0.7380 [0.6982, 0.8299]
-currency                           110   0   0   0    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]
-maturity_date                      102   3   8   0    0.9714 [0.9358, 1.0000]    0.9273 [0.9074, 0.9906]    0.9488 [0.9320, 0.9862]
-interest_rate_margin                78   8  32   0    0.9070 [0.8434, 0.9643]    0.7091 [0.6761, 0.8431]    0.7959 [0.7640, 0.8832]
-governing_law                       83   0  24   3    1.0000 [1.0000, 1.0000]    0.7757 [0.6916, 0.8505]    0.8737 [0.8177, 0.9192]
-financial_covenant_leverage_max    102   5   5   3    0.9533 [0.9126, 0.9907]    0.9533 [1.0000, 1.0000]    0.9533 [0.9543, 0.9953]
+borrower_name                      110   0   0   0    1.0000 [0.9663, 1.0000]    1.0000 [0.9663, 1.0000]    1.0000 [0.9670, 1.0000]
+facility_amount                     69   8  41   0    0.8961 [0.8082, 0.9464]    0.6273 [0.5341, 0.7119]    0.7380 [0.6590, 0.8103]
+currency                           110   0   0   0    1.0000 [0.9663, 1.0000]    1.0000 [0.9663, 1.0000]    1.0000 [0.9670, 1.0000]
+maturity_date                      102   3   8   0    0.9714 [0.9193, 0.9902]    0.9273 [0.8630, 0.9627]    0.9488 [0.9065, 0.9817]
+interest_rate_margin                78   8  32   0    0.9070 [0.8270, 0.9521]    0.7091 [0.6183, 0.7858]    0.7959 [0.7212, 0.8630]
+governing_law                       83   0  24   3    1.0000 [0.9558, 1.0000]    0.7757 [0.6879, 0.8444]    0.8737 [0.8177, 0.9200]
+financial_covenant_leverage_max     92  15  15   3    0.8598 [0.7815, 0.9132]    0.8598 [0.7815, 0.9132]    0.8598 [0.7925, 0.9167]
 -----------------------------------------------------------------------------------------------------------------------------------
-MICRO (pooled field slots)         654  24 110   6    0.9646 [0.9523, 0.9765]    0.8560 [0.8475, 0.9177]    0.9071 [0.9023, 0.9396]
-MACRO (mean of defined fields)                        0.9611 [0.9474, 0.9744]    0.8561 [0.8446, 0.9158]    0.9014 [0.8921, 0.9360]
+MICRO (pooled field slots)         644  34 120   6    0.9499 [0.9307, 0.9639]    0.8429 [0.8154, 0.8670]    0.8932 [0.8736, 0.9107]
+MACRO (mean of defined fields)                        0.9478 [0.9345, 0.9617]    0.8427 [0.8100, 0.8714]    0.8880 [0.8649, 0.9070]
 Macro note: all 7 fields defined for precision, recall and F1; none excluded.
-Micro field accuracy ((TP+TN)/all 770 field slots): 0.8571 [0.8234, 0.8870] (660 correct)
+Micro field accuracy ((TP+TN)/all 770 field slots): 0.8442 [0.8168, 0.8681] (650 correct)
 
 Level 2 - Routing (positive gold = needs_review; predicted positive = sent to human_review)
 System                    TP  FP  FN  TN         Precision [Wilson]            Recall [Wilson]           F1 [bootstrap]           F2 [bootstrap]          Accuracy [Wilson]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Current system            21  38  15  36    0.3559 [0.2460, 0.4834]    0.5833 [0.4220, 0.7286]  0.4421 [0.3146, 0.5536]  0.5172 [0.3826, 0.6429]    0.5182 [0.4258, 0.6094]
-Never-route baseline       0   0  36  74                  undefined    0.0000 [0.0000, 0.0964]                undefined                undefined    0.6727 [0.5805, 0.7533]
+Current system            21  38  25  26    0.3559 [0.2460, 0.4834]    0.4565 [0.3215, 0.5982]  0.4000 [0.2772, 0.5138]  0.4321 [0.3030, 0.5535]    0.4273 [0.3388, 0.5206]
+Never-route baseline       0   0  46  64                  undefined    0.0000 [0.0000, 0.0771]                undefined                undefined    0.5818 [0.4884, 0.6697]
+Review rate: 59 of 110 held-out records (53.64% [0.4435, 0.6267]) - share of records sent to human review.
 
 Routing confusion matrix (current system):
   Actual problem & routed          (TP): 21
   Actual clean   & routed          (FP): 38
-  Actual problem & auto-accepted   (FN): 15
-  Actual clean   & auto-accepted   (TN): 36
+  Actual problem & auto-accepted   (FN): 25
+  Actual clean   & auto-accepted   (TN): 26
 
-Accuracy paradox: the never-route baseline catches 0 problem records (recall 0.0000) yet scores accuracy 0.6727 on n=110 held-out records; the current system scores accuracy 0.5182. Accuracy alone rewards predicting 'clean' and must not replace recall/F2.
+Accuracy paradox: the never-route baseline catches 0 problem records (recall 0.0000) yet scores accuracy 0.5818 on n=110 held-out records; the current system scores accuracy 0.4273. Accuracy alone rewards predicting 'clean' and must not replace recall/F2.
 
-SILENT ERRORS (headline): 15 of 110 held-out records (13.64% [0.0844, 0.2129]) - auto-accepted with >= 1 wrong value - bench_h_silent_leverage_01, bench_h_silent_leverage_02, bench_h_silent_leverage_03, bench_h_silent_leverage_04, bench_h_silent_leverage_05, bench_h_silent_amount_01, bench_h_silent_amount_02, bench_h_silent_amount_03, bench_h_silent_amount_04, bench_h_silent_amount_05, bench_h_silent_margin_01, bench_h_silent_margin_02, bench_h_silent_margin_03, bench_h_silent_margin_04, bench_h_silent_margin_05
-  Secondary rate among auto-accepted: 15 of 51 (29.41% [0.1871, 0.4300]). This can fall merely because the auto-accepted denominator grew; it is not the headline.
-Determinism share: 0 / 770 fields resolved by promoted rules (0.00% [0.0000, 0.0000]); model-resolved 770; rule-resolved accuracy: undefined (0/0)
+SILENT ERRORS (headline): 25 of 110 held-out records (22.73% [0.1589, 0.3140]) - auto-accepted with >= 1 wrong value - bench_h_silent_leverage_01, bench_h_silent_leverage_02, bench_h_silent_leverage_03, bench_h_silent_leverage_04, bench_h_silent_leverage_05, bench_h_silent_amount_01, bench_h_silent_amount_02, bench_h_silent_amount_03, bench_h_silent_amount_04, bench_h_silent_amount_05, bench_h_silent_margin_01, bench_h_silent_margin_02, bench_h_silent_margin_03, bench_h_silent_margin_04, bench_h_silent_margin_05, bench_h_residual_01, bench_h_residual_02, bench_h_residual_03, bench_h_residual_04, bench_h_r6_drift_01, bench_h_r6_drift_02, bench_h_r6_drift_03, bench_h_r6_drift_04, bench_h_r6_drift_05, bench_h_r6_drift_06
+  Secondary rate among auto-accepted: 25 of 51 (49.02% [0.3586, 0.6232]). This can fall merely because the auto-accepted denominator grew; it is not the headline.
+Determinism share: 0 / 770 fields resolved by promoted rules (0.00% [0.0000, 0.0050]); model-resolved 770; rule-resolved accuracy: undefined (0/0)
 Format drift slice: no promoted extraction rules are active in this summary.
+Residual slice (errors no rule can catch): 4 held-out records; routed=0; silent_errors=4 - bench_h_residual_01, bench_h_residual_02, bench_h_residual_03, bench_h_residual_04
+R6 format-drift slice ('Note N' instead of 'Footnote N'): 6 held-out records; detected_by_r6=0; missed_by_r6=6; silent_errors=6 - R6 targets the synthetic 'Footnote N - ...' format.
 
 === AFTER learning loop - live active state (mock config + enabled promoted rules) ===
 Dataset: benchmark | evaluation set: held-out split - 110 records, 770 field slots
@@ -423,48 +426,51 @@ Intervals: Wilson 95% for routing precision/recall/accuracy and proportion count
 Level 1 - Field extraction (strict match; wrong non-null = FP and FN)
 Field                               TP  FP  FN  TN       Precision [95% boot]          Recall [95% boot]              F1 [95% boot]
 -----------------------------------------------------------------------------------------------------------------------------------
-borrower_name                      110   0   0   0    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]
-facility_amount                     83   8  27   0    0.9121 [0.8494, 0.9663]    0.7545 [0.7422, 0.8824]    0.8259 [0.8108, 0.9055]
-currency                           110   0   0   0    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]    1.0000 [1.0000, 1.0000]
-maturity_date                      102   3   8   0    0.9714 [0.9358, 1.0000]    0.9273 [0.9074, 0.9906]    0.9488 [0.9320, 0.9862]
-interest_rate_margin                92   8  18   0    0.9200 [0.8646, 0.9700]    0.8364 [0.8437, 0.9530]    0.8762 [0.8660, 0.9474]
-governing_law                       97   0  10   3    1.0000 [1.0000, 1.0000]    0.9065 [0.8505, 0.9547]    0.9510 [0.9192, 0.9768]
-financial_covenant_leverage_max    102   5   5   3    0.9533 [0.9126, 0.9907]    0.9533 [1.0000, 1.0000]    0.9533 [0.9543, 0.9953]
+borrower_name                      110   0   0   0    1.0000 [0.9663, 1.0000]    1.0000 [0.9663, 1.0000]    1.0000 [0.9670, 1.0000]
+facility_amount                     83   8  27   0    0.9121 [0.8360, 0.9548]    0.7545 [0.6664, 0.8255]    0.8259 [0.7638, 0.8846]
+currency                           110   0   0   0    1.0000 [0.9663, 1.0000]    1.0000 [0.9663, 1.0000]    1.0000 [0.9670, 1.0000]
+maturity_date                      102   3   8   0    0.9714 [0.9193, 0.9902]    0.9273 [0.8630, 0.9627]    0.9488 [0.9065, 0.9817]
+interest_rate_margin                92   8  18   0    0.9200 [0.8500, 0.9589]    0.8364 [0.7561, 0.8939]    0.8762 [0.8155, 0.9296]
+governing_law                       97   0  10   3    1.0000 [0.9619, 1.0000]    0.9065 [0.8365, 0.9484]    0.9510 [0.9200, 0.9768]
+financial_covenant_leverage_max     92  15  15   3    0.8598 [0.7815, 0.9132]    0.8598 [0.7815, 0.9132]    0.8598 [0.7925, 0.9167]
 -----------------------------------------------------------------------------------------------------------------------------------
-MICRO (pooled field slots)         696  24  68   6    0.9667 [0.9551, 0.9779]    0.9110 [0.9157, 0.9633]    0.9380 [0.9404, 0.9654]
-MACRO (mean of defined fields)                        0.9653 [0.9531, 0.9774]    0.9111 [0.9138, 0.9624]    0.9364 [0.9372, 0.9645]
+MICRO (pooled field slots)         686  34  78   6    0.9528 [0.9347, 0.9660]    0.8979 [0.8744, 0.9174]    0.9245 [0.9090, 0.9391]
+MACRO (mean of defined fields)                        0.9519 [0.9390, 0.9647]    0.8978 [0.8748, 0.9192]    0.9231 [0.9069, 0.9381]
 Macro note: all 7 fields defined for precision, recall and F1; none excluded.
-Micro field accuracy ((TP+TN)/all 770 field slots): 0.9117 [0.8883, 0.9338] (702 correct)
+Micro field accuracy ((TP+TN)/all 770 field slots): 0.8987 [0.8754, 0.9181] (692 correct)
 
 Level 2 - Routing (positive gold = needs_review; predicted positive = sent to human_review)
 System                    TP  FP  FN  TN         Precision [Wilson]            Recall [Wilson]           F1 [bootstrap]           F2 [bootstrap]          Accuracy [Wilson]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-Current system            36  30   0  44    0.5455 [0.4262, 0.6598]    1.0000 [0.9036, 1.0000]  0.7059 [0.5998, 0.7963]  0.8571 [0.7893, 0.9072]    0.7273 [0.6374, 0.8018]
-Never-route baseline       0   0  36  74                  undefined    0.0000 [0.0000, 0.0964]                undefined                undefined    0.6727 [0.5805, 0.7533]
+Current system            36  30  10  34    0.5455 [0.4262, 0.6598]    0.7826 [0.6443, 0.8774]  0.6429 [0.5321, 0.7420]  0.7200 [0.6103, 0.8109]    0.6364 [0.5433, 0.7202]
+Never-route baseline       0   0  46  64                  undefined    0.0000 [0.0000, 0.0771]                undefined                undefined    0.5818 [0.4884, 0.6697]
+Review rate: 66 of 110 held-out records (60.00% [0.5066, 0.6867]) - share of records sent to human review.
 
 Routing confusion matrix (current system):
   Actual problem & routed          (TP): 36
   Actual clean   & routed          (FP): 30
-  Actual problem & auto-accepted   (FN): 0
-  Actual clean   & auto-accepted   (TN): 44
+  Actual problem & auto-accepted   (FN): 10
+  Actual clean   & auto-accepted   (TN): 34
 
-Accuracy paradox: the never-route baseline catches 0 problem records (recall 0.0000) yet scores accuracy 0.6727 on n=110 held-out records; the current system scores accuracy 0.7273. Accuracy alone rewards predicting 'clean' and must not replace recall/F2.
+Accuracy paradox: the never-route baseline catches 0 problem records (recall 0.0000) yet scores accuracy 0.5818 on n=110 held-out records; the current system scores accuracy 0.6364. Accuracy alone rewards predicting 'clean' and must not replace recall/F2.
 
-SILENT ERRORS (headline): 0 of 110 held-out records (0.00% [0.0000, 0.0337]) - auto-accepted with >= 1 wrong value
-  Secondary rate among auto-accepted: 0 of 44 (0.00% [0.0000, 0.0803]). This can fall merely because the auto-accepted denominator grew; it is not the headline.
-Determinism share: 42 / 770 fields resolved by promoted rules (5.45% [0.0312, 0.0857]); model-resolved 728; rule-resolved accuracy: 1.0000 [1.0000, 1.0000] (42/42)
-Format drift slice (held-out, 20 records, 3 promoted extraction rules): rule coverage under drift = 0/60 (0.00% [0.0000, 0.0000]; Wilson approx [0.0000, 0.0602]); routed to review=10; fell back to model=20
+SILENT ERRORS (headline): 10 of 110 held-out records (9.09% [0.0501, 0.1593]) - auto-accepted with >= 1 wrong value - bench_h_residual_01, bench_h_residual_02, bench_h_residual_03, bench_h_residual_04, bench_h_r6_drift_01, bench_h_r6_drift_02, bench_h_r6_drift_03, bench_h_r6_drift_04, bench_h_r6_drift_05, bench_h_r6_drift_06
+  Secondary rate among auto-accepted: 10 of 44 (22.73% [0.1284, 0.3699]). This can fall merely because the auto-accepted denominator grew; it is not the headline.
+Determinism share: 42 / 770 fields resolved by promoted rules (5.45% [0.0406, 0.0729]); model-resolved 728; rule-resolved accuracy: 1.0000 [0.9162, 1.0000] (42/42)
+Format drift slice (held-out, 20 records, 3 promoted extraction rules): rule coverage under drift = 0/60 (0.00% [0.0000, 0.0602]; Wilson 95%); routed to review=10; fell back to model=20
   DR-001 (facility_amount): fires=0, correct=0, slots=20, coverage=0.0000 [Wilson approx [0.0000, 0.1611]]
   DR-003 (governing_law): fires=0, correct=0, slots=20, coverage=0.0000 [Wilson approx [0.0000, 0.1611]]
   DR-004 (interest_rate_margin): fires=0, correct=0, slots=20, coverage=0.0000 [Wilson approx [0.0000, 0.1611]]
   Example bench_h_drift_unseen_01 route=human_review fired=['R1']: facility_amount: extracted=None->None gold='55500000.00' origin=model, governing_law: extracted=None->None gold='California' origin=model, interest_rate_margin: extracted=None->None gold='4.25' origin=model
   Example bench_h_drift_model_01 route=auto_accept fired=[]: facility_amount: extracted='US$ 59,000,000'->'59000000.00' gold='59000000.00' origin=model, governing_law: extracted='California'->'California' gold='California' origin=model, interest_rate_margin: extracted='2.75%'->'2.75' gold='2.75' origin=model
+Residual slice (errors no rule can catch): 4 held-out records; routed=0; silent_errors=4 - bench_h_residual_01, bench_h_residual_02, bench_h_residual_03, bench_h_residual_04
+R6 format-drift slice ('Note N' instead of 'Footnote N'): 6 held-out records; detected_by_r6=0; missed_by_r6=6; silent_errors=6 - R6 targets the synthetic 'Footnote N - ...' format.
 
-R6 validator effect on routing (held-out; synthetic demo results):
-  Without R6: precision=0.4667 recall=0.5833 TP=21 FP=24 FN=15
-  With R6:    precision=0.5455 recall=1.0000 TP=36 FP=30 FN=0
+R6 validator effect on routing (held-out; synthetic demo results). R6 targets the synthetic 'Footnote N - ...' format; the r6_format_drift slice is missed.
+  Without R6: precision=0.4667 recall=0.4565 TP=21 FP=24 FN=25
+  With R6:    precision=0.5455 recall=0.7826 TP=36 FP=30 FN=10
 
-Latest learn report: /home/rashid/workspace/grounded-review/reports/learn_latest.json (generated 2026-12-28T09:43:15Z; live state was applied with --reset).
+Latest learn report: /home/rashid/workspace/grounded-review/reports/learn_latest.json (generated 2026-12-28T14:25:34Z; live state was applied with --reset).
 ```
 
 ---
@@ -474,7 +480,7 @@ Latest learn report: /home/rashid/workspace/grounded-review/reports/learn_latest
 - **Deterministic mock, not an LLM.** The default extractor is a regex/pattern mock; the metrics demonstrate workflow mechanics, evidence gates, metric behaviour and learning-loop guardrails, not LLM quality. The optional Claude extractor is not covered by the synthetic benchmark numbers.
 - **Synthetic and small.** 300 generated benchmark records with 110 held-out records; the walkthrough set is 40 records with 12 held-out. These are illustrative synthetic demo results and must not be extrapolated.
 - **Intervals are approximate summaries.** Wilson intervals cover pooled record-level proportions. Seeded record-level bootstrap percentile intervals are used for field-level and composite metrics; they can be asymmetric and, for a small or clustered sample, need not contain the point estimate. No interval width is used as a promotion gate.
-- **R6 is deliberately conservative.** It flags any table footnote whose text contains a number or a modification cue. Meaning-neutral numeric footnotes are false positives (six on the benchmark held-out split), and a footnote without a number or listed cue is not detected.
+- **R6 is deliberately conservative and format-specific.** It flags any table footnote in the synthetic `Footnote N - ...` format whose text contains a number or a modification cue. Meaning-neutral numeric footnotes are false positives (six on the benchmark held-out split). Nonstandard labels such as `Note 1 - ...`, footnotes without a number or listed cue, and unlabelled prose changes are not detected; the `r6_format_drift` and `residual_unruleable` slices remain silent errors.
 - **Format drift is not solved.** Promoted extraction rules are exact-phrase regexes and have 0% coverage on the unseen-phrasing drift slice; those fields fall back to the model, and if the model also misses they route to review via R1.
 - **Rule types.** The seeded clusters generate regex rules; lookup and normalization rule generation/application are implemented and unit-tested but not used by the seeded benchmark.
 - **Conflict detection depends on reported alternatives.** The mock scans all configured patterns per field. In Claude mode, R3 can only inspect alternatives the model reports.

@@ -78,7 +78,9 @@ def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
     data = response.json()
     assert data["banner"] == "SYNTHETIC DEMO - NOT REAL DATA"
     assert data["dataset"]["name"] == "walkthrough"
-    assert "40-record walkthrough set" in data["dataset"]["label"]
+    assert data["dataset"]["label"] == "Dataset: 40-record walkthrough set"
+    assert "28 learning" not in data["dataset"]["label"]
+    assert "12 held-out" not in data["dataset"]["label"]
     assert data["question"] == "What happens when a financial review is missing a source?"
     by_id = {r["record_id"]: r for r in data["records"]}
     complete = by_id["record_complete"]
@@ -93,16 +95,24 @@ def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
     assert missing["fields"]["financial_covenant_leverage_max"]["source_span"] is None
     assert "R1" in data["outcome_caption"]
     assert "record_complete" in data["outcome_caption"]
+    # Doubled punctuation fix: the rule description's own period is stripped
+    # before it is embedded in the callout sentence.
+    assert ".)." not in data["outcome_caption"]
+    assert ".." not in data["outcome_caption"]
     for view in data["records"]:
         for field in FIELDS:
             assert view["fields"][field]["provenance"]["origin"] in {"model", "rule"}
+    # Walkthrough extractor confidence is varied rather than one constant.
+    confidences = [f["confidence"] for f in complete["fields"].values() if f["value"] is not None]
+    assert len(set(confidences)) >= 4
+    assert all(c >= complete["validation"]["threshold"] for c in confidences)
 
 
 def test_queue_lists_only_human_review_records_from_40_record_set(api_env):
     client = api_env["client"]
     data = client.get("/api/queue").json()
     assert data["dataset"]["name"] == "walkthrough"
-    assert "40-record walkthrough set" in data["dataset"]["label"]
+    assert data["dataset"]["label"] == "Dataset: 40-record walkthrough set"
     assert data["total_records"] == 40
     assert data["pending_count"] == len(data["queue"])
     assert data["pending_count"] >= 1
@@ -256,7 +266,7 @@ def test_rule_toggles_update_determinism_drift_and_r6_without_changing_determini
     assert r6_data["live_determinism"]["resolved_by_rule"] == before_det
     assert r6_data["live_drift"]["differs"] is True
     assert "R6" in r6_data["live_drift"]["banner"]
-    assert client.get("/api/eval").json()["after"]["routing"]["recall"] == pytest.approx(21 / 36)
+    assert client.get("/api/eval").json()["after"]["routing"]["recall"] == pytest.approx(21 / 46)
 
     rejected = client.post("/api/rules/DR-005/toggle", json={"enabled": True})
     assert rejected.status_code == 409
@@ -286,16 +296,39 @@ def test_eval_endpoint_uses_benchmark_and_includes_intervals_drift_r6(api_env):
         )
         assert "denominator grew" in summary["silent_errors"]["rate_among_auto_accepted_note"]
         assert summary["determinism"]["resolved_by_rule"] + summary["determinism"]["resolved_by_model"] == 770
-    assert data["before"]["silent_errors"]["count"] == 15
-    assert data["after"]["silent_errors"]["count"] == 0
-    assert data["before"]["routing"]["recall"] == pytest.approx(21 / 36)
-    assert data["after"]["routing"]["recall"] == pytest.approx(1.0)
+    assert data["before"]["silent_errors"]["count"] == 25
+    assert data["after"]["silent_errors"]["count"] == 10
+    assert data["before"]["routing"]["recall"] == pytest.approx(21 / 46)
+    assert data["after"]["routing"]["recall"] == pytest.approx(36 / 46)
     assert data["after"]["format_drift"]["record_count"] == 20
     assert data["after"]["format_drift"]["rule_coverage_under_drift"] == pytest.approx(0.0)
     assert data["before"]["format_drift"]["targeted_slots"] == 0
+    # Review rate and routing precision next to routing recall.
+    for section in ("before", "after"):
+        routing = data[section]["routing"]
+        assert routing["review_count"] == routing["tp"] + routing["fp"]
+        assert routing["review_rate"] == pytest.approx(routing["review_count"] / 110)
+        assert routing["review_rate_ci"] is not None
+        assert routing["precision_ci"] is not None
+    assert data["before"]["routing"]["review_count"] == 59
+    assert data["after"]["routing"]["review_count"] == 66
+    # Proportion intervals use Wilson; F1/F2 use bootstrap.
+    for section in ("before", "after"):
+        fm = data[section]["field_metrics"]
+        assert fm["micro"]["interval_method"]["precision"] == "wilson"
+        assert fm["micro"]["interval_method"]["recall"] == "wilson"
+        assert fm["micro"]["interval_method"]["f1"] == "record_bootstrap"
+        assert data[section]["determinism"]["interval_method"] == "wilson"
+    # Residual and R6 format-drift categories exist and stay silent.
+    assert data["after"]["residual"]["record_count"] == 4
+    assert data["after"]["residual"]["silent_errors"] == 4
+    assert data["after"]["r6_format_drift"]["record_count"] == 6
+    assert data["after"]["r6_format_drift"]["detected_by_r6"] == 0
+    assert data["after"]["r6_format_drift"]["missed_by_r6"] == 6
+    assert data["after"]["r6_format_drift"]["silent_errors"] == 6
     assert data["r6_effect"]["enabled_live"] is True
-    assert data["r6_effect"]["routing_recall_without_r6"] == pytest.approx(21 / 36)
-    assert data["r6_effect"]["routing_recall_with_r6"] == pytest.approx(1.0)
+    assert data["r6_effect"]["routing_recall_without_r6"] == pytest.approx(21 / 46)
+    assert data["r6_effect"]["routing_recall_with_r6"] == pytest.approx(36 / 46)
     assert data["r6_effect"]["false_positive_flags"] == 6
     curves = data["pr_curves"]
     assert curves["current_threshold"] == pytest.approx(0.8)

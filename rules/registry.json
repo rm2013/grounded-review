@@ -1,7 +1,7 @@
 {
   "registry_version": 1,
   "ruleset_label": "rules-v1",
-  "generated_at": "2026-12-28T12:11:45Z",
+  "generated_at": "2026-12-28T14:25:34Z",
   "cluster_threshold": 3,
   "min_rule_precision": 0.98,
   "min_rule_support": 10,
@@ -60,10 +60,10 @@
           "name": "routing_recall_not_dropped",
           "label": "Routing recall does not drop",
           "passed": true,
-          "before": 0.5833333333333334,
-          "after": 0.5833333333333334,
-          "sample_size": 36,
-          "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+          "before": 0.45652173913043476,
+          "after": 0.45652173913043476,
+          "sample_size": 46,
+          "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
         },
         {
           "name": "no_previously_correct_record_regresses",
@@ -277,15 +277,15 @@
         },
         "regressions": [],
         "before": {
-          "micro_f1": 0.9175824175824177,
+          "micro_f1": 0.9038461538461539,
           "micro_f1_ci": [
-            0.9173144876325088,
-            0.9466481278250032
+            0.887182985964323,
+            0.918327408640872
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.3559322033898305,
           "routing_precision_ci": [
@@ -295,21 +295,21 @@
           "determinism_share": 0.0,
           "determinism_share_ci": [
             0.0,
-            0.0
+            0.004964141914221508
           ],
           "rule_resolved_accuracy": null,
           "rule_resolved_accuracy_ci": null
         },
         "after": {
-          "micro_f1": 0.9278911564625851,
+          "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.9302463305176547,
-            0.954919570371033
+            0.8994547082849745,
+            0.9278489548213081
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.3559322033898305,
           "routing_precision_ci": [
@@ -318,21 +318,21 @@
           ],
           "determinism_share": 0.01818181818181818,
           "determinism_share_ci": [
-            0.01038961038961039,
-            0.02857142857142857
+            0.010860915582275709,
+            0.03028634844415592
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.7846891972623643,
             1.0
           ]
         }
       },
-      "evaluated_at": "2026-12-28T12:11:45Z",
+      "evaluated_at": "2026-12-28T14:25:34Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "registry_version": 1
         }
       ]
@@ -390,10 +390,10 @@
           "name": "routing_recall_not_dropped",
           "label": "Routing recall does not drop",
           "passed": true,
-          "before": 0.5833333333333334,
-          "after": 0.5833333333333334,
-          "sample_size": 36,
-          "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+          "before": 0.45652173913043476,
+          "after": 0.45652173913043476,
+          "sample_size": 46,
+          "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
         },
         {
           "name": "no_previously_correct_record_regresses",
@@ -636,15 +636,15 @@
           }
         ],
         "before": {
-          "micro_f1": 0.9278911564625851,
+          "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.9302463305176547,
-            0.954919570371033
+            0.8994547082849745,
+            0.9278489548213081
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.3559322033898305,
           "routing_precision_ci": [
@@ -653,25 +653,25 @@
           ],
           "determinism_share": 0.01818181818181818,
           "determinism_share_ci": [
-            0.01038961038961039,
-            0.02857142857142857
+            0.010860915582275709,
+            0.03028634844415592
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.7846891972623643,
             1.0
           ]
         },
         "after": {
-          "micro_f1": 0.9303583502366465,
+          "micro_f1": 0.9168356997971602,
           "micro_f1_ci": [
-            0.9344468046562726,
-            0.9604379096022098
+            0.9019006566310807,
+            0.9304836038068582
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.42,
           "routing_precision_ci": [
@@ -680,21 +680,21 @@
           ],
           "determinism_share": 0.033766233766233764,
           "determinism_share_ci": [
-            0.023376623376623377,
-            0.045454545454545456
+            0.023145571320675448,
+            0.04901579737336487
           ],
           "rule_resolved_accuracy": 0.8846153846153846,
           "rule_resolved_accuracy_ci": [
-            0.75,
-            1.0
+            0.7102409678828635,
+            0.9599675537638938
           ]
         }
       },
-      "evaluated_at": "2026-12-28T12:11:45Z",
+      "evaluated_at": "2026-12-28T14:25:34Z",
       "history": [
         {
           "event": "rejected",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "registry_version": 1
         }
       ]
@@ -750,10 +750,10 @@
           "name": "routing_recall_not_dropped",
           "label": "Routing recall does not drop",
           "passed": true,
-          "before": 0.5833333333333334,
-          "after": 0.5833333333333334,
-          "sample_size": 36,
-          "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+          "before": 0.45652173913043476,
+          "after": 0.45652173913043476,
+          "sample_size": 46,
+          "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
         },
         {
           "name": "no_previously_correct_record_regresses",
@@ -967,15 +967,15 @@
         },
         "regressions": [],
         "before": {
-          "micro_f1": 0.9278911564625851,
+          "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.9302463305176547,
-            0.954919570371033
+            0.8994547082849745,
+            0.9278489548213081
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.3559322033898305,
           "routing_precision_ci": [
@@ -984,25 +984,25 @@
           ],
           "determinism_share": 0.01818181818181818,
           "determinism_share_ci": [
-            0.01038961038961039,
-            0.02857142857142857
+            0.010860915582275709,
+            0.03028634844415592
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.7846891972623643,
             1.0
           ]
         },
         "after": {
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.4666666666666667,
           "routing_precision_ci": [
@@ -1011,21 +1011,21 @@
           ],
           "determinism_share": 0.03636363636363636,
           "determinism_share_ci": [
-            0.02077922077922078,
-            0.05714285714285714
+            0.025276867554216296,
+            0.05205351858442546
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.8793566952341542,
             1.0
           ]
         }
       },
-      "evaluated_at": "2026-12-28T12:11:45Z",
+      "evaluated_at": "2026-12-28T14:25:34Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "registry_version": 1
         }
       ]
@@ -1081,10 +1081,10 @@
           "name": "routing_recall_not_dropped",
           "label": "Routing recall does not drop",
           "passed": true,
-          "before": 0.5833333333333334,
-          "after": 0.5833333333333334,
-          "sample_size": 36,
-          "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+          "before": 0.45652173913043476,
+          "after": 0.45652173913043476,
+          "sample_size": 46,
+          "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
         },
         {
           "name": "no_previously_correct_record_regresses",
@@ -1298,15 +1298,15 @@
         },
         "regressions": [],
         "before": {
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.4666666666666667,
           "routing_precision_ci": [
@@ -1315,25 +1315,25 @@
           ],
           "determinism_share": 0.03636363636363636,
           "determinism_share_ci": [
-            0.02077922077922078,
-            0.05714285714285714
+            0.025276867554216296,
+            0.05205351858442546
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.8793566952341542,
             1.0
           ]
         },
         "after": {
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.4666666666666667,
           "routing_precision_ci": [
@@ -1342,21 +1342,21 @@
           ],
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         }
       },
-      "evaluated_at": "2026-12-28T12:11:45Z",
+      "evaluated_at": "2026-12-28T14:25:34Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "registry_version": 1
         }
       ]
@@ -1413,10 +1413,10 @@
           "name": "routing_recall_not_dropped",
           "label": "Routing recall does not drop",
           "passed": true,
-          "before": 0.5833333333333334,
-          "after": 0.5833333333333334,
-          "sample_size": 36,
-          "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+          "before": 0.45652173913043476,
+          "after": 0.45652173913043476,
+          "sample_size": 46,
+          "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
         },
         {
           "name": "no_previously_correct_record_regresses",
@@ -1550,15 +1550,15 @@
         },
         "regressions": [],
         "before": {
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.4666666666666667,
           "routing_precision_ci": [
@@ -1567,25 +1567,25 @@
           ],
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         },
         "after": {
-          "micro_f1": 0.9415715245130961,
+          "micro_f1": 0.9281396910678307,
           "micro_f1_ci": [
-            0.9447456341330719,
-            0.9689619094907079
+            0.9130134383341413,
+            0.9425901201602137
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.525,
           "routing_precision_ci": [
@@ -1594,21 +1594,21 @@
           ],
           "determinism_share": 0.06103896103896104,
           "determinism_share_ci": [
-            0.03766233766233766,
-            0.09220779220779221
+            0.046210403719096044,
+            0.08022564814325947
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.9244423958360037,
             1.0
           ]
         }
       },
-      "evaluated_at": "2026-12-28T12:11:45Z",
+      "evaluated_at": "2026-12-28T14:25:34Z",
       "history": [
         {
           "event": "rejected",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "registry_version": 1
         }
       ]
@@ -1620,7 +1620,7 @@
       "validator": "footnote_modified_value",
       "field": null,
       "proposal_id": "validator_footnote_modified_value",
-      "description": "A table footnote containing a numeric value or modification wording routes the record to human review, because the footnote may change a value shown in the table.",
+      "description": "A table footnote in the synthetic 'Footnote N - ...' format containing a numeric value or modification wording routes the record to human review. Benign numeric footnotes are false positives; nonstandard labels such as 'Note 1' and unlabelled prose changes are not detected.",
       "origin": {
         "source": "review-fix candidate",
         "pattern": "Footnote N with a numeric value or modification wording",
@@ -1631,7 +1631,7 @@
       "enabled": true,
       "rollback_command": "make rule-rollback RULE=R6",
       "decision": "promoted",
-      "decision_reason": "PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.5833 -> 1.0000; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.",
+      "decision_reason": "PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.4565 -> 0.7826; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.",
       "blocking_checks": [],
       "checks": [
         {
@@ -1647,10 +1647,10 @@
           "name": "routing_recall_rises_or_holds",
           "label": "Routing recall rises or holds",
           "passed": true,
-          "before": 0.5833333333333334,
-          "after": 1.0,
-          "sample_size": 36,
-          "detail": "routing recall 0.5833 -> 1.0000 on n=36 gold-positive records"
+          "before": 0.45652173913043476,
+          "after": 0.782608695652174,
+          "sample_size": 46,
+          "detail": "routing recall 0.4565 -> 0.7826 on n=46 gold-positive records"
         },
         {
           "name": "routing_precision_minimum",
@@ -1940,16 +1940,16 @@
           "fires": 21,
           "correct": 15,
           "wrong": 6,
-          "gold_positives": 36,
+          "gold_positives": 46,
           "precision": 0.7142857142857143,
           "precision_ci": [
             0.5004361928391441,
             0.8618613704787788
           ],
-          "coverage": 0.4166666666666667,
+          "coverage": 0.32608695652173914,
           "coverage_ci": [
-            0.2714056205144606,
-            0.5779974842512834
+            0.2086594330925565,
+            0.4703226758067758
           ],
           "evidence": [
             {
@@ -2240,15 +2240,15 @@
           }
         ],
         "before": {
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "routing_precision": 0.4666666666666667,
           "routing_precision_ci": [
@@ -2257,25 +2257,25 @@
           ],
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         },
         "after": {
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 1.0,
+          "routing_recall": 0.782608695652174,
           "routing_recall_ci": [
-            0.9035813714055363,
-            1.0
+            0.6442631262842105,
+            0.8773909467543746
           ],
           "routing_precision": 0.5454545454545454,
           "routing_precision_ci": [
@@ -2284,21 +2284,21 @@
           ],
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         }
       },
-      "evaluated_at": "2026-12-28T12:11:45Z",
+      "evaluated_at": "2026-12-28T14:25:34Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "registry_version": 1
         }
       ]
@@ -2310,15 +2310,15 @@
       "label": "Baseline (no promoted rules)",
       "candidate_id": null,
       "decision": "baseline",
-      "micro_f1": 0.9175824175824177,
+      "micro_f1": 0.9038461538461539,
       "micro_f1_ci": [
-        0.9173144876325088,
-        0.9466481278250032
+        0.887182985964323,
+        0.918327408640872
       ],
-      "routing_recall": 0.5833333333333334,
+      "routing_recall": 0.45652173913043476,
       "routing_recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
       "resolved_by_rule": 0,
       "resolved_by_model": 770,
@@ -2326,7 +2326,7 @@
       "determinism_share": 0.0,
       "determinism_share_ci": [
         0.0,
-        0.0
+        0.004964141914221508
       ],
       "determinism_percentage": 0.0,
       "rule_resolved_accuracy": null,
@@ -2337,28 +2337,28 @@
       "label": "DR-001 promoted",
       "candidate_id": "DR-001",
       "decision": "promoted",
-      "micro_f1": 0.9278911564625851,
+      "micro_f1": 0.9142857142857144,
       "micro_f1_ci": [
-        0.9302463305176547,
-        0.954919570371033
+        0.8994547082849745,
+        0.9278489548213081
       ],
-      "routing_recall": 0.5833333333333334,
+      "routing_recall": 0.45652173913043476,
       "routing_recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
       "resolved_by_rule": 14,
       "resolved_by_model": 756,
       "total_fields": 770,
       "determinism_share": 0.01818181818181818,
       "determinism_share_ci": [
-        0.01038961038961039,
-        0.02857142857142857
+        0.010860915582275709,
+        0.03028634844415592
       ],
       "determinism_percentage": 1.8181818181818181,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.7846891972623643,
         1.0
       ]
     },
@@ -2367,28 +2367,28 @@
       "label": "DR-002 rejected",
       "candidate_id": "DR-002",
       "decision": "rejected",
-      "micro_f1": 0.9278911564625851,
+      "micro_f1": 0.9142857142857144,
       "micro_f1_ci": [
-        0.9302463305176547,
-        0.954919570371033
+        0.8994547082849745,
+        0.9278489548213081
       ],
-      "routing_recall": 0.5833333333333334,
+      "routing_recall": 0.45652173913043476,
       "routing_recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
       "resolved_by_rule": 14,
       "resolved_by_model": 756,
       "total_fields": 770,
       "determinism_share": 0.01818181818181818,
       "determinism_share_ci": [
-        0.01038961038961039,
-        0.02857142857142857
+        0.010860915582275709,
+        0.03028634844415592
       ],
       "determinism_percentage": 1.8181818181818181,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.7846891972623643,
         1.0
       ]
     },
@@ -2397,28 +2397,28 @@
       "label": "DR-003 promoted",
       "candidate_id": "DR-003",
       "decision": "promoted",
-      "micro_f1": 0.9380053908355795,
+      "micro_f1": 0.9245283018867925,
       "micro_f1_ci": [
-        0.9403606102635228,
-        0.9653802935599411
+        0.9089580769173736,
+        0.9390509333410989
       ],
-      "routing_recall": 0.5833333333333334,
+      "routing_recall": 0.45652173913043476,
       "routing_recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
       "resolved_by_rule": 28,
       "resolved_by_model": 742,
       "total_fields": 770,
       "determinism_share": 0.03636363636363636,
       "determinism_share_ci": [
-        0.02077922077922078,
-        0.05714285714285714
+        0.025276867554216296,
+        0.05205351858442546
       ],
       "determinism_percentage": 3.6363636363636362,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.8793566952341542,
         1.0
       ]
     },
@@ -2427,28 +2427,28 @@
       "label": "DR-004 promoted",
       "candidate_id": "DR-004",
       "decision": "promoted",
-      "micro_f1": 0.9380053908355795,
+      "micro_f1": 0.9245283018867925,
       "micro_f1_ci": [
-        0.9403606102635228,
-        0.9653802935599411
+        0.9089580769173736,
+        0.9390509333410989
       ],
-      "routing_recall": 0.5833333333333334,
+      "routing_recall": 0.45652173913043476,
       "routing_recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
       "resolved_by_rule": 42,
       "resolved_by_model": 728,
       "total_fields": 770,
       "determinism_share": 0.05454545454545454,
       "determinism_share_ci": [
-        0.03116883116883117,
-        0.08571428571428572
+        0.04060460643145744,
+        0.07290890181939444
       ],
       "determinism_percentage": 5.454545454545454,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.916201209134296,
         1.0
       ]
     },
@@ -2457,28 +2457,28 @@
       "label": "DR-005 rejected",
       "candidate_id": "DR-005",
       "decision": "rejected",
-      "micro_f1": 0.9380053908355795,
+      "micro_f1": 0.9245283018867925,
       "micro_f1_ci": [
-        0.9403606102635228,
-        0.9653802935599411
+        0.9089580769173736,
+        0.9390509333410989
       ],
-      "routing_recall": 0.5833333333333334,
+      "routing_recall": 0.45652173913043476,
       "routing_recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
       "resolved_by_rule": 42,
       "resolved_by_model": 728,
       "total_fields": 770,
       "determinism_share": 0.05454545454545454,
       "determinism_share_ci": [
-        0.03116883116883117,
-        0.08571428571428572
+        0.04060460643145744,
+        0.07290890181939444
       ],
       "determinism_percentage": 5.454545454545454,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.916201209134296,
         1.0
       ]
     },
@@ -2487,28 +2487,28 @@
       "label": "R6 promoted (validator)",
       "candidate_id": "R6",
       "decision": "promoted",
-      "micro_f1": 0.9380053908355795,
+      "micro_f1": 0.9245283018867925,
       "micro_f1_ci": [
-        0.9403606102635228,
-        0.9653802935599411
+        0.9089580769173736,
+        0.9390509333410989
       ],
-      "routing_recall": 1.0,
+      "routing_recall": 0.782608695652174,
       "routing_recall_ci": [
-        0.9035813714055363,
-        1.0
+        0.6442631262842105,
+        0.8773909467543746
       ],
       "resolved_by_rule": 42,
       "resolved_by_model": 728,
       "total_fields": 770,
       "determinism_share": 0.05454545454545454,
       "determinism_share_ci": [
-        0.03116883116883117,
-        0.08571428571428572
+        0.04060460643145744,
+        0.07290890181939444
       ],
       "determinism_percentage": 5.454545454545454,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.916201209134296,
         1.0
       ]
     }
@@ -2516,7 +2516,7 @@
   "history": [
     {
       "event": "learning_run",
-      "at": "2026-12-28T12:11:45Z",
+      "at": "2026-12-28T14:25:34Z",
       "promoted": [
         "DR-001",
         "DR-003",

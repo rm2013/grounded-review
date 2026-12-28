@@ -33,16 +33,24 @@ correction history, clustering or promotion.
 
 ## Intervals
 
-- **Pooled record-level proportions use Wilson 95% intervals** (`z =
-  1.959963984540054`): routing precision, recall and accuracy, silent-error
-  rates, rule precision/coverage, and format-drift coverage.
-- **Field-level metrics use a seeded record-level bootstrap percentile
-  interval** (1,000 resamples with replacement, seed `20260214`): per-field
-  precision/recall/F1, micro and macro averages, and determinism share /
-  rule-resolved accuracy. Resampling whole held-out records preserves the
-  correlation between the seven fields of one record.
-- **Routing F1 and F2 also use the seeded record-level bootstrap**, because
-  they are harmonic composites rather than binomial proportions.
+- **Every proportion uses Wilson 95% intervals** (`z =
+  1.959963984540054`), with Clopper-Pearson as the exact fallback:
+  routing precision, recall and accuracy; review rate; silent-error rates;
+  per-field precision and recall; rule precision and coverage; format-drift
+  coverage; determinism share; and rule-resolved accuracy.
+- **The seeded record-level bootstrap percentile interval** (1,000 resamples
+  with replacement, seed `20260214`) is reserved for **F1, F2 and macro
+  averages**: per-field F1, micro F1, macro precision/recall/F1 and routing
+  F1/F2. Resampling whole held-out records preserves the correlation between
+  the seven fields of one record.
+- A bootstrap interval is expanded to contain its plug-in point estimate.
+  If the bootstrap degenerates to zero width, the exact Clopper-Pearson
+  interval of the component precision/recall is propagated through the F-beta
+  formula instead; no interval is ever rendered zero-width.
+- The bootstrap counts a wrong non-null value as **both FP and FN**, matching
+  the point-estimate confusion matrix. (An earlier version encoded it as FP
+  only, which inflated bootstrap recall/F1 and let the micro-F1 point estimate
+  fall outside its percentile interval.)
 - **Accuracy** for pooled routing is `(TP + TN) / total`, with a Wilson
   interval. Field-slot accuracy is `(TP + TN) / field slots` (a field slot is
   counted once even though a wrong non-null value is both FP and FN).
@@ -117,8 +125,13 @@ normalized field value** against gold. Reported headline:
   the headline.
 - Affected record IDs are listed.
 
-The seeded benchmark has 15 held-out records where R1-R5 do not fire and the
-auto-accepted extraction is wrong (footnote cases). R6 catches them if promoted.
+The seeded benchmark has 25 held-out silent-error records before learning:
+
+- 15 footnote-modified records where R1-R5 do not fire; R6 catches them if promoted.
+- 4 `residual_unruleable` records (prose leverage step-downs with no configured label and no footnote) that no current rule can catch.
+- 6 `r6_format_drift` records that use `Note 1 - ...` instead of the synthetic `Footnote N - ...` format and are missed by R6.
+
+After R6 is promoted, 10 silent errors remain (4 residual + 6 R6 format drift), so the demonstrated workflow never claims complete safety.
 
 ### Accuracy paradox
 
@@ -151,6 +164,15 @@ R6 has its own gate:
 R6 is a validator, so it never supplies a field value and **does not change
 determinism share**. Its rollback command is `make rule-rollback RULE=R6`.
 
+**What R6 detects and its limits:** R6 targets the synthetic format
+`Footnote N - ...` followed by text containing a number or a modification cue.
+It does not interpret the footnote's legal effect. Meaning-neutral numeric
+footnotes are false positives (6 on the benchmark held-out split), while
+nonstandard labels (`Note 1 - ...`), footnotes with only non-numeric wording
+outside the cue list, and unlabelled prose changes are not detected. The
+benchmark includes the `r6_format_drift` and `residual_unruleable` slices to
+make those limits visible.
+
 ### Format drift
 
 The benchmark held-out split contains 20 `format_drift` records with wording
@@ -181,7 +203,7 @@ that floor is captioned on the chart and in the API.
   validator do not count.
 - **Rule-resolved accuracy** = correct fields among rule-resolved fields ÷
   rule-resolved fields (`undefined` when none).
-- Both carry seeded record-level bootstrap 95% intervals and are charted across
+- Both carry Wilson 95% intervals (proportions) and are charted across
   learning cycles. Cycle 0 is the baseline; each extraction-rule candidate adds
   a cycle; rejected candidates and R6 leave the share flat.
 

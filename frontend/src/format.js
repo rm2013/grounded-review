@@ -50,6 +50,13 @@ export function delta(before, after, digits = 4) {
   return `${d >= 0 ? '+' : ''}${d.toFixed(digits)}`;
 }
 
+export function displayUtcTimestamp(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return `${d.toISOString().slice(0, 19).replace('T', ' ')} UTC`;
+}
+
 export function displayTimestamp(value) {
   if (!value) return '—';
   const d = new Date(value);

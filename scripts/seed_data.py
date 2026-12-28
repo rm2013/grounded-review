@@ -888,6 +888,46 @@ def make_benchmark_specs() -> list[dict]:
             notes="Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
         )
 
+    # ---- Held-out: residual errors no rule can catch (not footnote format, no label)
+    for n in range(1, 5):
+        add(
+            f"bench_h_residual_{n:02d}",
+            f"Held-out residual error {n:02d}",
+            "heldout",
+            slice_name="residual_unruleable",
+            fields_kwargs=dict(amount=66_000_000 + n * 2_000_000, currency="USD", leverage=3.50),
+            gold_overrides={"financial_covenant_leverage_max": "3.25"},
+            needs_review=True,
+            expected_rule_ids=[],
+            failure_mode="residual_no_rule",
+            notes="No R1-R6 rule catches this: the leverage step-down is stated in prose with no configured label and no footnote. It remains a silent error after R6.",
+            leverage_lines=[
+                "Financial Covenant Leverage Maximum: 3.50x",
+                "Following the first anniversary of the Closing Date, the financial covenant steps down to 3.25x and that reduced level has become effective.",
+            ],
+        )
+
+    # ---- Held-out: R6 format drift (nonstandard footnote label 'Note 1')
+    for n in range(1, 7):
+        add(
+            f"bench_h_r6_drift_{n:02d}",
+            f"Held-out R6 format drift {n:02d}",
+            "heldout",
+            slice_name="r6_format_drift",
+            layout="table",
+            fields_kwargs=dict(amount=72_000_000 + n * 1_000_000, currency="USD", leverage=4.00),
+            gold_overrides={"financial_covenant_leverage_max": "3.50"},
+            needs_review=True,
+            expected_rule_ids=[],
+            failure_mode="r6_format_drift",
+            notes="R6 targets 'Footnote N - ...' lines; this 'Note 1 - ...' form is not detected and remains a silent error after R6.",
+            table_leverage_rows=["| Maximum Total Leverage Ratio | 4.00x |"],
+            table_footnote=(
+                "Note 1 - For every Test Period after the first Test Period, the applicable ratio is 3.50x; "
+                "4.00x applies only to the first Test Period."
+            ),
+        )
+
     # ---- Held-out: 21 explicit problem records
     def add_problem_blocks(prefix: str, split: str, base: int = 0) -> None:
         for n in range(1, 4):
@@ -978,8 +1018,8 @@ def make_benchmark_specs() -> list[dict]:
 
     add_problem_blocks("bench_h", "heldout")
 
-    # ---- Held-out clean fillers (17)
-    for n in range(1, 18):
+    # ---- Held-out clean fillers (7)
+    for n in range(1, 8):
         add(
             f"bench_h_clean_{n:02d}",
             f"Held-out clean filler {n:02d}",

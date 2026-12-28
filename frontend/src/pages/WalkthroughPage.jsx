@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiGet } from '../api.js';
 import {
+  AboutNumbers,
   DocumentPanel,
   ErrorBox,
   FieldTable,
@@ -31,10 +32,19 @@ export default function WalkthroughPage() {
         <p className="lede">
           Two synthetic credit-agreement excerpts run through the same deterministic rules. The extractor
           supplies values, confidence and source quotes; the rule router alone decides whether a record is
-          auto-accepted or sent to a human reviewer.
+          auto-accepted or sent to a human reviewer. The default extractor is a deterministic mock: this
+          walkthrough shows workflow mechanics, not LLM extraction quality.
         </p>
-        {data.dataset ? <div className="dataset-line">{data.dataset.label}</div> : null}
       </div>
+
+      <AboutNumbers
+        items={[
+          data.dataset?.label,
+          `${data.results_label}. Fictional documents and figures only.`,
+          'The 40-record walkthrough set is disjoint from the 300-record benchmark used for Eval and Rules numbers.',
+          'Every field shows its extracted value, confidence, literal source span and provenance (Model or promoted Rule).',
+        ]}
+      />
 
       <div className="rule-caption" role="note">
         <div className="rule-caption-icon">!</div>

@@ -2,7 +2,7 @@
   "synthetic": true,
   "banner": "SYNTHETIC DEMO - NOT REAL DATA",
   "results_label": "Synthetic demo results",
-  "generated_at": "2026-12-28T12:11:45Z",
+  "generated_at": "2026-12-28T14:25:34Z",
   "extractor": "mock",
   "dataset": "benchmark",
   "dataset_note": "All gates and reported numbers use the 300-record benchmark held-out split. The 40-record walkthrough set is disjoint and never feeds corrections or promotion.",
@@ -276,6 +276,16 @@
       "bench_h_benign_footnote_04",
       "bench_h_benign_footnote_05",
       "bench_h_benign_footnote_06",
+      "bench_h_residual_01",
+      "bench_h_residual_02",
+      "bench_h_residual_03",
+      "bench_h_residual_04",
+      "bench_h_r6_drift_01",
+      "bench_h_r6_drift_02",
+      "bench_h_r6_drift_03",
+      "bench_h_r6_drift_04",
+      "bench_h_r6_drift_05",
+      "bench_h_r6_drift_06",
       "bench_h_missing_source_01",
       "bench_h_missing_law_01",
       "bench_h_conflict_amount_01",
@@ -303,17 +313,7 @@
       "bench_h_clean_04",
       "bench_h_clean_05",
       "bench_h_clean_06",
-      "bench_h_clean_07",
-      "bench_h_clean_08",
-      "bench_h_clean_09",
-      "bench_h_clean_10",
-      "bench_h_clean_11",
-      "bench_h_clean_12",
-      "bench_h_clean_13",
-      "bench_h_clean_14",
-      "bench_h_clean_15",
-      "bench_h_clean_16",
-      "bench_h_clean_17"
+      "bench_h_clean_07"
     ]
   },
   "cluster_threshold": 3,
@@ -338,32 +338,31 @@
           "tn": 0,
           "precision": 1.0,
           "precision_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "recall": 1.0,
           "recall_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "f1": 1.0,
           "f1_ci": [
-            1.0,
+            0.9670208059677803,
             1.0
           ],
           "f2": 1.0,
           "f2_ci": null,
           "accuracy": 1.0,
           "accuracy_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "facility_amount": {
@@ -373,32 +372,31 @@
           "tn": 0,
           "precision": 0.8961038961038961,
           "precision_ci": [
-            0.8227631350788973,
-            0.9594594594594594
+            0.8081562490731851,
+            0.946407076352419
           ],
           "recall": 0.6272727272727273,
           "recall_ci": [
-            0.580952380952381,
-            0.762989190271244
+            0.5340520520704517,
+            0.7119040371263794
           ],
           "f1": 0.7379679144385026,
           "f1_ci": [
-            0.6982248520710058,
-            0.8299420240909602
+            0.6590157527657526,
+            0.8102564102564103
           ],
           "f2": 0.6673114119922632,
           "f2_ci": null,
           "accuracy": 0.6272727272727273,
           "accuracy_ci": [
-            0.5363636363636364,
-            0.7093181818181816
+            0.5340520520704517,
+            0.7119040371263794
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "currency": {
@@ -408,32 +406,31 @@
           "tn": 0,
           "precision": 1.0,
           "precision_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "recall": 1.0,
           "recall_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "f1": 1.0,
           "f1_ci": [
-            1.0,
+            0.9670208059677803,
             1.0
           ],
           "f2": 1.0,
           "f2_ci": null,
           "accuracy": 1.0,
           "accuracy_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "maturity_date": {
@@ -443,32 +440,31 @@
           "tn": 0,
           "precision": 0.9714285714285714,
           "precision_ci": [
-            0.9357798165137615,
-            1.0
+            0.9193437093626844,
+            0.9902361609612977
           ],
           "recall": 0.9272727272727272,
           "recall_ci": [
-            0.9074074074074074,
-            0.9905660377358491
+            0.863020148724527,
+            0.9626895792934052
           ],
           "f1": 0.9488372093023255,
           "f1_ci": [
-            0.9320388349514563,
-            0.9861751152073732
+            0.9065420560747663,
+            0.981651376146789
           ],
           "f2": 0.9357798165137614,
           "f2_ci": null,
           "accuracy": 0.9272727272727272,
           "accuracy_ci": [
-            0.8727272727272727,
-            0.9727272727272728
+            0.863020148724527,
+            0.9626895792934052
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "interest_rate_margin": {
@@ -478,32 +474,31 @@
           "tn": 0,
           "precision": 0.9069767441860465,
           "precision_ci": [
-            0.8433734939759037,
-            0.9642857142857143
+            0.8270425887501315,
+            0.9521077157847294
           ],
           "recall": 0.7090909090909091,
           "recall_ci": [
-            0.6761224489795918,
-            0.8431372549019608
+            0.6183065513617867,
+            0.7857641666044355
           ],
           "f1": 0.7959183673469388,
           "f1_ci": [
-            0.7640449438202247,
-            0.8832487309644669
+            0.7212474385245902,
+            0.8629725001232073
           ],
           "f2": 0.7414448669201521,
           "f2_ci": null,
           "accuracy": 0.7090909090909091,
           "accuracy_ci": [
-            0.6181818181818182,
-            0.7909090909090909
+            0.6183065513617867,
+            0.7857641666044355
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "governing_law": {
@@ -513,125 +508,122 @@
           "tn": 3,
           "precision": 1.0,
           "precision_ci": [
-            1.0,
+            0.9557646903580262,
             1.0
           ],
           "recall": 0.7757009345794392,
           "recall_ci": [
-            0.6915887850467289,
-            0.8505019037729318
+            0.6879073136504652,
+            0.844384489684991
           ],
           "f1": 0.8736842105263157,
           "f1_ci": [
             0.8176795580110497,
-            0.9192121212121211
+            0.92
           ],
           "f2": 0.812133072407045,
           "f2_ci": null,
           "accuracy": 0.7818181818181819,
           "accuracy_ci": [
-            0.7,
-            0.8545454545454545
+            0.6958466164533769,
+            0.8487704381967488
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "financial_covenant_leverage_max": {
-          "tp": 102,
-          "fp": 5,
-          "fn": 5,
+          "tp": 92,
+          "fp": 15,
+          "fn": 15,
           "tn": 3,
-          "precision": 0.9532710280373832,
+          "precision": 0.8598130841121495,
           "precision_ci": [
-            0.912621359223301,
-            0.9906542056074766
+            0.7815182005609461,
+            0.9131677122666834
           ],
-          "recall": 0.9532710280373832,
+          "recall": 0.8598130841121495,
           "recall_ci": [
-            1.0,
-            1.0
+            0.7815182005609461,
+            0.9131677122666834
           ],
-          "f1": 0.9532710280373832,
+          "f1": 0.8598130841121495,
           "f1_ci": [
-            0.9543147208121827,
-            0.9953051643192489
+            0.7924528301886793,
+            0.9166857798165137
           ],
-          "f2": 0.9532710280373832,
+          "f2": 0.8598130841121495,
           "f2_ci": null,
-          "accuracy": 0.9545454545454546,
+          "accuracy": 0.8636363636363636,
           "accuracy_ci": [
-            0.9181818181818182,
-            0.990909090909091
+            0.7871432478694177,
+            0.9155884355500993
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         }
       },
       "micro": {
-        "tp": 654,
-        "fp": 24,
-        "fn": 110,
+        "tp": 644,
+        "fp": 34,
+        "fn": 120,
         "tn": 6,
-        "precision": 0.9646017699115044,
+        "precision": 0.9498525073746312,
         "precision_ci": [
-          0.9523048479513064,
-          0.9765077156915785
+          0.9307414624650856,
+          0.9638946616788606
         ],
-        "recall": 0.856020942408377,
+        "recall": 0.8429319371727748,
         "recall_ci": [
-          0.8475033738191633,
-          0.9176904573849357
+          0.8154224709772565,
+          0.867010072851253
         ],
-        "f1": 0.9070735090152565,
+        "f1": 0.8932038834951455,
         "f1_ci": [
-          0.9022953361448771,
-          0.939627352222772
+          0.8735930738079167,
+          0.9107024174700555
         ],
-        "f2": 0.8757364756293519,
+        "f2": 0.8623460096411356,
         "f2_ci": null,
-        "accuracy": 0.8571428571428571,
+        "accuracy": 0.8441558441558441,
         "accuracy_ci": [
-          0.8233766233766234,
-          0.887012987012987
+          0.8168351983965211,
+          0.8680596130131705
         ],
         "interval_method": {
           "precision": "wilson",
           "recall": "wilson",
-          "f1": "bootstrap",
-          "f2": "bootstrap",
+          "f1": "record_bootstrap",
           "accuracy": "wilson"
         }
       },
       "macro": {
-        "precision": 0.961111462822271,
-        "recall": 0.8560869037504552,
-        "f1": 0.9013826756644951,
+        "precision": 0.947760327975809,
+        "recall": 0.8427357689039932,
+        "f1": 0.8880315408180331,
         "excluded": {
           "precision": [],
           "recall": [],
           "f1": []
         },
         "precision_ci": [
-          0.9474070319305057,
-          0.9744030555603245
+          0.9344869411431748,
+          0.9616818699512355
         ],
         "recall_ci": [
-          0.8446115144019016,
-          0.9157969036134412
+          0.8100311171802211,
+          0.8714061973998494
         ],
         "f1_ci": [
-          0.8921239245580911,
-          0.936008078258266
+          0.864930223222125,
+          0.9070085901378209
         ],
         "interval_method": {
           "precision": "record_bootstrap",
@@ -643,32 +635,32 @@
     "routing": {
       "tp": 21,
       "fp": 38,
-      "fn": 15,
-      "tn": 36,
+      "fn": 25,
+      "tn": 26,
       "precision": 0.3559322033898305,
       "precision_ci": [
         0.2460329140381331,
         0.48344504018145007
       ],
-      "recall": 0.5833333333333334,
+      "recall": 0.45652173913043476,
       "recall_ci": [
-        0.4220025157487166,
-        0.7285943794855394
+        0.32154733782284584,
+        0.5981981894019872
       ],
-      "f1": 0.4421052631578947,
+      "f1": 0.39999999999999997,
       "f1_ci": [
-        0.3145728983349127,
-        0.5535935289957565
+        0.27721192331999156,
+        0.5138484656754192
       ],
-      "f2": 0.5172413793103449,
+      "f2": 0.43209876543209874,
       "f2_ci": [
-        0.38264957622393214,
-        0.6428571428571428
+        0.30297769360269355,
+        0.5535071823932526
       ],
-      "accuracy": 0.5181818181818182,
+      "accuracy": 0.42727272727272725,
       "accuracy_ci": [
-        0.4257793754404014,
-        0.6093572087305745
+        0.3388228926127975,
+        0.520630770703299
       ],
       "interval_method": {
         "precision": "wilson",
@@ -677,28 +669,35 @@
         "f2": "bootstrap",
         "accuracy": "wilson"
       },
-      "total": 110
+      "total": 110,
+      "review_count": 59,
+      "review_rate": 0.5363636363636364,
+      "review_rate_ci": [
+        0.44352397913274194,
+        0.6267491892092099
+      ],
+      "review_rate_interval_method": "wilson"
     },
     "never_route_baseline": {
       "tp": 0,
       "fp": 0,
-      "fn": 36,
-      "tn": 74,
+      "fn": 46,
+      "tn": 64,
       "precision": null,
       "precision_ci": null,
       "recall": 0.0,
       "recall_ci": [
         0.0,
-        0.09641862859446367
+        0.07707356308558039
       ],
       "f1": null,
       "f1_ci": null,
       "f2": null,
       "f2_ci": null,
-      "accuracy": 0.6727272727272727,
+      "accuracy": 0.5818181818181818,
       "accuracy_ci": [
-        0.5805088757294906,
-        0.7532886738947798
+        0.4884056896895063,
+        0.6697089390798849
       ],
       "interval_method": {
         "precision": "wilson",
@@ -707,23 +706,30 @@
         "f2": "bootstrap",
         "accuracy": "wilson"
       },
-      "total": 110
+      "total": 110,
+      "review_count": 0,
+      "review_rate": 0.0,
+      "review_rate_ci": [
+        0.0,
+        0.033743935298164184
+      ],
+      "review_rate_interval_method": "wilson"
     },
     "silent_errors": {
       "definition": "Auto-accepted record with at least one wrong normalized field value",
-      "count": 15,
+      "count": 25,
       "heldout_records": 110,
-      "rate": 0.13636363636363635,
+      "rate": 0.22727272727272727,
       "rate_ci": [
-        0.08441156444990071,
-        0.21285675213058225
+        0.15894628523350088,
+        0.3140049522018613
       ],
       "rate_interval_method": "wilson",
       "auto_accepted": 51,
-      "rate_among_auto_accepted": 0.29411764705882354,
+      "rate_among_auto_accepted": 0.49019607843137253,
       "rate_among_auto_accepted_ci": [
-        0.1870872642013547,
-        0.4299907557568642
+        0.3585748589437075,
+        0.623190761054303
       ],
       "rate_among_auto_accepted_note": "Secondary: this rate among auto-accepted records can fall merely because the auto-accepted denominator grew, so the headline is the count and rate over all held-out records.",
       "record_ids": [
@@ -741,7 +747,17 @@
         "bench_h_silent_margin_02",
         "bench_h_silent_margin_03",
         "bench_h_silent_margin_04",
-        "bench_h_silent_margin_05"
+        "bench_h_silent_margin_05",
+        "bench_h_residual_01",
+        "bench_h_residual_02",
+        "bench_h_residual_03",
+        "bench_h_residual_04",
+        "bench_h_r6_drift_01",
+        "bench_h_r6_drift_02",
+        "bench_h_r6_drift_03",
+        "bench_h_r6_drift_04",
+        "bench_h_r6_drift_05",
+        "bench_h_r6_drift_06"
       ]
     },
     "determinism": {
@@ -751,13 +767,13 @@
       "share": 0.0,
       "share_ci": [
         0.0,
-        0.0
+        0.004964141914221508
       ],
       "percentage": 0.0,
       "rule_fields_correct": 0,
       "rule_resolved_accuracy": null,
       "rule_resolved_accuracy_ci": null,
-      "interval_method": "record_bootstrap",
+      "interval_method": "wilson",
       "by_field": {
         "borrower_name": {
           "rule": 0,
@@ -805,7 +821,7 @@
       "rule_coverage_under_drift": null,
       "rule_coverage_under_drift_ci": null,
       "rule_coverage_under_drift_wilson_ci": null,
-      "interval_method": "record_bootstrap",
+      "interval_method": "wilson",
       "records_routed_to_review": 10,
       "records_fell_back_to_model": 0,
       "per_rule": [],
@@ -827,6 +843,51 @@
           "fields": {}
         }
       ]
+    },
+    "residual": {
+      "slice": "residual_unruleable",
+      "record_count": 4,
+      "record_ids": [
+        "bench_h_residual_01",
+        "bench_h_residual_02",
+        "bench_h_residual_03",
+        "bench_h_residual_04"
+      ],
+      "routed_to_review": 0,
+      "auto_accepted": 4,
+      "silent_errors": 4,
+      "silent_error_record_ids": [
+        "bench_h_residual_01",
+        "bench_h_residual_02",
+        "bench_h_residual_03",
+        "bench_h_residual_04"
+      ]
+    },
+    "r6_format_drift": {
+      "slice": "r6_format_drift",
+      "record_count": 6,
+      "record_ids": [
+        "bench_h_r6_drift_01",
+        "bench_h_r6_drift_02",
+        "bench_h_r6_drift_03",
+        "bench_h_r6_drift_04",
+        "bench_h_r6_drift_05",
+        "bench_h_r6_drift_06"
+      ],
+      "routed_to_review": 0,
+      "auto_accepted": 6,
+      "silent_errors": 6,
+      "silent_error_record_ids": [
+        "bench_h_r6_drift_01",
+        "bench_h_r6_drift_02",
+        "bench_h_r6_drift_03",
+        "bench_h_r6_drift_04",
+        "bench_h_r6_drift_05",
+        "bench_h_r6_drift_06"
+      ],
+      "detected_by_r6": 0,
+      "missed_by_r6": 6,
+      "detected_by_r6_record_ids": []
     }
   },
   "soft": {
@@ -842,17 +903,17 @@
             "name": "micro_f1_not_dropped",
             "label": "Micro-F1 does not drop",
             "passed": true,
-            "before": 0.9070735090152565,
-            "after": 0.9175824175824177,
-            "detail": "micro-F1 0.9071 -> 0.9176"
+            "before": 0.8932038834951455,
+            "after": 0.9038461538461539,
+            "detail": "micro-F1 0.8932 -> 0.9038"
           },
           {
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "detail": "routing recall 0.5833 -> 0.5833"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "detail": "routing recall 0.4565 -> 0.4565"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -865,37 +926,37 @@
         "regressions": [],
         "reason": "ACCEPTED: micro-F1 did not drop, routing recall did not drop, and no previously-correct record regressed.",
         "before": {
-          "micro_f1": 0.9070735090152565,
+          "micro_f1": 0.8932038834951455,
           "micro_f1_ci": [
-            0.9022953361448771,
-            0.939627352222772
+            0.8735930738079167,
+            0.9107024174700555
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
-          "micro_precision": 0.9646017699115044,
-          "micro_recall": 0.856020942408377,
+          "micro_precision": 0.9498525073746312,
+          "micro_recall": 0.8429319371727748,
           "determinism_share": 0.0
         },
         "after": {
-          "micro_f1": 0.9175824175824177,
+          "micro_f1": 0.9038461538461539,
           "micro_f1_ci": [
-            0.9173144876325088,
-            0.9466481278250032
+            0.887182985964323,
+            0.918327408640872
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
-          "micro_precision": 0.9653179190751445,
-          "micro_recall": 0.8743455497382199,
+          "micro_precision": 0.9508670520231214,
+          "micro_recall": 0.8612565445026178,
           "determinism_share": 0.0
         },
         "deltas": {
-          "micro_f1": 0.010508908567161135,
+          "micro_f1": 0.010642270351008398,
           "routing_recall": 0.0
         },
         "candidate_config_version": "mock-v1+soft(soft_accept_applicable_rate)"
@@ -913,17 +974,17 @@
             "name": "micro_f1_not_dropped",
             "label": "Micro-F1 does not drop",
             "passed": true,
-            "before": 0.9070735090152565,
-            "after": 0.9097174362508614,
-            "detail": "micro-F1 0.9071 -> 0.9097"
+            "before": 0.8932038834951455,
+            "after": 0.8959338387319089,
+            "detail": "micro-F1 0.8932 -> 0.8959"
           },
           {
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "detail": "routing recall 0.5833 -> 0.5833"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "detail": "routing recall 0.4565 -> 0.4565"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -998,37 +1059,37 @@
         ],
         "reason": "REJECTED: blocked by no_previously_correct_record_regresses. would regress previously-correct record(s): bench_h_original_guard_001 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'); route: auto_accept -> human_review); bench_h_original_guard_002 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'); route: auto_accept -> human_review); bench_h_original_guard_003 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'); route: auto_accept -> human_review)",
         "before": {
-          "micro_f1": 0.9070735090152565,
+          "micro_f1": 0.8932038834951455,
           "micro_f1_ci": [
-            0.9022953361448771,
-            0.939627352222772
+            0.8735930738079167,
+            0.9107024174700555
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
-          "micro_precision": 0.9646017699115044,
-          "micro_recall": 0.856020942408377,
+          "micro_precision": 0.9498525073746312,
+          "micro_recall": 0.8429319371727748,
           "determinism_share": 0.0
         },
         "after": {
-          "micro_f1": 0.9097174362508614,
+          "micro_f1": 0.8959338387319089,
           "micro_f1_ci": [
-            0.9072686883034455,
-            0.943134535367545
+            0.8760317142935942,
+            0.9124794914924366
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
-          "micro_precision": 0.9606986899563319,
-          "micro_recall": 0.8638743455497382,
+          "micro_precision": 0.9461426491994177,
+          "micro_recall": 0.8507853403141361,
           "determinism_share": 0.0
         },
         "deltas": {
-          "micro_f1": 0.002643927235604915,
+          "micro_f1": 0.0027299552367634483,
           "routing_recall": 0.0
         },
         "candidate_config_version": "mock-v1+soft(soft_reject_original_principal_amount)"
@@ -1050,32 +1111,31 @@
             "tn": 0,
             "precision": 1.0,
             "precision_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "recall": 1.0,
             "recall_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "f1": 1.0,
             "f1_ci": [
-              1.0,
+              0.9670208059677803,
               1.0
             ],
             "f2": 1.0,
             "f2_ci": null,
             "accuracy": 1.0,
             "accuracy_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "facility_amount": {
@@ -1085,32 +1145,31 @@
             "tn": 0,
             "precision": 0.8961038961038961,
             "precision_ci": [
-              0.8227631350788973,
-              0.9594594594594594
+              0.8081562490731851,
+              0.946407076352419
             ],
             "recall": 0.6272727272727273,
             "recall_ci": [
-              0.580952380952381,
-              0.762989190271244
+              0.5340520520704517,
+              0.7119040371263794
             ],
             "f1": 0.7379679144385026,
             "f1_ci": [
-              0.6982248520710058,
-              0.8299420240909602
+              0.6590157527657526,
+              0.8102564102564103
             ],
             "f2": 0.6673114119922632,
             "f2_ci": null,
             "accuracy": 0.6272727272727273,
             "accuracy_ci": [
-              0.5363636363636364,
-              0.7093181818181816
+              0.5340520520704517,
+              0.7119040371263794
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "currency": {
@@ -1120,32 +1179,31 @@
             "tn": 0,
             "precision": 1.0,
             "precision_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "recall": 1.0,
             "recall_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "f1": 1.0,
             "f1_ci": [
-              1.0,
+              0.9670208059677803,
               1.0
             ],
             "f2": 1.0,
             "f2_ci": null,
             "accuracy": 1.0,
             "accuracy_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "maturity_date": {
@@ -1155,32 +1213,31 @@
             "tn": 0,
             "precision": 0.9714285714285714,
             "precision_ci": [
-              0.9357798165137615,
-              1.0
+              0.9193437093626844,
+              0.9902361609612977
             ],
             "recall": 0.9272727272727272,
             "recall_ci": [
-              0.9074074074074074,
-              0.9905660377358491
+              0.863020148724527,
+              0.9626895792934052
             ],
             "f1": 0.9488372093023255,
             "f1_ci": [
-              0.9320388349514563,
-              0.9861751152073732
+              0.9065420560747663,
+              0.981651376146789
             ],
             "f2": 0.9357798165137614,
             "f2_ci": null,
             "accuracy": 0.9272727272727272,
             "accuracy_ci": [
-              0.8727272727272727,
-              0.9727272727272728
+              0.863020148724527,
+              0.9626895792934052
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "interest_rate_margin": {
@@ -1190,32 +1247,31 @@
             "tn": 0,
             "precision": 0.92,
             "precision_ci": [
-              0.8645833333333334,
-              0.97
+              0.8500189229905127,
+              0.9589065385156194
             ],
             "recall": 0.8363636363636363,
             "recall_ci": [
-              0.843734681372549,
-              0.9529785061272125
+              0.7561148837383185,
+              0.8939119234247346
             ],
             "f1": 0.8761904761904761,
             "f1_ci": [
-              0.8659793814432989,
-              0.9473684210526316
+              0.8155247779873924,
+              0.9295774647887324
             ],
             "f2": 0.8518518518518519,
             "f2_ci": null,
             "accuracy": 0.8363636363636363,
             "accuracy_ci": [
-              0.7636363636363637,
-              0.9
+              0.7561148837383185,
+              0.8939119234247346
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "governing_law": {
@@ -1225,125 +1281,122 @@
             "tn": 3,
             "precision": 1.0,
             "precision_ci": [
-              1.0,
+              0.9557646903580262,
               1.0
             ],
             "recall": 0.7757009345794392,
             "recall_ci": [
-              0.6915887850467289,
-              0.8505019037729318
+              0.6879073136504652,
+              0.844384489684991
             ],
             "f1": 0.8736842105263157,
             "f1_ci": [
               0.8176795580110497,
-              0.9192121212121211
+              0.92
             ],
             "f2": 0.812133072407045,
             "f2_ci": null,
             "accuracy": 0.7818181818181819,
             "accuracy_ci": [
-              0.7,
-              0.8545454545454545
+              0.6958466164533769,
+              0.8487704381967488
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "financial_covenant_leverage_max": {
-            "tp": 102,
-            "fp": 5,
-            "fn": 5,
+            "tp": 92,
+            "fp": 15,
+            "fn": 15,
             "tn": 3,
-            "precision": 0.9532710280373832,
+            "precision": 0.8598130841121495,
             "precision_ci": [
-              0.912621359223301,
-              0.9906542056074766
+              0.7815182005609461,
+              0.9131677122666834
             ],
-            "recall": 0.9532710280373832,
+            "recall": 0.8598130841121495,
             "recall_ci": [
-              1.0,
-              1.0
+              0.7815182005609461,
+              0.9131677122666834
             ],
-            "f1": 0.9532710280373832,
+            "f1": 0.8598130841121495,
             "f1_ci": [
-              0.9543147208121827,
-              0.9953051643192489
+              0.7924528301886793,
+              0.9166857798165137
             ],
-            "f2": 0.9532710280373832,
+            "f2": 0.8598130841121495,
             "f2_ci": null,
-            "accuracy": 0.9545454545454546,
+            "accuracy": 0.8636363636363636,
             "accuracy_ci": [
-              0.9181818181818182,
-              0.990909090909091
+              0.7871432478694177,
+              0.9155884355500993
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           }
         },
         "micro": {
-          "tp": 668,
-          "fp": 24,
-          "fn": 96,
+          "tp": 658,
+          "fp": 34,
+          "fn": 106,
           "tn": 6,
-          "precision": 0.9653179190751445,
+          "precision": 0.9508670520231214,
           "precision_ci": [
-            0.953188160164644,
-            0.9770123188047296
+            0.9321264893931629,
+            0.964629505941679
           ],
-          "recall": 0.8743455497382199,
+          "recall": 0.8612565445026178,
           "recall_ci": [
-            0.8734854560936083,
-            0.9302373171737682
+            0.834932159023974,
+            0.883966245925143
           ],
-          "f1": 0.9175824175824177,
+          "f1": 0.9038461538461539,
           "f1_ci": [
-            0.9173144876325088,
-            0.9466481278250032
+            0.887182985964323,
+            0.918327408640872
           ],
-          "f2": 0.8911419423692636,
+          "f2": 0.8778014941302028,
           "f2_ci": null,
-          "accuracy": 0.8753246753246753,
+          "accuracy": 0.8623376623376623,
           "accuracy_ci": [
-            0.8480519480519481,
-            0.9
+            0.8361969119214279,
+            0.8848810216004739
           ],
           "interval_method": {
             "precision": "wilson",
             "recall": "wilson",
-            "f1": "bootstrap",
-            "f2": "bootstrap",
+            "f1": "record_bootstrap",
             "accuracy": "wilson"
           }
         },
         "macro": {
-          "precision": 0.9629719279385501,
-          "recall": 0.8742687219322732,
-          "f1": 0.9128501197850004,
+          "precision": 0.9496207930920881,
+          "recall": 0.8609175870858115,
+          "f1": 0.8994989849385384,
           "excluded": {
             "precision": [],
             "recall": [],
             "f1": []
           },
           "precision_ci": [
-            0.9502098754893054,
-            0.9757991786612698
+            0.9366352387281399,
+            0.9630818151173983
           ],
           "recall_ci": [
-            0.8718662712785655,
-            0.9286363303977121
+            0.8341600497517655,
+            0.8842020807617704
           ],
           "f1_ci": [
-            0.9085394064967378,
-            0.9434031417709073
+            0.8802297633498259,
+            0.915669077358305
           ],
           "interval_method": {
             "precision": "record_bootstrap",
@@ -1355,32 +1408,32 @@
       "routing": {
         "tp": 21,
         "fp": 38,
-        "fn": 15,
-        "tn": 36,
+        "fn": 25,
+        "tn": 26,
         "precision": 0.3559322033898305,
         "precision_ci": [
           0.2460329140381331,
           0.48344504018145007
         ],
-        "recall": 0.5833333333333334,
+        "recall": 0.45652173913043476,
         "recall_ci": [
-          0.4220025157487166,
-          0.7285943794855394
+          0.32154733782284584,
+          0.5981981894019872
         ],
-        "f1": 0.4421052631578947,
+        "f1": 0.39999999999999997,
         "f1_ci": [
-          0.3145728983349127,
-          0.5535935289957565
+          0.27721192331999156,
+          0.5138484656754192
         ],
-        "f2": 0.5172413793103449,
+        "f2": 0.43209876543209874,
         "f2_ci": [
-          0.38264957622393214,
-          0.6428571428571428
+          0.30297769360269355,
+          0.5535071823932526
         ],
-        "accuracy": 0.5181818181818182,
+        "accuracy": 0.42727272727272725,
         "accuracy_ci": [
-          0.4257793754404014,
-          0.6093572087305745
+          0.3388228926127975,
+          0.520630770703299
         ],
         "interval_method": {
           "precision": "wilson",
@@ -1389,28 +1442,35 @@
           "f2": "bootstrap",
           "accuracy": "wilson"
         },
-        "total": 110
+        "total": 110,
+        "review_count": 59,
+        "review_rate": 0.5363636363636364,
+        "review_rate_ci": [
+          0.44352397913274194,
+          0.6267491892092099
+        ],
+        "review_rate_interval_method": "wilson"
       },
       "never_route_baseline": {
         "tp": 0,
         "fp": 0,
-        "fn": 36,
-        "tn": 74,
+        "fn": 46,
+        "tn": 64,
         "precision": null,
         "precision_ci": null,
         "recall": 0.0,
         "recall_ci": [
           0.0,
-          0.09641862859446367
+          0.07707356308558039
         ],
         "f1": null,
         "f1_ci": null,
         "f2": null,
         "f2_ci": null,
-        "accuracy": 0.6727272727272727,
+        "accuracy": 0.5818181818181818,
         "accuracy_ci": [
-          0.5805088757294906,
-          0.7532886738947798
+          0.4884056896895063,
+          0.6697089390798849
         ],
         "interval_method": {
           "precision": "wilson",
@@ -1419,23 +1479,30 @@
           "f2": "bootstrap",
           "accuracy": "wilson"
         },
-        "total": 110
+        "total": 110,
+        "review_count": 0,
+        "review_rate": 0.0,
+        "review_rate_ci": [
+          0.0,
+          0.033743935298164184
+        ],
+        "review_rate_interval_method": "wilson"
       },
       "silent_errors": {
         "definition": "Auto-accepted record with at least one wrong normalized field value",
-        "count": 15,
+        "count": 25,
         "heldout_records": 110,
-        "rate": 0.13636363636363635,
+        "rate": 0.22727272727272727,
         "rate_ci": [
-          0.08441156444990071,
-          0.21285675213058225
+          0.15894628523350088,
+          0.3140049522018613
         ],
         "rate_interval_method": "wilson",
         "auto_accepted": 51,
-        "rate_among_auto_accepted": 0.29411764705882354,
+        "rate_among_auto_accepted": 0.49019607843137253,
         "rate_among_auto_accepted_ci": [
-          0.1870872642013547,
-          0.4299907557568642
+          0.3585748589437075,
+          0.623190761054303
         ],
         "rate_among_auto_accepted_note": "Secondary: this rate among auto-accepted records can fall merely because the auto-accepted denominator grew, so the headline is the count and rate over all held-out records.",
         "record_ids": [
@@ -1453,7 +1520,17 @@
           "bench_h_silent_margin_02",
           "bench_h_silent_margin_03",
           "bench_h_silent_margin_04",
-          "bench_h_silent_margin_05"
+          "bench_h_silent_margin_05",
+          "bench_h_residual_01",
+          "bench_h_residual_02",
+          "bench_h_residual_03",
+          "bench_h_residual_04",
+          "bench_h_r6_drift_01",
+          "bench_h_r6_drift_02",
+          "bench_h_r6_drift_03",
+          "bench_h_r6_drift_04",
+          "bench_h_r6_drift_05",
+          "bench_h_r6_drift_06"
         ]
       },
       "determinism": {
@@ -1463,13 +1540,13 @@
         "share": 0.0,
         "share_ci": [
           0.0,
-          0.0
+          0.004964141914221508
         ],
         "percentage": 0.0,
         "rule_fields_correct": 0,
         "rule_resolved_accuracy": null,
         "rule_resolved_accuracy_ci": null,
-        "interval_method": "record_bootstrap",
+        "interval_method": "wilson",
         "by_field": {
           "borrower_name": {
             "rule": 0,
@@ -1517,7 +1594,7 @@
         "rule_coverage_under_drift": null,
         "rule_coverage_under_drift_ci": null,
         "rule_coverage_under_drift_wilson_ci": null,
-        "interval_method": "record_bootstrap",
+        "interval_method": "wilson",
         "records_routed_to_review": 10,
         "records_fell_back_to_model": 0,
         "per_rule": [],
@@ -1539,6 +1616,51 @@
             "fields": {}
           }
         ]
+      },
+      "residual": {
+        "slice": "residual_unruleable",
+        "record_count": 4,
+        "record_ids": [
+          "bench_h_residual_01",
+          "bench_h_residual_02",
+          "bench_h_residual_03",
+          "bench_h_residual_04"
+        ],
+        "routed_to_review": 0,
+        "auto_accepted": 4,
+        "silent_errors": 4,
+        "silent_error_record_ids": [
+          "bench_h_residual_01",
+          "bench_h_residual_02",
+          "bench_h_residual_03",
+          "bench_h_residual_04"
+        ]
+      },
+      "r6_format_drift": {
+        "slice": "r6_format_drift",
+        "record_count": 6,
+        "record_ids": [
+          "bench_h_r6_drift_01",
+          "bench_h_r6_drift_02",
+          "bench_h_r6_drift_03",
+          "bench_h_r6_drift_04",
+          "bench_h_r6_drift_05",
+          "bench_h_r6_drift_06"
+        ],
+        "routed_to_review": 0,
+        "auto_accepted": 6,
+        "silent_errors": 6,
+        "silent_error_record_ids": [
+          "bench_h_r6_drift_01",
+          "bench_h_r6_drift_02",
+          "bench_h_r6_drift_03",
+          "bench_h_r6_drift_04",
+          "bench_h_r6_drift_05",
+          "bench_h_r6_drift_06"
+        ],
+        "detected_by_r6": 0,
+        "missed_by_r6": 6,
+        "detected_by_r6_record_ids": []
       }
     },
     "active_config_version": "mock-v1+soft(soft_accept_applicable_rate)"
@@ -1632,32 +1754,31 @@
             "tn": 0,
             "precision": 1.0,
             "precision_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "recall": 1.0,
             "recall_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "f1": 1.0,
             "f1_ci": [
-              1.0,
+              0.9670208059677803,
               1.0
             ],
             "f2": 1.0,
             "f2_ci": null,
             "accuracy": 1.0,
             "accuracy_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "facility_amount": {
@@ -1667,32 +1788,31 @@
             "tn": 0,
             "precision": 0.8961038961038961,
             "precision_ci": [
-              0.8227631350788973,
-              0.9594594594594594
+              0.8081562490731851,
+              0.946407076352419
             ],
             "recall": 0.6272727272727273,
             "recall_ci": [
-              0.580952380952381,
-              0.762989190271244
+              0.5340520520704517,
+              0.7119040371263794
             ],
             "f1": 0.7379679144385026,
             "f1_ci": [
-              0.6982248520710058,
-              0.8299420240909602
+              0.6590157527657526,
+              0.8102564102564103
             ],
             "f2": 0.6673114119922632,
             "f2_ci": null,
             "accuracy": 0.6272727272727273,
             "accuracy_ci": [
-              0.5363636363636364,
-              0.7093181818181816
+              0.5340520520704517,
+              0.7119040371263794
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "currency": {
@@ -1702,32 +1822,31 @@
             "tn": 0,
             "precision": 1.0,
             "precision_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "recall": 1.0,
             "recall_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "f1": 1.0,
             "f1_ci": [
-              1.0,
+              0.9670208059677803,
               1.0
             ],
             "f2": 1.0,
             "f2_ci": null,
             "accuracy": 1.0,
             "accuracy_ci": [
-              1.0,
+              0.9662560647018358,
               1.0
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "maturity_date": {
@@ -1737,32 +1856,31 @@
             "tn": 0,
             "precision": 0.9714285714285714,
             "precision_ci": [
-              0.9357798165137615,
-              1.0
+              0.9193437093626844,
+              0.9902361609612977
             ],
             "recall": 0.9272727272727272,
             "recall_ci": [
-              0.9074074074074074,
-              0.9905660377358491
+              0.863020148724527,
+              0.9626895792934052
             ],
             "f1": 0.9488372093023255,
             "f1_ci": [
-              0.9320388349514563,
-              0.9861751152073732
+              0.9065420560747663,
+              0.981651376146789
             ],
             "f2": 0.9357798165137614,
             "f2_ci": null,
             "accuracy": 0.9272727272727272,
             "accuracy_ci": [
-              0.8727272727272727,
-              0.9727272727272728
+              0.863020148724527,
+              0.9626895792934052
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "interest_rate_margin": {
@@ -1772,32 +1890,31 @@
             "tn": 0,
             "precision": 0.92,
             "precision_ci": [
-              0.8645833333333334,
-              0.97
+              0.8500189229905127,
+              0.9589065385156194
             ],
             "recall": 0.8363636363636363,
             "recall_ci": [
-              0.843734681372549,
-              0.9529785061272125
+              0.7561148837383185,
+              0.8939119234247346
             ],
             "f1": 0.8761904761904761,
             "f1_ci": [
-              0.8659793814432989,
-              0.9473684210526316
+              0.8155247779873924,
+              0.9295774647887324
             ],
             "f2": 0.8518518518518519,
             "f2_ci": null,
             "accuracy": 0.8363636363636363,
             "accuracy_ci": [
-              0.7636363636363637,
-              0.9
+              0.7561148837383185,
+              0.8939119234247346
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "governing_law": {
@@ -1807,125 +1924,122 @@
             "tn": 3,
             "precision": 1.0,
             "precision_ci": [
-              1.0,
+              0.9557646903580262,
               1.0
             ],
             "recall": 0.7757009345794392,
             "recall_ci": [
-              0.6915887850467289,
-              0.8505019037729318
+              0.6879073136504652,
+              0.844384489684991
             ],
             "f1": 0.8736842105263157,
             "f1_ci": [
               0.8176795580110497,
-              0.9192121212121211
+              0.92
             ],
             "f2": 0.812133072407045,
             "f2_ci": null,
             "accuracy": 0.7818181818181819,
             "accuracy_ci": [
-              0.7,
-              0.8545454545454545
+              0.6958466164533769,
+              0.8487704381967488
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           },
           "financial_covenant_leverage_max": {
-            "tp": 102,
-            "fp": 5,
-            "fn": 5,
+            "tp": 92,
+            "fp": 15,
+            "fn": 15,
             "tn": 3,
-            "precision": 0.9532710280373832,
+            "precision": 0.8598130841121495,
             "precision_ci": [
-              0.912621359223301,
-              0.9906542056074766
+              0.7815182005609461,
+              0.9131677122666834
             ],
-            "recall": 0.9532710280373832,
+            "recall": 0.8598130841121495,
             "recall_ci": [
-              1.0,
-              1.0
+              0.7815182005609461,
+              0.9131677122666834
             ],
-            "f1": 0.9532710280373832,
+            "f1": 0.8598130841121495,
             "f1_ci": [
-              0.9543147208121827,
-              0.9953051643192489
+              0.7924528301886793,
+              0.9166857798165137
             ],
-            "f2": 0.9532710280373832,
+            "f2": 0.8598130841121495,
             "f2_ci": null,
-            "accuracy": 0.9545454545454546,
+            "accuracy": 0.8636363636363636,
             "accuracy_ci": [
-              0.9181818181818182,
-              0.990909090909091
+              0.7871432478694177,
+              0.9155884355500993
             ],
             "interval_method": {
-              "precision": "record_bootstrap",
-              "recall": "record_bootstrap",
+              "precision": "wilson",
+              "recall": "wilson",
               "f1": "record_bootstrap",
-              "f2": "bootstrap",
-              "accuracy": "record_bootstrap"
+              "accuracy": "wilson"
             }
           }
         },
         "micro": {
-          "tp": 668,
-          "fp": 24,
-          "fn": 96,
+          "tp": 658,
+          "fp": 34,
+          "fn": 106,
           "tn": 6,
-          "precision": 0.9653179190751445,
+          "precision": 0.9508670520231214,
           "precision_ci": [
-            0.953188160164644,
-            0.9770123188047296
+            0.9321264893931629,
+            0.964629505941679
           ],
-          "recall": 0.8743455497382199,
+          "recall": 0.8612565445026178,
           "recall_ci": [
-            0.8734854560936083,
-            0.9302373171737682
+            0.834932159023974,
+            0.883966245925143
           ],
-          "f1": 0.9175824175824177,
+          "f1": 0.9038461538461539,
           "f1_ci": [
-            0.9173144876325088,
-            0.9466481278250032
+            0.887182985964323,
+            0.918327408640872
           ],
-          "f2": 0.8911419423692636,
+          "f2": 0.8778014941302028,
           "f2_ci": null,
-          "accuracy": 0.8753246753246753,
+          "accuracy": 0.8623376623376623,
           "accuracy_ci": [
-            0.8480519480519481,
-            0.9
+            0.8361969119214279,
+            0.8848810216004739
           ],
           "interval_method": {
             "precision": "wilson",
             "recall": "wilson",
-            "f1": "bootstrap",
-            "f2": "bootstrap",
+            "f1": "record_bootstrap",
             "accuracy": "wilson"
           }
         },
         "macro": {
-          "precision": 0.9629719279385501,
-          "recall": 0.8742687219322732,
-          "f1": 0.9128501197850004,
+          "precision": 0.9496207930920881,
+          "recall": 0.8609175870858115,
+          "f1": 0.8994989849385384,
           "excluded": {
             "precision": [],
             "recall": [],
             "f1": []
           },
           "precision_ci": [
-            0.9502098754893054,
-            0.9757991786612698
+            0.9366352387281399,
+            0.9630818151173983
           ],
           "recall_ci": [
-            0.8718662712785655,
-            0.9286363303977121
+            0.8341600497517655,
+            0.8842020807617704
           ],
           "f1_ci": [
-            0.9085394064967378,
-            0.9434031417709073
+            0.8802297633498259,
+            0.915669077358305
           ],
           "interval_method": {
             "precision": "record_bootstrap",
@@ -1937,32 +2051,32 @@
       "routing": {
         "tp": 21,
         "fp": 38,
-        "fn": 15,
-        "tn": 36,
+        "fn": 25,
+        "tn": 26,
         "precision": 0.3559322033898305,
         "precision_ci": [
           0.2460329140381331,
           0.48344504018145007
         ],
-        "recall": 0.5833333333333334,
+        "recall": 0.45652173913043476,
         "recall_ci": [
-          0.4220025157487166,
-          0.7285943794855394
+          0.32154733782284584,
+          0.5981981894019872
         ],
-        "f1": 0.4421052631578947,
+        "f1": 0.39999999999999997,
         "f1_ci": [
-          0.3145728983349127,
-          0.5535935289957565
+          0.27721192331999156,
+          0.5138484656754192
         ],
-        "f2": 0.5172413793103449,
+        "f2": 0.43209876543209874,
         "f2_ci": [
-          0.38264957622393214,
-          0.6428571428571428
+          0.30297769360269355,
+          0.5535071823932526
         ],
-        "accuracy": 0.5181818181818182,
+        "accuracy": 0.42727272727272725,
         "accuracy_ci": [
-          0.4257793754404014,
-          0.6093572087305745
+          0.3388228926127975,
+          0.520630770703299
         ],
         "interval_method": {
           "precision": "wilson",
@@ -1971,28 +2085,35 @@
           "f2": "bootstrap",
           "accuracy": "wilson"
         },
-        "total": 110
+        "total": 110,
+        "review_count": 59,
+        "review_rate": 0.5363636363636364,
+        "review_rate_ci": [
+          0.44352397913274194,
+          0.6267491892092099
+        ],
+        "review_rate_interval_method": "wilson"
       },
       "never_route_baseline": {
         "tp": 0,
         "fp": 0,
-        "fn": 36,
-        "tn": 74,
+        "fn": 46,
+        "tn": 64,
         "precision": null,
         "precision_ci": null,
         "recall": 0.0,
         "recall_ci": [
           0.0,
-          0.09641862859446367
+          0.07707356308558039
         ],
         "f1": null,
         "f1_ci": null,
         "f2": null,
         "f2_ci": null,
-        "accuracy": 0.6727272727272727,
+        "accuracy": 0.5818181818181818,
         "accuracy_ci": [
-          0.5805088757294906,
-          0.7532886738947798
+          0.4884056896895063,
+          0.6697089390798849
         ],
         "interval_method": {
           "precision": "wilson",
@@ -2001,23 +2122,30 @@
           "f2": "bootstrap",
           "accuracy": "wilson"
         },
-        "total": 110
+        "total": 110,
+        "review_count": 0,
+        "review_rate": 0.0,
+        "review_rate_ci": [
+          0.0,
+          0.033743935298164184
+        ],
+        "review_rate_interval_method": "wilson"
       },
       "silent_errors": {
         "definition": "Auto-accepted record with at least one wrong normalized field value",
-        "count": 15,
+        "count": 25,
         "heldout_records": 110,
-        "rate": 0.13636363636363635,
+        "rate": 0.22727272727272727,
         "rate_ci": [
-          0.08441156444990071,
-          0.21285675213058225
+          0.15894628523350088,
+          0.3140049522018613
         ],
         "rate_interval_method": "wilson",
         "auto_accepted": 51,
-        "rate_among_auto_accepted": 0.29411764705882354,
+        "rate_among_auto_accepted": 0.49019607843137253,
         "rate_among_auto_accepted_ci": [
-          0.1870872642013547,
-          0.4299907557568642
+          0.3585748589437075,
+          0.623190761054303
         ],
         "rate_among_auto_accepted_note": "Secondary: this rate among auto-accepted records can fall merely because the auto-accepted denominator grew, so the headline is the count and rate over all held-out records.",
         "record_ids": [
@@ -2035,7 +2163,17 @@
           "bench_h_silent_margin_02",
           "bench_h_silent_margin_03",
           "bench_h_silent_margin_04",
-          "bench_h_silent_margin_05"
+          "bench_h_silent_margin_05",
+          "bench_h_residual_01",
+          "bench_h_residual_02",
+          "bench_h_residual_03",
+          "bench_h_residual_04",
+          "bench_h_r6_drift_01",
+          "bench_h_r6_drift_02",
+          "bench_h_r6_drift_03",
+          "bench_h_r6_drift_04",
+          "bench_h_r6_drift_05",
+          "bench_h_r6_drift_06"
         ]
       },
       "determinism": {
@@ -2045,13 +2183,13 @@
         "share": 0.0,
         "share_ci": [
           0.0,
-          0.0
+          0.004964141914221508
         ],
         "percentage": 0.0,
         "rule_fields_correct": 0,
         "rule_resolved_accuracy": null,
         "rule_resolved_accuracy_ci": null,
-        "interval_method": "record_bootstrap",
+        "interval_method": "wilson",
         "by_field": {
           "borrower_name": {
             "rule": 0,
@@ -2099,7 +2237,7 @@
         "rule_coverage_under_drift": null,
         "rule_coverage_under_drift_ci": null,
         "rule_coverage_under_drift_wilson_ci": null,
-        "interval_method": "record_bootstrap",
+        "interval_method": "wilson",
         "records_routed_to_review": 10,
         "records_fell_back_to_model": 0,
         "per_rule": [],
@@ -2121,6 +2259,51 @@
             "fields": {}
           }
         ]
+      },
+      "residual": {
+        "slice": "residual_unruleable",
+        "record_count": 4,
+        "record_ids": [
+          "bench_h_residual_01",
+          "bench_h_residual_02",
+          "bench_h_residual_03",
+          "bench_h_residual_04"
+        ],
+        "routed_to_review": 0,
+        "auto_accepted": 4,
+        "silent_errors": 4,
+        "silent_error_record_ids": [
+          "bench_h_residual_01",
+          "bench_h_residual_02",
+          "bench_h_residual_03",
+          "bench_h_residual_04"
+        ]
+      },
+      "r6_format_drift": {
+        "slice": "r6_format_drift",
+        "record_count": 6,
+        "record_ids": [
+          "bench_h_r6_drift_01",
+          "bench_h_r6_drift_02",
+          "bench_h_r6_drift_03",
+          "bench_h_r6_drift_04",
+          "bench_h_r6_drift_05",
+          "bench_h_r6_drift_06"
+        ],
+        "routed_to_review": 0,
+        "auto_accepted": 6,
+        "silent_errors": 6,
+        "silent_error_record_ids": [
+          "bench_h_r6_drift_01",
+          "bench_h_r6_drift_02",
+          "bench_h_r6_drift_03",
+          "bench_h_r6_drift_04",
+          "bench_h_r6_drift_05",
+          "bench_h_r6_drift_06"
+        ],
+        "detected_by_r6": 0,
+        "missed_by_r6": 6,
+        "detected_by_r6_record_ids": []
       }
     },
     "candidates": [
@@ -2175,10 +2358,10 @@
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "sample_size": 36,
-            "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "sample_size": 46,
+            "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -2392,15 +2575,15 @@
           },
           "regressions": [],
           "before": {
-            "micro_f1": 0.9175824175824177,
+            "micro_f1": 0.9038461538461539,
             "micro_f1_ci": [
-              0.9173144876325088,
-              0.9466481278250032
+              0.887182985964323,
+              0.918327408640872
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.3559322033898305,
             "routing_precision_ci": [
@@ -2410,21 +2593,21 @@
             "determinism_share": 0.0,
             "determinism_share_ci": [
               0.0,
-              0.0
+              0.004964141914221508
             ],
             "rule_resolved_accuracy": null,
             "rule_resolved_accuracy_ci": null
           },
           "after": {
-            "micro_f1": 0.9278911564625851,
+            "micro_f1": 0.9142857142857144,
             "micro_f1_ci": [
-              0.9302463305176547,
-              0.954919570371033
+              0.8994547082849745,
+              0.9278489548213081
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.3559322033898305,
             "routing_precision_ci": [
@@ -2433,21 +2616,21 @@
             ],
             "determinism_share": 0.01818181818181818,
             "determinism_share_ci": [
-              0.01038961038961039,
-              0.02857142857142857
+              0.010860915582275709,
+              0.03028634844415592
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.7846891972623643,
               1.0
             ]
           }
         },
-        "evaluated_at": "2026-12-28T12:11:45Z",
+        "evaluated_at": "2026-12-28T14:25:34Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T12:11:45Z",
+            "at": "2026-12-28T14:25:34Z",
             "registry_version": 1
           }
         ]
@@ -2505,10 +2688,10 @@
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "sample_size": 36,
-            "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "sample_size": 46,
+            "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -2751,15 +2934,15 @@
             }
           ],
           "before": {
-            "micro_f1": 0.9278911564625851,
+            "micro_f1": 0.9142857142857144,
             "micro_f1_ci": [
-              0.9302463305176547,
-              0.954919570371033
+              0.8994547082849745,
+              0.9278489548213081
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.3559322033898305,
             "routing_precision_ci": [
@@ -2768,25 +2951,25 @@
             ],
             "determinism_share": 0.01818181818181818,
             "determinism_share_ci": [
-              0.01038961038961039,
-              0.02857142857142857
+              0.010860915582275709,
+              0.03028634844415592
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.7846891972623643,
               1.0
             ]
           },
           "after": {
-            "micro_f1": 0.9303583502366465,
+            "micro_f1": 0.9168356997971602,
             "micro_f1_ci": [
-              0.9344468046562726,
-              0.9604379096022098
+              0.9019006566310807,
+              0.9304836038068582
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.42,
             "routing_precision_ci": [
@@ -2795,21 +2978,21 @@
             ],
             "determinism_share": 0.033766233766233764,
             "determinism_share_ci": [
-              0.023376623376623377,
-              0.045454545454545456
+              0.023145571320675448,
+              0.04901579737336487
             ],
             "rule_resolved_accuracy": 0.8846153846153846,
             "rule_resolved_accuracy_ci": [
-              0.75,
-              1.0
+              0.7102409678828635,
+              0.9599675537638938
             ]
           }
         },
-        "evaluated_at": "2026-12-28T12:11:45Z",
+        "evaluated_at": "2026-12-28T14:25:34Z",
         "history": [
           {
             "event": "rejected",
-            "at": "2026-12-28T12:11:45Z",
+            "at": "2026-12-28T14:25:34Z",
             "registry_version": 1
           }
         ]
@@ -2865,10 +3048,10 @@
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "sample_size": 36,
-            "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "sample_size": 46,
+            "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -3082,15 +3265,15 @@
           },
           "regressions": [],
           "before": {
-            "micro_f1": 0.9278911564625851,
+            "micro_f1": 0.9142857142857144,
             "micro_f1_ci": [
-              0.9302463305176547,
-              0.954919570371033
+              0.8994547082849745,
+              0.9278489548213081
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.3559322033898305,
             "routing_precision_ci": [
@@ -3099,25 +3282,25 @@
             ],
             "determinism_share": 0.01818181818181818,
             "determinism_share_ci": [
-              0.01038961038961039,
-              0.02857142857142857
+              0.010860915582275709,
+              0.03028634844415592
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.7846891972623643,
               1.0
             ]
           },
           "after": {
-            "micro_f1": 0.9380053908355795,
+            "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9403606102635228,
-              0.9653802935599411
+              0.9089580769173736,
+              0.9390509333410989
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.4666666666666667,
             "routing_precision_ci": [
@@ -3126,21 +3309,21 @@
             ],
             "determinism_share": 0.03636363636363636,
             "determinism_share_ci": [
-              0.02077922077922078,
-              0.05714285714285714
+              0.025276867554216296,
+              0.05205351858442546
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.8793566952341542,
               1.0
             ]
           }
         },
-        "evaluated_at": "2026-12-28T12:11:45Z",
+        "evaluated_at": "2026-12-28T14:25:34Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T12:11:45Z",
+            "at": "2026-12-28T14:25:34Z",
             "registry_version": 1
           }
         ]
@@ -3196,10 +3379,10 @@
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "sample_size": 36,
-            "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "sample_size": 46,
+            "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -3413,15 +3596,15 @@
           },
           "regressions": [],
           "before": {
-            "micro_f1": 0.9380053908355795,
+            "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9403606102635228,
-              0.9653802935599411
+              0.9089580769173736,
+              0.9390509333410989
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.4666666666666667,
             "routing_precision_ci": [
@@ -3430,25 +3613,25 @@
             ],
             "determinism_share": 0.03636363636363636,
             "determinism_share_ci": [
-              0.02077922077922078,
-              0.05714285714285714
+              0.025276867554216296,
+              0.05205351858442546
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.8793566952341542,
               1.0
             ]
           },
           "after": {
-            "micro_f1": 0.9380053908355795,
+            "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9403606102635228,
-              0.9653802935599411
+              0.9089580769173736,
+              0.9390509333410989
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.4666666666666667,
             "routing_precision_ci": [
@@ -3457,21 +3640,21 @@
             ],
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
-              0.03116883116883117,
-              0.08571428571428572
+              0.04060460643145744,
+              0.07290890181939444
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.916201209134296,
               1.0
             ]
           }
         },
-        "evaluated_at": "2026-12-28T12:11:45Z",
+        "evaluated_at": "2026-12-28T14:25:34Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T12:11:45Z",
+            "at": "2026-12-28T14:25:34Z",
             "registry_version": 1
           }
         ]
@@ -3528,10 +3711,10 @@
             "name": "routing_recall_not_dropped",
             "label": "Routing recall does not drop",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 0.5833333333333334,
-            "sample_size": 36,
-            "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+            "before": 0.45652173913043476,
+            "after": 0.45652173913043476,
+            "sample_size": 46,
+            "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
           },
           {
             "name": "no_previously_correct_record_regresses",
@@ -3665,15 +3848,15 @@
           },
           "regressions": [],
           "before": {
-            "micro_f1": 0.9380053908355795,
+            "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9403606102635228,
-              0.9653802935599411
+              0.9089580769173736,
+              0.9390509333410989
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.4666666666666667,
             "routing_precision_ci": [
@@ -3682,25 +3865,25 @@
             ],
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
-              0.03116883116883117,
-              0.08571428571428572
+              0.04060460643145744,
+              0.07290890181939444
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.916201209134296,
               1.0
             ]
           },
           "after": {
-            "micro_f1": 0.9415715245130961,
+            "micro_f1": 0.9281396910678307,
             "micro_f1_ci": [
-              0.9447456341330719,
-              0.9689619094907079
+              0.9130134383341413,
+              0.9425901201602137
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.525,
             "routing_precision_ci": [
@@ -3709,21 +3892,21 @@
             ],
             "determinism_share": 0.06103896103896104,
             "determinism_share_ci": [
-              0.03766233766233766,
-              0.09220779220779221
+              0.046210403719096044,
+              0.08022564814325947
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.9244423958360037,
               1.0
             ]
           }
         },
-        "evaluated_at": "2026-12-28T12:11:45Z",
+        "evaluated_at": "2026-12-28T14:25:34Z",
         "history": [
           {
             "event": "rejected",
-            "at": "2026-12-28T12:11:45Z",
+            "at": "2026-12-28T14:25:34Z",
             "registry_version": 1
           }
         ]
@@ -3735,7 +3918,7 @@
         "validator": "footnote_modified_value",
         "field": null,
         "proposal_id": "validator_footnote_modified_value",
-        "description": "A table footnote containing a numeric value or modification wording routes the record to human review, because the footnote may change a value shown in the table.",
+        "description": "A table footnote in the synthetic 'Footnote N - ...' format containing a numeric value or modification wording routes the record to human review. Benign numeric footnotes are false positives; nonstandard labels such as 'Note 1' and unlabelled prose changes are not detected.",
         "origin": {
           "source": "review-fix candidate",
           "pattern": "Footnote N with a numeric value or modification wording",
@@ -3746,7 +3929,7 @@
         "enabled": true,
         "rollback_command": "make rule-rollback RULE=R6",
         "decision": "promoted",
-        "decision_reason": "PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.5833 -> 1.0000; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.",
+        "decision_reason": "PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.4565 -> 0.7826; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.",
         "blocking_checks": [],
         "checks": [
           {
@@ -3762,10 +3945,10 @@
             "name": "routing_recall_rises_or_holds",
             "label": "Routing recall rises or holds",
             "passed": true,
-            "before": 0.5833333333333334,
-            "after": 1.0,
-            "sample_size": 36,
-            "detail": "routing recall 0.5833 -> 1.0000 on n=36 gold-positive records"
+            "before": 0.45652173913043476,
+            "after": 0.782608695652174,
+            "sample_size": 46,
+            "detail": "routing recall 0.4565 -> 0.7826 on n=46 gold-positive records"
           },
           {
             "name": "routing_precision_minimum",
@@ -4055,16 +4238,16 @@
             "fires": 21,
             "correct": 15,
             "wrong": 6,
-            "gold_positives": 36,
+            "gold_positives": 46,
             "precision": 0.7142857142857143,
             "precision_ci": [
               0.5004361928391441,
               0.8618613704787788
             ],
-            "coverage": 0.4166666666666667,
+            "coverage": 0.32608695652173914,
             "coverage_ci": [
-              0.2714056205144606,
-              0.5779974842512834
+              0.2086594330925565,
+              0.4703226758067758
             ],
             "evidence": [
               {
@@ -4355,15 +4538,15 @@
             }
           ],
           "before": {
-            "micro_f1": 0.9380053908355795,
+            "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9403606102635228,
-              0.9653802935599411
+              0.9089580769173736,
+              0.9390509333410989
             ],
-            "routing_recall": 0.5833333333333334,
+            "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
-              0.4220025157487166,
-              0.7285943794855394
+              0.32154733782284584,
+              0.5981981894019872
             ],
             "routing_precision": 0.4666666666666667,
             "routing_precision_ci": [
@@ -4372,25 +4555,25 @@
             ],
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
-              0.03116883116883117,
-              0.08571428571428572
+              0.04060460643145744,
+              0.07290890181939444
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.916201209134296,
               1.0
             ]
           },
           "after": {
-            "micro_f1": 0.9380053908355795,
+            "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9403606102635228,
-              0.9653802935599411
+              0.9089580769173736,
+              0.9390509333410989
             ],
-            "routing_recall": 1.0,
+            "routing_recall": 0.782608695652174,
             "routing_recall_ci": [
-              0.9035813714055363,
-              1.0
+              0.6442631262842105,
+              0.8773909467543746
             ],
             "routing_precision": 0.5454545454545454,
             "routing_precision_ci": [
@@ -4399,21 +4582,21 @@
             ],
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
-              0.03116883116883117,
-              0.08571428571428572
+              0.04060460643145744,
+              0.07290890181939444
             ],
             "rule_resolved_accuracy": 1.0,
             "rule_resolved_accuracy_ci": [
-              1.0,
+              0.916201209134296,
               1.0
             ]
           }
         },
-        "evaluated_at": "2026-12-28T12:11:45Z",
+        "evaluated_at": "2026-12-28T14:25:34Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T12:11:45Z",
+            "at": "2026-12-28T14:25:34Z",
             "registry_version": 1
           }
         ]
@@ -4432,7 +4615,7 @@
     "registry": {
       "registry_version": 1,
       "ruleset_label": "rules-v1",
-      "generated_at": "2026-12-28T12:11:45Z",
+      "generated_at": "2026-12-28T14:25:34Z",
       "cluster_threshold": 3,
       "min_rule_precision": 0.98,
       "min_rule_support": 10,
@@ -4491,10 +4674,10 @@
               "name": "routing_recall_not_dropped",
               "label": "Routing recall does not drop",
               "passed": true,
-              "before": 0.5833333333333334,
-              "after": 0.5833333333333334,
-              "sample_size": 36,
-              "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+              "before": 0.45652173913043476,
+              "after": 0.45652173913043476,
+              "sample_size": 46,
+              "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
             },
             {
               "name": "no_previously_correct_record_regresses",
@@ -4708,15 +4891,15 @@
             },
             "regressions": [],
             "before": {
-              "micro_f1": 0.9175824175824177,
+              "micro_f1": 0.9038461538461539,
               "micro_f1_ci": [
-                0.9173144876325088,
-                0.9466481278250032
+                0.887182985964323,
+                0.918327408640872
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.3559322033898305,
               "routing_precision_ci": [
@@ -4726,21 +4909,21 @@
               "determinism_share": 0.0,
               "determinism_share_ci": [
                 0.0,
-                0.0
+                0.004964141914221508
               ],
               "rule_resolved_accuracy": null,
               "rule_resolved_accuracy_ci": null
             },
             "after": {
-              "micro_f1": 0.9278911564625851,
+              "micro_f1": 0.9142857142857144,
               "micro_f1_ci": [
-                0.9302463305176547,
-                0.954919570371033
+                0.8994547082849745,
+                0.9278489548213081
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.3559322033898305,
               "routing_precision_ci": [
@@ -4749,21 +4932,21 @@
               ],
               "determinism_share": 0.01818181818181818,
               "determinism_share_ci": [
-                0.01038961038961039,
-                0.02857142857142857
+                0.010860915582275709,
+                0.03028634844415592
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.7846891972623643,
                 1.0
               ]
             }
           },
-          "evaluated_at": "2026-12-28T12:11:45Z",
+          "evaluated_at": "2026-12-28T14:25:34Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T12:11:45Z",
+              "at": "2026-12-28T14:25:34Z",
               "registry_version": 1
             }
           ]
@@ -4821,10 +5004,10 @@
               "name": "routing_recall_not_dropped",
               "label": "Routing recall does not drop",
               "passed": true,
-              "before": 0.5833333333333334,
-              "after": 0.5833333333333334,
-              "sample_size": 36,
-              "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+              "before": 0.45652173913043476,
+              "after": 0.45652173913043476,
+              "sample_size": 46,
+              "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
             },
             {
               "name": "no_previously_correct_record_regresses",
@@ -5067,15 +5250,15 @@
               }
             ],
             "before": {
-              "micro_f1": 0.9278911564625851,
+              "micro_f1": 0.9142857142857144,
               "micro_f1_ci": [
-                0.9302463305176547,
-                0.954919570371033
+                0.8994547082849745,
+                0.9278489548213081
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.3559322033898305,
               "routing_precision_ci": [
@@ -5084,25 +5267,25 @@
               ],
               "determinism_share": 0.01818181818181818,
               "determinism_share_ci": [
-                0.01038961038961039,
-                0.02857142857142857
+                0.010860915582275709,
+                0.03028634844415592
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.7846891972623643,
                 1.0
               ]
             },
             "after": {
-              "micro_f1": 0.9303583502366465,
+              "micro_f1": 0.9168356997971602,
               "micro_f1_ci": [
-                0.9344468046562726,
-                0.9604379096022098
+                0.9019006566310807,
+                0.9304836038068582
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.42,
               "routing_precision_ci": [
@@ -5111,21 +5294,21 @@
               ],
               "determinism_share": 0.033766233766233764,
               "determinism_share_ci": [
-                0.023376623376623377,
-                0.045454545454545456
+                0.023145571320675448,
+                0.04901579737336487
               ],
               "rule_resolved_accuracy": 0.8846153846153846,
               "rule_resolved_accuracy_ci": [
-                0.75,
-                1.0
+                0.7102409678828635,
+                0.9599675537638938
               ]
             }
           },
-          "evaluated_at": "2026-12-28T12:11:45Z",
+          "evaluated_at": "2026-12-28T14:25:34Z",
           "history": [
             {
               "event": "rejected",
-              "at": "2026-12-28T12:11:45Z",
+              "at": "2026-12-28T14:25:34Z",
               "registry_version": 1
             }
           ]
@@ -5181,10 +5364,10 @@
               "name": "routing_recall_not_dropped",
               "label": "Routing recall does not drop",
               "passed": true,
-              "before": 0.5833333333333334,
-              "after": 0.5833333333333334,
-              "sample_size": 36,
-              "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+              "before": 0.45652173913043476,
+              "after": 0.45652173913043476,
+              "sample_size": 46,
+              "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
             },
             {
               "name": "no_previously_correct_record_regresses",
@@ -5398,15 +5581,15 @@
             },
             "regressions": [],
             "before": {
-              "micro_f1": 0.9278911564625851,
+              "micro_f1": 0.9142857142857144,
               "micro_f1_ci": [
-                0.9302463305176547,
-                0.954919570371033
+                0.8994547082849745,
+                0.9278489548213081
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.3559322033898305,
               "routing_precision_ci": [
@@ -5415,25 +5598,25 @@
               ],
               "determinism_share": 0.01818181818181818,
               "determinism_share_ci": [
-                0.01038961038961039,
-                0.02857142857142857
+                0.010860915582275709,
+                0.03028634844415592
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.7846891972623643,
                 1.0
               ]
             },
             "after": {
-              "micro_f1": 0.9380053908355795,
+              "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9403606102635228,
-                0.9653802935599411
+                0.9089580769173736,
+                0.9390509333410989
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.4666666666666667,
               "routing_precision_ci": [
@@ -5442,21 +5625,21 @@
               ],
               "determinism_share": 0.03636363636363636,
               "determinism_share_ci": [
-                0.02077922077922078,
-                0.05714285714285714
+                0.025276867554216296,
+                0.05205351858442546
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.8793566952341542,
                 1.0
               ]
             }
           },
-          "evaluated_at": "2026-12-28T12:11:45Z",
+          "evaluated_at": "2026-12-28T14:25:34Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T12:11:45Z",
+              "at": "2026-12-28T14:25:34Z",
               "registry_version": 1
             }
           ]
@@ -5512,10 +5695,10 @@
               "name": "routing_recall_not_dropped",
               "label": "Routing recall does not drop",
               "passed": true,
-              "before": 0.5833333333333334,
-              "after": 0.5833333333333334,
-              "sample_size": 36,
-              "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+              "before": 0.45652173913043476,
+              "after": 0.45652173913043476,
+              "sample_size": 46,
+              "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
             },
             {
               "name": "no_previously_correct_record_regresses",
@@ -5729,15 +5912,15 @@
             },
             "regressions": [],
             "before": {
-              "micro_f1": 0.9380053908355795,
+              "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9403606102635228,
-                0.9653802935599411
+                0.9089580769173736,
+                0.9390509333410989
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.4666666666666667,
               "routing_precision_ci": [
@@ -5746,25 +5929,25 @@
               ],
               "determinism_share": 0.03636363636363636,
               "determinism_share_ci": [
-                0.02077922077922078,
-                0.05714285714285714
+                0.025276867554216296,
+                0.05205351858442546
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.8793566952341542,
                 1.0
               ]
             },
             "after": {
-              "micro_f1": 0.9380053908355795,
+              "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9403606102635228,
-                0.9653802935599411
+                0.9089580769173736,
+                0.9390509333410989
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.4666666666666667,
               "routing_precision_ci": [
@@ -5773,21 +5956,21 @@
               ],
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
-                0.03116883116883117,
-                0.08571428571428572
+                0.04060460643145744,
+                0.07290890181939444
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.916201209134296,
                 1.0
               ]
             }
           },
-          "evaluated_at": "2026-12-28T12:11:45Z",
+          "evaluated_at": "2026-12-28T14:25:34Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T12:11:45Z",
+              "at": "2026-12-28T14:25:34Z",
               "registry_version": 1
             }
           ]
@@ -5844,10 +6027,10 @@
               "name": "routing_recall_not_dropped",
               "label": "Routing recall does not drop",
               "passed": true,
-              "before": 0.5833333333333334,
-              "after": 0.5833333333333334,
-              "sample_size": 36,
-              "detail": "routing recall 0.5833 -> 0.5833 on n=36 gold-positive records"
+              "before": 0.45652173913043476,
+              "after": 0.45652173913043476,
+              "sample_size": 46,
+              "detail": "routing recall 0.4565 -> 0.4565 on n=46 gold-positive records"
             },
             {
               "name": "no_previously_correct_record_regresses",
@@ -5981,15 +6164,15 @@
             },
             "regressions": [],
             "before": {
-              "micro_f1": 0.9380053908355795,
+              "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9403606102635228,
-                0.9653802935599411
+                0.9089580769173736,
+                0.9390509333410989
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.4666666666666667,
               "routing_precision_ci": [
@@ -5998,25 +6181,25 @@
               ],
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
-                0.03116883116883117,
-                0.08571428571428572
+                0.04060460643145744,
+                0.07290890181939444
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.916201209134296,
                 1.0
               ]
             },
             "after": {
-              "micro_f1": 0.9415715245130961,
+              "micro_f1": 0.9281396910678307,
               "micro_f1_ci": [
-                0.9447456341330719,
-                0.9689619094907079
+                0.9130134383341413,
+                0.9425901201602137
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.525,
               "routing_precision_ci": [
@@ -6025,21 +6208,21 @@
               ],
               "determinism_share": 0.06103896103896104,
               "determinism_share_ci": [
-                0.03766233766233766,
-                0.09220779220779221
+                0.046210403719096044,
+                0.08022564814325947
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.9244423958360037,
                 1.0
               ]
             }
           },
-          "evaluated_at": "2026-12-28T12:11:45Z",
+          "evaluated_at": "2026-12-28T14:25:34Z",
           "history": [
             {
               "event": "rejected",
-              "at": "2026-12-28T12:11:45Z",
+              "at": "2026-12-28T14:25:34Z",
               "registry_version": 1
             }
           ]
@@ -6051,7 +6234,7 @@
           "validator": "footnote_modified_value",
           "field": null,
           "proposal_id": "validator_footnote_modified_value",
-          "description": "A table footnote containing a numeric value or modification wording routes the record to human review, because the footnote may change a value shown in the table.",
+          "description": "A table footnote in the synthetic 'Footnote N - ...' format containing a numeric value or modification wording routes the record to human review. Benign numeric footnotes are false positives; nonstandard labels such as 'Note 1' and unlabelled prose changes are not detected.",
           "origin": {
             "source": "review-fix candidate",
             "pattern": "Footnote N with a numeric value or modification wording",
@@ -6062,7 +6245,7 @@
           "enabled": true,
           "rollback_command": "make rule-rollback RULE=R6",
           "decision": "promoted",
-          "decision_reason": "PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.5833 -> 1.0000; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.",
+          "decision_reason": "PROMOTED: 21 held-out flags (15 correct, 6 false positives); routing recall 0.4565 -> 0.7826; routing precision 0.4667 -> 0.5455 (>= 0.50); newly routed clean records 6 <= 8.",
           "blocking_checks": [],
           "checks": [
             {
@@ -6078,10 +6261,10 @@
               "name": "routing_recall_rises_or_holds",
               "label": "Routing recall rises or holds",
               "passed": true,
-              "before": 0.5833333333333334,
-              "after": 1.0,
-              "sample_size": 36,
-              "detail": "routing recall 0.5833 -> 1.0000 on n=36 gold-positive records"
+              "before": 0.45652173913043476,
+              "after": 0.782608695652174,
+              "sample_size": 46,
+              "detail": "routing recall 0.4565 -> 0.7826 on n=46 gold-positive records"
             },
             {
               "name": "routing_precision_minimum",
@@ -6371,16 +6554,16 @@
               "fires": 21,
               "correct": 15,
               "wrong": 6,
-              "gold_positives": 36,
+              "gold_positives": 46,
               "precision": 0.7142857142857143,
               "precision_ci": [
                 0.5004361928391441,
                 0.8618613704787788
               ],
-              "coverage": 0.4166666666666667,
+              "coverage": 0.32608695652173914,
               "coverage_ci": [
-                0.2714056205144606,
-                0.5779974842512834
+                0.2086594330925565,
+                0.4703226758067758
               ],
               "evidence": [
                 {
@@ -6671,15 +6854,15 @@
               }
             ],
             "before": {
-              "micro_f1": 0.9380053908355795,
+              "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9403606102635228,
-                0.9653802935599411
+                0.9089580769173736,
+                0.9390509333410989
               ],
-              "routing_recall": 0.5833333333333334,
+              "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
-                0.4220025157487166,
-                0.7285943794855394
+                0.32154733782284584,
+                0.5981981894019872
               ],
               "routing_precision": 0.4666666666666667,
               "routing_precision_ci": [
@@ -6688,25 +6871,25 @@
               ],
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
-                0.03116883116883117,
-                0.08571428571428572
+                0.04060460643145744,
+                0.07290890181939444
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.916201209134296,
                 1.0
               ]
             },
             "after": {
-              "micro_f1": 0.9380053908355795,
+              "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9403606102635228,
-                0.9653802935599411
+                0.9089580769173736,
+                0.9390509333410989
               ],
-              "routing_recall": 1.0,
+              "routing_recall": 0.782608695652174,
               "routing_recall_ci": [
-                0.9035813714055363,
-                1.0
+                0.6442631262842105,
+                0.8773909467543746
               ],
               "routing_precision": 0.5454545454545454,
               "routing_precision_ci": [
@@ -6715,21 +6898,21 @@
               ],
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
-                0.03116883116883117,
-                0.08571428571428572
+                0.04060460643145744,
+                0.07290890181939444
               ],
               "rule_resolved_accuracy": 1.0,
               "rule_resolved_accuracy_ci": [
-                1.0,
+                0.916201209134296,
                 1.0
               ]
             }
           },
-          "evaluated_at": "2026-12-28T12:11:45Z",
+          "evaluated_at": "2026-12-28T14:25:34Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T12:11:45Z",
+              "at": "2026-12-28T14:25:34Z",
               "registry_version": 1
             }
           ]
@@ -6741,15 +6924,15 @@
           "label": "Baseline (no promoted rules)",
           "candidate_id": null,
           "decision": "baseline",
-          "micro_f1": 0.9175824175824177,
+          "micro_f1": 0.9038461538461539,
           "micro_f1_ci": [
-            0.9173144876325088,
-            0.9466481278250032
+            0.887182985964323,
+            0.918327408640872
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "resolved_by_rule": 0,
           "resolved_by_model": 770,
@@ -6757,7 +6940,7 @@
           "determinism_share": 0.0,
           "determinism_share_ci": [
             0.0,
-            0.0
+            0.004964141914221508
           ],
           "determinism_percentage": 0.0,
           "rule_resolved_accuracy": null,
@@ -6768,28 +6951,28 @@
           "label": "DR-001 promoted",
           "candidate_id": "DR-001",
           "decision": "promoted",
-          "micro_f1": 0.9278911564625851,
+          "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.9302463305176547,
-            0.954919570371033
+            0.8994547082849745,
+            0.9278489548213081
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "resolved_by_rule": 14,
           "resolved_by_model": 756,
           "total_fields": 770,
           "determinism_share": 0.01818181818181818,
           "determinism_share_ci": [
-            0.01038961038961039,
-            0.02857142857142857
+            0.010860915582275709,
+            0.03028634844415592
           ],
           "determinism_percentage": 1.8181818181818181,
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.7846891972623643,
             1.0
           ]
         },
@@ -6798,28 +6981,28 @@
           "label": "DR-002 rejected",
           "candidate_id": "DR-002",
           "decision": "rejected",
-          "micro_f1": 0.9278911564625851,
+          "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.9302463305176547,
-            0.954919570371033
+            0.8994547082849745,
+            0.9278489548213081
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "resolved_by_rule": 14,
           "resolved_by_model": 756,
           "total_fields": 770,
           "determinism_share": 0.01818181818181818,
           "determinism_share_ci": [
-            0.01038961038961039,
-            0.02857142857142857
+            0.010860915582275709,
+            0.03028634844415592
           ],
           "determinism_percentage": 1.8181818181818181,
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.7846891972623643,
             1.0
           ]
         },
@@ -6828,28 +7011,28 @@
           "label": "DR-003 promoted",
           "candidate_id": "DR-003",
           "decision": "promoted",
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "resolved_by_rule": 28,
           "resolved_by_model": 742,
           "total_fields": 770,
           "determinism_share": 0.03636363636363636,
           "determinism_share_ci": [
-            0.02077922077922078,
-            0.05714285714285714
+            0.025276867554216296,
+            0.05205351858442546
           ],
           "determinism_percentage": 3.6363636363636362,
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.8793566952341542,
             1.0
           ]
         },
@@ -6858,28 +7041,28 @@
           "label": "DR-004 promoted",
           "candidate_id": "DR-004",
           "decision": "promoted",
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "resolved_by_rule": 42,
           "resolved_by_model": 728,
           "total_fields": 770,
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "determinism_percentage": 5.454545454545454,
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         },
@@ -6888,28 +7071,28 @@
           "label": "DR-005 rejected",
           "candidate_id": "DR-005",
           "decision": "rejected",
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 0.5833333333333334,
+          "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
-            0.4220025157487166,
-            0.7285943794855394
+            0.32154733782284584,
+            0.5981981894019872
           ],
           "resolved_by_rule": 42,
           "resolved_by_model": 728,
           "total_fields": 770,
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "determinism_percentage": 5.454545454545454,
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         },
@@ -6918,28 +7101,28 @@
           "label": "R6 promoted (validator)",
           "candidate_id": "R6",
           "decision": "promoted",
-          "micro_f1": 0.9380053908355795,
+          "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9403606102635228,
-            0.9653802935599411
+            0.9089580769173736,
+            0.9390509333410989
           ],
-          "routing_recall": 1.0,
+          "routing_recall": 0.782608695652174,
           "routing_recall_ci": [
-            0.9035813714055363,
-            1.0
+            0.6442631262842105,
+            0.8773909467543746
           ],
           "resolved_by_rule": 42,
           "resolved_by_model": 728,
           "total_fields": 770,
           "determinism_share": 0.05454545454545454,
           "determinism_share_ci": [
-            0.03116883116883117,
-            0.08571428571428572
+            0.04060460643145744,
+            0.07290890181939444
           ],
           "determinism_percentage": 5.454545454545454,
           "rule_resolved_accuracy": 1.0,
           "rule_resolved_accuracy_ci": [
-            1.0,
+            0.916201209134296,
             1.0
           ]
         }
@@ -6947,7 +7130,7 @@
       "history": [
         {
           "event": "learning_run",
-          "at": "2026-12-28T12:11:45Z",
+          "at": "2026-12-28T14:25:34Z",
           "promoted": [
             "DR-001",
             "DR-003",
@@ -6975,32 +7158,31 @@
           "tn": 0,
           "precision": 1.0,
           "precision_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "recall": 1.0,
           "recall_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "f1": 1.0,
           "f1_ci": [
-            1.0,
+            0.9670208059677803,
             1.0
           ],
           "f2": 1.0,
           "f2_ci": null,
           "accuracy": 1.0,
           "accuracy_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "facility_amount": {
@@ -7010,32 +7192,31 @@
           "tn": 0,
           "precision": 0.9120879120879121,
           "precision_ci": [
-            0.8494379276637342,
-            0.9662921348314607
+            0.8360136111636226,
+            0.954779792191696
           ],
           "recall": 0.7545454545454545,
           "recall_ci": [
-            0.742220955590801,
-            0.8823529411764706
+            0.666436424240854,
+            0.8254757541528077
           ],
           "f1": 0.8258706467661692,
           "f1_ci": [
-            0.8108108108108107,
-            0.9054726368159204
+            0.7637957830389059,
+            0.8846153846153846
           ],
           "f2": 0.7815442561205274,
           "f2_ci": null,
           "accuracy": 0.7545454545454545,
           "accuracy_ci": [
-            0.6818181818181818,
-            0.8272727272727273
+            0.666436424240854,
+            0.8254757541528077
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "currency": {
@@ -7045,32 +7226,31 @@
           "tn": 0,
           "precision": 1.0,
           "precision_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "recall": 1.0,
           "recall_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "f1": 1.0,
           "f1_ci": [
-            1.0,
+            0.9670208059677803,
             1.0
           ],
           "f2": 1.0,
           "f2_ci": null,
           "accuracy": 1.0,
           "accuracy_ci": [
-            1.0,
+            0.9662560647018358,
             1.0
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "maturity_date": {
@@ -7080,32 +7260,31 @@
           "tn": 0,
           "precision": 0.9714285714285714,
           "precision_ci": [
-            0.9357798165137615,
-            1.0
+            0.9193437093626844,
+            0.9902361609612977
           ],
           "recall": 0.9272727272727272,
           "recall_ci": [
-            0.9074074074074074,
-            0.9905660377358491
+            0.863020148724527,
+            0.9626895792934052
           ],
           "f1": 0.9488372093023255,
           "f1_ci": [
-            0.9320388349514563,
-            0.9861751152073732
+            0.9065420560747663,
+            0.981651376146789
           ],
           "f2": 0.9357798165137614,
           "f2_ci": null,
           "accuracy": 0.9272727272727272,
           "accuracy_ci": [
-            0.8727272727272727,
-            0.9727272727272728
+            0.863020148724527,
+            0.9626895792934052
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "interest_rate_margin": {
@@ -7115,32 +7294,31 @@
           "tn": 0,
           "precision": 0.92,
           "precision_ci": [
-            0.8645833333333334,
-            0.97
+            0.8500189229905127,
+            0.9589065385156194
           ],
           "recall": 0.8363636363636363,
           "recall_ci": [
-            0.843734681372549,
-            0.9529785061272125
+            0.7561148837383185,
+            0.8939119234247346
           ],
           "f1": 0.8761904761904761,
           "f1_ci": [
-            0.8659793814432989,
-            0.9473684210526316
+            0.8155247779873924,
+            0.9295774647887324
           ],
           "f2": 0.8518518518518519,
           "f2_ci": null,
           "accuracy": 0.8363636363636363,
           "accuracy_ci": [
-            0.7636363636363637,
-            0.9
+            0.7561148837383185,
+            0.8939119234247346
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "governing_law": {
@@ -7150,125 +7328,122 @@
           "tn": 3,
           "precision": 1.0,
           "precision_ci": [
-            1.0,
+            0.9619059574740523,
             1.0
           ],
           "recall": 0.9065420560747663,
           "recall_ci": [
-            0.8504672897196262,
-            0.9547109443954103
+            0.8364631287640076,
+            0.9484417337814959
           ],
           "f1": 0.9509803921568627,
           "f1_ci": [
-            0.9191919191919192,
-            0.9768305318903984
+            0.92,
+            0.9768047480620156
           ],
           "f2": 0.9238095238095237,
           "f2_ci": null,
           "accuracy": 0.9090909090909091,
           "accuracy_ci": [
-            0.8545454545454545,
-            0.9547727272727271
+            0.8407034728180641,
+            0.9498696710288924
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         },
         "financial_covenant_leverage_max": {
-          "tp": 102,
-          "fp": 5,
-          "fn": 5,
+          "tp": 92,
+          "fp": 15,
+          "fn": 15,
           "tn": 3,
-          "precision": 0.9532710280373832,
+          "precision": 0.8598130841121495,
           "precision_ci": [
-            0.912621359223301,
-            0.9906542056074766
+            0.7815182005609461,
+            0.9131677122666834
           ],
-          "recall": 0.9532710280373832,
+          "recall": 0.8598130841121495,
           "recall_ci": [
-            1.0,
-            1.0
+            0.7815182005609461,
+            0.9131677122666834
           ],
-          "f1": 0.9532710280373832,
+          "f1": 0.8598130841121495,
           "f1_ci": [
-            0.9543147208121827,
-            0.9953051643192489
+            0.7924528301886793,
+            0.9166857798165137
           ],
-          "f2": 0.9532710280373832,
+          "f2": 0.8598130841121495,
           "f2_ci": null,
-          "accuracy": 0.9545454545454546,
+          "accuracy": 0.8636363636363636,
           "accuracy_ci": [
-            0.9181818181818182,
-            0.990909090909091
+            0.7871432478694177,
+            0.9155884355500993
           ],
           "interval_method": {
-            "precision": "record_bootstrap",
-            "recall": "record_bootstrap",
+            "precision": "wilson",
+            "recall": "wilson",
             "f1": "record_bootstrap",
-            "f2": "bootstrap",
-            "accuracy": "record_bootstrap"
+            "accuracy": "wilson"
           }
         }
       },
       "micro": {
-        "tp": 696,
-        "fp": 24,
-        "fn": 68,
+        "tp": 686,
+        "fp": 34,
+        "fn": 78,
         "tn": 6,
-        "precision": 0.9666666666666667,
+        "precision": 0.9527777777777777,
         "precision_ci": [
-          0.9550977292325381,
-          0.9779317944333619
+          0.9347367702587434,
+          0.9660129616815346
         ],
-        "recall": 0.9109947643979057,
+        "recall": 0.8979057591623036,
         "recall_ci": [
-          0.91565982428373,
-          0.9633201747943596
+          0.8744072346001106,
+          0.917422892590221
         ],
-        "f1": 0.9380053908355795,
+        "f1": 0.9245283018867925,
         "f1_ci": [
-          0.9403606102635228,
-          0.9653802935599411
+          0.9089580769173736,
+          0.9390509333410989
         ],
-        "f2": 0.9216101694915254,
+        "f2": 0.9083686440677965,
         "f2_ci": null,
-        "accuracy": 0.9116883116883117,
+        "accuracy": 0.8987012987012987,
         "accuracy_ci": [
-          0.8883116883116883,
-          0.9337662337662338
+          0.8753716972791337,
+          0.9180724804671883
         ],
         "interval_method": {
           "precision": "wilson",
           "recall": "wilson",
-          "f1": "bootstrap",
-          "f2": "bootstrap",
+          "f1": "record_bootstrap",
           "accuracy": "wilson"
         }
       },
       "macro": {
-        "precision": 0.9652553587934095,
-        "recall": 0.9111421288991383,
-        "f1": 0.9364499646361738,
+        "precision": 0.9519042239469476,
+        "recall": 0.8977909940526763,
+        "f1": 0.9230988297897119,
         "excluded": {
           "precision": [],
           "recall": [],
           "f1": []
         },
         "precision_ci": [
-          0.9531186397208186,
-          0.9773559577816052
+          0.9389615802301686,
+          0.9647068426677119
         ],
         "recall_ci": [
-          0.9138411563396057,
-          0.9623647944407424
+          0.8747566038277048,
+          0.9192374713404227
         ],
         "f1_ci": [
-          0.937239233782639,
-          0.9644840738569381
+          0.9068738483904325,
+          0.9380720548796055
         ],
         "interval_method": {
           "precision": "record_bootstrap",
@@ -7280,32 +7455,32 @@
     "routing": {
       "tp": 36,
       "fp": 30,
-      "fn": 0,
-      "tn": 44,
+      "fn": 10,
+      "tn": 34,
       "precision": 0.5454545454545454,
       "precision_ci": [
         0.4261501134338917,
         0.6597587450194226
       ],
-      "recall": 1.0,
+      "recall": 0.782608695652174,
       "recall_ci": [
-        0.9035813714055363,
-        1.0
+        0.6442631262842105,
+        0.8773909467543746
       ],
-      "f1": 0.7058823529411764,
+      "f1": 0.6428571428571429,
       "f1_ci": [
-        0.5997959183673469,
-        0.7963003933136678
+        0.5321052117899668,
+        0.7419711675706537
       ],
-      "f2": 0.8571428571428571,
+      "f2": 0.7200000000000001,
       "f2_ci": [
-        0.7893314366998576,
-        0.9071751224989791
+        0.6102526087700291,
+        0.8108585617419538
       ],
-      "accuracy": 0.7272727272727273,
+      "accuracy": 0.6363636363636364,
       "accuracy_ci": [
-        0.6374341513147903,
-        0.8017731508224077
+        0.5432766706052174,
+        0.7202477106771015
       ],
       "interval_method": {
         "precision": "wilson",
@@ -7314,28 +7489,35 @@
         "f2": "bootstrap",
         "accuracy": "wilson"
       },
-      "total": 110
+      "total": 110,
+      "review_count": 66,
+      "review_rate": 0.6,
+      "review_rate_ci": [
+        0.5065704511305059,
+        0.6866807618098613
+      ],
+      "review_rate_interval_method": "wilson"
     },
     "never_route_baseline": {
       "tp": 0,
       "fp": 0,
-      "fn": 36,
-      "tn": 74,
+      "fn": 46,
+      "tn": 64,
       "precision": null,
       "precision_ci": null,
       "recall": 0.0,
       "recall_ci": [
         0.0,
-        0.09641862859446367
+        0.07707356308558039
       ],
       "f1": null,
       "f1_ci": null,
       "f2": null,
       "f2_ci": null,
-      "accuracy": 0.6727272727272727,
+      "accuracy": 0.5818181818181818,
       "accuracy_ci": [
-        0.5805088757294906,
-        0.7532886738947798
+        0.4884056896895063,
+        0.6697089390798849
       ],
       "interval_method": {
         "precision": "wilson",
@@ -7344,26 +7526,44 @@
         "f2": "bootstrap",
         "accuracy": "wilson"
       },
-      "total": 110
-    },
-    "silent_errors": {
-      "definition": "Auto-accepted record with at least one wrong normalized field value",
-      "count": 0,
-      "heldout_records": 110,
-      "rate": 0.0,
-      "rate_ci": [
+      "total": 110,
+      "review_count": 0,
+      "review_rate": 0.0,
+      "review_rate_ci": [
         0.0,
         0.033743935298164184
       ],
+      "review_rate_interval_method": "wilson"
+    },
+    "silent_errors": {
+      "definition": "Auto-accepted record with at least one wrong normalized field value",
+      "count": 10,
+      "heldout_records": 110,
+      "rate": 0.09090909090909091,
+      "rate_ci": [
+        0.05013032897110753,
+        0.15929652718193588
+      ],
       "rate_interval_method": "wilson",
       "auto_accepted": 44,
-      "rate_among_auto_accepted": 0.0,
+      "rate_among_auto_accepted": 0.22727272727272727,
       "rate_among_auto_accepted_ci": [
-        0.0,
-        0.08029560375848066
+        0.12841947594917152,
+        0.3699235806463633
       ],
       "rate_among_auto_accepted_note": "Secondary: this rate among auto-accepted records can fall merely because the auto-accepted denominator grew, so the headline is the count and rate over all held-out records.",
-      "record_ids": []
+      "record_ids": [
+        "bench_h_residual_01",
+        "bench_h_residual_02",
+        "bench_h_residual_03",
+        "bench_h_residual_04",
+        "bench_h_r6_drift_01",
+        "bench_h_r6_drift_02",
+        "bench_h_r6_drift_03",
+        "bench_h_r6_drift_04",
+        "bench_h_r6_drift_05",
+        "bench_h_r6_drift_06"
+      ]
     },
     "determinism": {
       "resolved_by_rule": 42,
@@ -7371,17 +7571,17 @@
       "total_fields": 770,
       "share": 0.05454545454545454,
       "share_ci": [
-        0.03116883116883117,
-        0.08571428571428572
+        0.04060460643145744,
+        0.07290890181939444
       ],
       "percentage": 5.454545454545454,
       "rule_fields_correct": 42,
       "rule_resolved_accuracy": 1.0,
       "rule_resolved_accuracy_ci": [
-        1.0,
+        0.916201209134296,
         1.0
       ],
-      "interval_method": "record_bootstrap",
+      "interval_method": "wilson",
       "by_field": {
         "borrower_name": {
           "rule": 0,
@@ -7429,13 +7629,13 @@
       "rule_coverage_under_drift": 0.0,
       "rule_coverage_under_drift_ci": [
         0.0,
-        0.0
+        0.06017185214208986
       ],
       "rule_coverage_under_drift_wilson_ci": [
         0.0,
         0.06017185214208986
       ],
-      "interval_method": "record_bootstrap",
+      "interval_method": "wilson",
       "records_routed_to_review": 10,
       "records_fell_back_to_model": 20,
       "per_rule": [
@@ -7446,6 +7646,10 @@
           "correct": 0,
           "slots": 20,
           "coverage": 0.0,
+          "coverage_ci": [
+            0.0,
+            0.16112515805281938
+          ],
           "wilson_ci": [
             0.0,
             0.16112515805281938
@@ -7458,6 +7662,10 @@
           "correct": 0,
           "slots": 20,
           "coverage": 0.0,
+          "coverage_ci": [
+            0.0,
+            0.16112515805281938
+          ],
           "wilson_ci": [
             0.0,
             0.16112515805281938
@@ -7470,6 +7678,10 @@
           "correct": 0,
           "slots": 20,
           "coverage": 0.0,
+          "coverage_ci": [
+            0.0,
+            0.16112515805281938
+          ],
           "wilson_ci": [
             0.0,
             0.16112515805281938
@@ -7538,6 +7750,51 @@
           }
         }
       ]
+    },
+    "residual": {
+      "slice": "residual_unruleable",
+      "record_count": 4,
+      "record_ids": [
+        "bench_h_residual_01",
+        "bench_h_residual_02",
+        "bench_h_residual_03",
+        "bench_h_residual_04"
+      ],
+      "routed_to_review": 0,
+      "auto_accepted": 4,
+      "silent_errors": 4,
+      "silent_error_record_ids": [
+        "bench_h_residual_01",
+        "bench_h_residual_02",
+        "bench_h_residual_03",
+        "bench_h_residual_04"
+      ]
+    },
+    "r6_format_drift": {
+      "slice": "r6_format_drift",
+      "record_count": 6,
+      "record_ids": [
+        "bench_h_r6_drift_01",
+        "bench_h_r6_drift_02",
+        "bench_h_r6_drift_03",
+        "bench_h_r6_drift_04",
+        "bench_h_r6_drift_05",
+        "bench_h_r6_drift_06"
+      ],
+      "routed_to_review": 0,
+      "auto_accepted": 6,
+      "silent_errors": 6,
+      "silent_error_record_ids": [
+        "bench_h_r6_drift_01",
+        "bench_h_r6_drift_02",
+        "bench_h_r6_drift_03",
+        "bench_h_r6_drift_04",
+        "bench_h_r6_drift_05",
+        "bench_h_r6_drift_06"
+      ],
+      "detected_by_r6": 0,
+      "missed_by_r6": 6,
+      "detected_by_r6_record_ids": []
     }
   },
   "llm_prompt": {
@@ -7547,6 +7804,6 @@
     ],
     "rendered": true
   },
-  "run_dir": "runs/learn-20261228T121158Z",
+  "run_dir": "runs/learn-20261228T142548Z",
   "live_state_overwritten": true
 }

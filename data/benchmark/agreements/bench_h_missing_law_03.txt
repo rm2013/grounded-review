@@ -1,20 +1,20 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Summit Kettle Brewing Co. and Northwind Lending Partners
-Dated as of January 24, 2026
+Pinecrest Sample Foods Inc. and Meridian Sample Bank
+Dated as of January 16, 2026
 
 Section 1.01 Parties
-Borrower: Summit Kettle Brewing Co.
+Borrower: Pinecrest Sample Foods Inc.
 
 Section 2.01 Facility and Currency
-Facility Amount: $ 64,000,000
-Currency: USD
+Facility Amount: GBP 64,000,000
+Currency: GBP
 
 Section 3.01 Maturity
-Maturity Date: June 30, 2032
+Maturity Date: 2032-01-15
 
 Section 4.01 Interest
-Interest Rate Margin: 3.75% per annum
+Interest Rate Margin: 3.25% per annum
 
 Section 5.02 Financial Covenants
 Financial Covenant Leverage Maximum: 3.75x
@@ -24,7 +24,7 @@ The governing law provisions are set forth in the lender's closing checklist and
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Summit Kettle Brewing Co. shall deliver to Northwind Lending Partners the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Pinecrest Sample Foods Inc. shall deliver to Meridian Sample Bank the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -38,9 +38,9 @@ Section 9.03 Preservation of Records and Audit Cooperation
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Summit Kettle Brewing Co.
+Pinecrest Sample Foods Inc.
 By: /s/ Synthetic Authorized Officer
-Northwind Lending Partners
+Meridian Sample Bank
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 3859]
+[End of synthetic excerpt 4612]

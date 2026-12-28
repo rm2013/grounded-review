@@ -125,6 +125,10 @@ def print_summary(summary: dict, heading: str) -> None:
             f"{_m(m['f2'], m.get('f2_ci')):>24} "
             f"{_m(m['accuracy'], m.get('accuracy_ci')):>26}"
         )
+    print(
+        f"Review rate: {r.get('review_count', r['tp'] + r['fp'])} of {r['total']} held-out records "
+        f"({_pct(r.get('review_rate'), r.get('review_rate_ci'))}) - share of records sent to human review."
+    )
     print("")
     print("Routing confusion matrix (current system):")
     print(f"  Actual problem & routed          (TP): {r['tp']}")
@@ -168,7 +172,7 @@ def print_summary(summary: dict, heading: str) -> None:
             f"{drift['rule_count']} promoted extraction rules): "
             f"rule coverage under drift = {drift['resolved_by_promoted_rule']}/{drift['targeted_slots']} "
             f"({_pct(drift.get('rule_coverage_under_drift'), drift.get('rule_coverage_under_drift_ci'))}; "
-            f"Wilson approx {_fmt_ci(drift.get('rule_coverage_under_drift_wilson_ci'))}); "
+            f"Wilson 95%); "
             f"routed to review={drift['records_routed_to_review']}; fell back to model={drift['records_fell_back_to_model']}"
         )
         for pr in drift.get("per_rule", []):
@@ -187,6 +191,21 @@ def print_summary(summary: dict, heading: str) -> None:
             )
     else:
         print("Format drift slice: no promoted extraction rules are active in this summary.")
+
+    residual = summary.get("residual") or {}
+    if residual.get("record_count", 0) > 0:
+        print(
+            f"Residual slice (errors no rule can catch): {residual['record_count']} held-out records; "
+            f"routed={residual['routed_to_review']}; silent_errors={residual['silent_errors']} "
+            f"- {', '.join(residual.get('silent_error_record_ids', []))}"
+        )
+    r6_drift = summary.get("r6_format_drift") or {}
+    if r6_drift.get("record_count", 0) > 0:
+        print(
+            f"R6 format-drift slice ('Note N' instead of 'Footnote N'): {r6_drift['record_count']} held-out records; "
+            f"detected_by_r6={r6_drift.get('detected_by_r6', 0)}; missed_by_r6={r6_drift.get('missed_by_r6', 0)}; "
+            f"silent_errors={r6_drift['silent_errors']} - R6 targets the synthetic 'Footnote N - ...' format."
+        )
 
 
 def main() -> None:
@@ -220,7 +239,10 @@ def main() -> None:
             include_intervals=False,
         )
         print("")
-        print("R6 validator effect on routing (held-out; synthetic demo results):")
+        print(
+            "R6 validator effect on routing (held-out; synthetic demo results). "
+            "R6 targets the synthetic 'Footnote N - ...' format; the r6_format_drift slice is missed."
+        )
         print(
             f"  Without R6: precision={format_metric(no_r6['routing']['precision'])} "
             f"recall={format_metric(no_r6['routing']['recall'])} "

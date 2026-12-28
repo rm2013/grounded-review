@@ -58,6 +58,8 @@ def _compact(summary: dict[str, Any]) -> dict[str, Any]:
         "silent_errors": summary["silent_errors"],
         "determinism": summary["determinism"],
         "format_drift": summary.get("format_drift"),
+        "residual": summary.get("residual"),
+        "r6_format_drift": summary.get("r6_format_drift"),
     }
 
 

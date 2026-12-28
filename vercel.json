@@ -7,7 +7,8 @@
     { "source": "/review", "destination": "/index.html" },
     { "source": "/rules", "destination": "/index.html" },
     { "source": "/eval", "destination": "/index.html" },
-    { "source": "/audit", "destination": "/index.html" }
+    { "source": "/audit", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" }
   ],
   "headers": [
     {

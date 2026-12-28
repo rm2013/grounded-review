@@ -379,8 +379,8 @@ def test_r6_validator_is_promoted_with_its_own_gate_and_raises_routing_recall(le
     assert ev["heldout_split"]["precision"] == pytest.approx(15 / 21)
     assert checks["at_least_10_heldout_flags"]["passed"] is True
     assert checks["routing_recall_rises_or_holds"]["passed"] is True
-    assert checks["routing_recall_rises_or_holds"]["before"] == pytest.approx(21 / 36)
-    assert checks["routing_recall_rises_or_holds"]["after"] == pytest.approx(1.0)
+    assert checks["routing_recall_rises_or_holds"]["before"] == pytest.approx(21 / 46)
+    assert checks["routing_recall_rises_or_holds"]["after"] == pytest.approx(36 / 46)
     assert checks["routing_precision_minimum"]["passed"] is True
     assert checks["routing_precision_minimum"]["after"] == pytest.approx(36 / 66)
     assert checks["newly_routed_clean_within_budget"]["passed"] is True
@@ -400,8 +400,8 @@ def test_r6_does_not_change_determinism_share(learned):
     assert cycles[-1]["rule_resolved_accuracy"] == pytest.approx(1.0)
     assert cycles[0]["rule_resolved_accuracy"] is None
     assert cycles[0]["determinism_share"] == pytest.approx(0.0)
-    assert cycles[-1]["routing_recall"] == pytest.approx(1.0)
-    assert cycles[-2]["routing_recall"] == pytest.approx(21 / 36)
+    assert cycles[-1]["routing_recall"] == pytest.approx(36 / 46)
+    assert cycles[-2]["routing_recall"] == pytest.approx(21 / 46)
 
 
 def test_r6_rollback_restores_lower_routing_recall_and_keeps_determinism(learned, tmp_path):
@@ -412,7 +412,7 @@ def test_r6_rollback_restores_lower_routing_recall_and_keeps_determinism(learned
     extractor = MockExtractor(active_config)
 
     before = evaluate_system(extractor, enabled_rules(registry), HELDOUT)
-    assert before["routing"]["recall"] == pytest.approx(1.0)
+    assert before["routing"]["recall"] == pytest.approx(36 / 46)
     assert before["determinism"]["resolved_by_rule"] == 42
 
     updated = set_rule_enabled(
@@ -423,8 +423,8 @@ def test_r6_rollback_restores_lower_routing_recall_and_keeps_determinism(learned
     assert r6_live["history"][-1]["event"] == "disabled"
 
     after = evaluate_system(extractor, enabled_rules(updated), HELDOUT)
-    assert after["routing"]["recall"] == pytest.approx(21 / 36)
-    assert after["routing"]["fn"] == 15
+    assert after["routing"]["recall"] == pytest.approx(21 / 46)
+    assert after["routing"]["fn"] == 25
     assert after["determinism"]["resolved_by_rule"] == 42
     assert after["determinism"]["share"] == pytest.approx(42 / 770)
     rec = after["records"]["bench_h_silent_leverage_01"]
@@ -465,16 +465,16 @@ def test_determinism_share_pure_function():
 def test_silent_error_headline_uses_all_heldout_records(learned):
     base = evaluate_baseline()
     final = learned["final"]
-    assert base["silent_errors"]["count"] == 15
+    assert base["silent_errors"]["count"] == 25
     assert base["silent_errors"]["heldout_records"] == 110
-    assert base["silent_errors"]["rate"] == pytest.approx(15 / 110)
+    assert base["silent_errors"]["rate"] == pytest.approx(25 / 110)
     assert base["silent_errors"]["auto_accepted"] == 51
-    assert base["silent_errors"]["rate_among_auto_accepted"] == pytest.approx(15 / 51)
+    assert base["silent_errors"]["rate_among_auto_accepted"] == pytest.approx(25 / 51)
     assert "denominator grew" in base["silent_errors"]["rate_among_auto_accepted_note"]
-    assert final["silent_errors"]["count"] == 0
+    assert final["silent_errors"]["count"] == 10
     assert final["silent_errors"]["heldout_records"] == 110
-    assert final["silent_errors"]["rate"] == pytest.approx(0.0)
-    assert final["silent_errors"]["rate_ci"][0] == 0.0
+    assert final["silent_errors"]["rate"] == pytest.approx(10 / 110)
+    assert final["silent_errors"]["rate_ci"][0] > 0.0
     assert final["silent_errors"]["auto_accepted"] == 44
 
 
@@ -570,3 +570,89 @@ def test_r6_validator_rejection_checks_fp_budget_and_routing_precision():
         rule, base, cand, detection, min_routing_precision=0.6, fp_budget=1
     )
     assert d2["blocking_checks"] == ["routing_precision_minimum"]
+
+
+def _assert_contains(container, point_key, ci_key, context):
+    ci = container.get(ci_key)
+    if ci is None:
+        return
+    point = container.get(point_key)
+    assert point is not None, f"{context}: point is None but interval is {ci}"
+    assert ci[0] <= point <= ci[1], f"{context}: point {point} not in [{ci[0]}, {ci[1]}]"
+    assert ci[1] - ci[0] > 1e-12, f"{context}: zero-width interval {ci}"
+
+
+def test_every_reported_point_estimate_lies_inside_its_interval(learned):
+    for label, summary in [("baseline", learned["baseline"]), ("final", learned["final"])]:
+        fm = summary["field_metrics"]
+        for field, m in fm["per_field"].items():
+            for metric in ("precision", "recall", "f1", "accuracy"):
+                _assert_contains(m, metric, f"{metric}_ci", f"{label} field {field} {metric}")
+        for metric in ("precision", "recall", "f1", "accuracy"):
+            _assert_contains(fm["micro"], metric, f"{metric}_ci", f"{label} micro {metric}")
+        for metric in ("precision", "recall", "f1"):
+            _assert_contains(fm["macro"], metric, f"{metric}_ci", f"{label} macro {metric}")
+        for metric in ("precision", "recall", "f1", "f2", "accuracy"):
+            _assert_contains(summary["routing"], metric, f"{metric}_ci", f"{label} routing {metric}")
+        se = summary["silent_errors"]
+        for metric in ("rate", "rate_among_auto_accepted"):
+            _assert_contains(se, metric, f"{metric}_ci", f"{label} silent {metric}")
+        det = summary["determinism"]
+        for metric in ("share", "rule_resolved_accuracy"):
+            _assert_contains(det, metric, f"{metric}_ci", f"{label} determinism {metric}")
+        drift = summary.get("format_drift") or {}
+        if drift.get("targeted_slots", 0) > 0:
+            _assert_contains(
+                drift,
+                "rule_coverage_under_drift",
+                "rule_coverage_under_drift_ci",
+                f"{label} drift coverage",
+            )
+
+
+def test_interval_methods_match_requirement(learned):
+    final = learned["final"]
+    fm = final["field_metrics"]
+    # Per-field precision/recall are Wilson proportions; F1 is bootstrap.
+    for m in fm["per_field"].values():
+        assert m["interval_method"]["precision"] == "wilson"
+        assert m["interval_method"]["recall"] == "wilson"
+        assert m["interval_method"]["f1"] == "record_bootstrap"
+    assert fm["micro"]["interval_method"]["precision"] == "wilson"
+    assert fm["micro"]["interval_method"]["recall"] == "wilson"
+    assert fm["micro"]["interval_method"]["f1"] == "record_bootstrap"
+    # Rule-resolved accuracy and determinism share are proportions -> Wilson.
+    det = final["determinism"]
+    assert det["interval_method"] == "wilson"
+    from app.metrics import wilson_interval
+
+    assert det["share_ci"] == pytest.approx(wilson_interval(det["resolved_by_rule"], det["total_fields"]))
+    assert det["rule_resolved_accuracy_ci"] == pytest.approx(
+        wilson_interval(det["rule_fields_correct"], det["resolved_by_rule"])
+    )
+    # Routing precision/recall are Wilson; F1/F2 are bootstrap.
+    routing = final["routing"]
+    assert routing["precision_ci"] == pytest.approx(wilson_interval(routing["tp"], routing["tp"] + routing["fp"]))
+    assert routing["recall_ci"] == pytest.approx(wilson_interval(routing["tp"], routing["tp"] + routing["fn"]))
+    assert routing["f1_ci"] is not None and routing["f2_ci"] is not None
+
+
+def test_residual_and_r6_format_drift_slices_remain_silent_errors(learned):
+    final = learned["final"]
+    residual = final["residual"]
+    assert residual["record_count"] == 4
+    assert residual["routed_to_review"] == 0
+    assert residual["silent_errors"] == 4
+    assert all(rid.startswith("bench_h_residual_") for rid in residual["silent_error_record_ids"])
+
+    r6_drift = final["r6_format_drift"]
+    assert r6_drift["record_count"] == 6
+    assert r6_drift["detected_by_r6"] == 0
+    assert r6_drift["missed_by_r6"] == 6
+    assert r6_drift["silent_errors"] == 6
+    assert all(rid.startswith("bench_h_r6_drift_") for rid in r6_drift["silent_error_record_ids"])
+
+    # These are errors no rule can catch on the current extractor, so they are
+    # part of the post-learning silent-error count (4 residual + 6 R6 drift).
+    assert final["silent_errors"]["count"] == 10
+    assert final["routing"]["fn"] == 10

@@ -50,7 +50,7 @@ RULES: tuple[RuleDefinition, ...] = (
     RuleDefinition(
         "R6",
         "footnote_modified_value",
-        "A table footnote containing a numeric value or modification wording routes the record to human review, because the footnote may change a value shown in the table.",
+        "A table footnote in the synthetic 'Footnote N - ...' format containing a numeric value or modification wording routes the record to human review. Benign numeric footnotes are false positives; nonstandard labels such as 'Note 1' and unlabelled prose changes are not detected.",
     ),
 )
 
