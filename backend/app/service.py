@@ -21,6 +21,7 @@ from app.config import (
     audit_seed_path,
     benchmark_dir,
     confidence_threshold,
+    configured_confidence_threshold,
     corrections_path,
     cron_secret,
     data_dir,
@@ -37,7 +38,7 @@ from app.config import (
 )
 from app.core import FIELD_LABELS, FIELDS, NormalizationError, format_field_value, normalize_field
 from app.eval_runner import evaluate_active, evaluate_baseline, evaluate_system, load_golden
-from app.metrics import routing_metrics
+from app.metrics import efficient_frontier, routing_metrics
 from app.models import ExtractionResult, ReviewDecisionError, ValidationResult
 from app.pipeline import review_decision_from_payload, run_pipeline
 from app.rule_learning import cluster_corrections, load_corrections
@@ -549,7 +550,12 @@ def toggle_rule(rule_id: str, enabled: bool) -> dict[str, Any]:
 # -----------------------------------------------------------------------
 
 
-def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[str, Any]]) -> dict[str, Any]:
+def _pr_curve(
+    extractor: Any,
+    rules: list[dict[str, Any]],
+    records: list[dict[str, Any]],
+    current_threshold: float,
+) -> dict[str, Any]:
     """Sweep R4 by re-evaluating precomputed extractions (not whole graph runs).
 
     Only the R4 threshold changes: a record is routed when a non-R4 rule fired
@@ -560,7 +566,7 @@ def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[st
     expected: list[bool] = []
     non_r4_fired: list[bool] = []
     confidences: list[list[float]] = []
-    values: set[float] = {0.0, confidence_threshold(), 1.0}
+    values: set[float] = {0.0, float(current_threshold), 1.0}
     for record in records:
         out = run_pipeline(
             record_id=record["record_id"],
@@ -594,10 +600,15 @@ def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[st
             {
                 "threshold": threshold,
                 "precision": routing["precision"],
+                "precision_ci": routing.get("precision_ci"),
                 "recall": routing["recall"],
+                "recall_ci": routing.get("recall_ci"),
                 "f1": routing["f1"],
                 "f2": routing["f2"],
                 "accuracy": routing["accuracy"],
+                "accuracy_ci": routing.get("accuracy_ci"),
+                "review_rate": routing.get("review_rate"),
+                "review_rate_ci": routing.get("review_rate_ci"),
                 "tp": routing["tp"],
                 "fp": routing["fp"],
                 "fn": routing["fn"],
@@ -608,13 +619,15 @@ def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[st
     floor = next((p["recall"] for p in points if p["threshold"] == 0.0), None)
     return {
         "points": points,
-        "current_threshold": confidence_threshold(),
+        "current_threshold": float(current_threshold),
         "non_r4_recall_floor": floor,
+        "efficient_frontier": efficient_frontier(points),
         "caption": (
             "Sweep changes only the R4 confidence threshold; R1, R2, R3, R5 and any active R6 stay fixed. "
             "The curve is step-like because routing is a deterministic rule set: even at an R4 threshold "
             "of 0.0, recall cannot fall below the floor set by the non-R4 rules "
-            f"({floor if floor is not None else 'undefined'})."
+            f"({floor if floor is not None else 'undefined'}). The cliff between 0.90 and 0.91 is an "
+            "artifact of the mock extractor's discrete confidence values."
         ),
     }
 
@@ -631,8 +644,12 @@ def get_eval_view() -> dict[str, Any]:
     active_extractor = MockExtractor.active()
     live_registry = load_registry()
     active_rules = enabled_rules(live_registry)
-    baseline_curve = _pr_curve(base_extractor, [], records)
-    active_curve = _pr_curve(active_extractor, active_rules, records)
+    baseline_threshold = configured_confidence_threshold()
+    selected_threshold = float(
+        live_registry.get("selected_r4_threshold", baseline_threshold)
+    )
+    baseline_curve = _pr_curve(base_extractor, [], records, baseline_threshold)
+    active_curve = _pr_curve(active_extractor, active_rules, records, selected_threshold)
 
     r6_live = any(r.get("id") == "R6" for r in active_rules)
     r6_effect: dict[str, Any] = {"enabled_live": r6_live}
@@ -642,6 +659,7 @@ def get_eval_view() -> dict[str, Any]:
             active_extractor,
             rules_without_r6,
             records,
+            threshold=selected_threshold,
             include_intervals=False,
         )
         detections = {
@@ -685,23 +703,43 @@ def get_eval_view() -> dict[str, Any]:
             "count": len(records),
             "field_slots": len(records) * len(FIELDS),
         },
-        "threshold": confidence_threshold(),
-        "interval_note": (
-            "Wilson 95% intervals are used for pooled record-level proportions (routing precision, recall and "
-            "accuracy; silent-error and rule-coverage rates). Seeded record-level bootstrap 95% intervals "
-            f"(1,000 resamples, seed {20260214}) are used for field-level P/R/F1, macro averages, routing F1/F2, "
-            "determinism share and rule-resolved accuracy."
+        "threshold": selected_threshold,
+        "baseline_threshold": baseline_threshold,
+        "threshold_selection": report.get("threshold_selection") if report else None,
+        "threshold_source": (
+            "runtime registry selected_r4_threshold (chosen on the benchmark learning split)"
         ),
+        "interval_note": (
+            "Wilson 95% intervals (with Clopper-Pearson exact fallback) are used for every proportion: routing "
+            "precision/recall/accuracy, review rate, silent-error rates, per-field precision/recall, rule "
+            "precision/coverage, format-drift coverage, determinism share and rule-resolved accuracy. Seeded "
+            "record-level bootstrap 95% intervals (1,000 resamples, seed 20260214) are reserved for F1, F2 and "
+            "macro averages; they are point-inclusive and fall back to the exact Clopper-Pearson component "
+            "interval when degenerate."
+        ),
+        "prevalence_view": {
+            "min": 0.01,
+            "max": 0.50,
+            "step": 0.0001,
+            "observed_prevalence": (
+                (after["routing"]["tp"] + after["routing"]["fn"]) / after["routing"]["total"]
+                if after["routing"]["total"]
+                else None
+            ),
+            "note": "Illustrative only: recomputes routing precision, review rate and silent-error rate from held-out sensitivity and false-positive rate at an assumed prevalence.",
+        },
         "before": before,
         "after": after,
         "r6_effect": r6_effect,
         "pr_curves": {
             "baseline": baseline_curve,
             "after": active_curve,
-            "current_threshold": confidence_threshold(),
+            "current_threshold": selected_threshold,
             "caption": active_curve["caption"],
         },
-        "learn_report": report,
+        "learn_report": (
+            {k: v for k, v in report.items() if k != "run_dir"} if report else None
+        ),
         "live_drift": live_rule_drift(report),
     }
 

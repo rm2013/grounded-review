@@ -5,6 +5,7 @@ import pytest
 from app.metrics import (
     compute_field_metrics,
     determinism_share,
+    efficient_frontier,
     f1_score,
     fbeta_score,
     field_confusion,
@@ -13,6 +14,7 @@ from app.metrics import (
     metrics_from_counts,
     never_route_baseline,
     precision_recall_curve,
+    prevalence_projection,
     routing_metrics,
     safe_div,
     wilson_interval,

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPost } from '../api.js';
 import { AboutNumbers, BootTag, ErrorBox, Loading } from '../components/Common.jsx';
-import { FIELD_LABELS, fmt, fmtCI, pct, pctCI } from '../format.js';
+import { ABSENT_FIELD_LABEL, FIELD_LABELS, fmt, fmtCI, pct, pctCI } from '../format.js';
 
 function DecisionBadge({ decision }) {
   const promoted = decision === 'promoted' || decision === 'accepted';
@@ -47,10 +47,34 @@ function EvidenceTable({ evidence }) {
         <tbody>
           {evidence.map((e) => (
             <tr key={e.record_id} className={e.correct ? '' : 'row-wrong'}>
-              <td><code>{e.record_id}</code><div className="muted small">{e.split}</div></td>
-              <td>{e.raw === null || e.raw === undefined ? <em>n/a</em> : e.raw}</td>
-              <td>{e.normalized === null || e.normalized === undefined ? <em>{e.detected ? `detected ${e.footnote_count} footnote(s)` : 'null'}</em> : e.normalized}</td>
-              <td>{e.gold === null || e.gold === undefined ? <em>needs_review={String(e.gold_needs_review)}</em> : e.gold}</td>
+              <td><code>{e.record_id}</code><div className="muted small">{e.split || 'held-out'}</div></td>
+              <td>
+                {e.detected ? (
+                  <em>detected</em>
+                ) : e.raw === null || e.raw === undefined ? (
+                  <em>{ABSENT_FIELD_LABEL}</em>
+                ) : (
+                  e.raw
+                )}
+              </td>
+              <td>
+                {e.detected ? (
+                  <em>{e.footnotes?.join(', ') || `${e.footnote_count} footnote(s)`}</em>
+                ) : e.normalized === null || e.normalized === undefined ? (
+                  <em>{ABSENT_FIELD_LABEL}</em>
+                ) : (
+                  e.normalized
+                )}
+              </td>
+              <td>
+                {e.detected ? (
+                  <em>{e.gold_needs_review ? 'needs review' : 'benign/clean'}</em>
+                ) : e.gold === null || e.gold === undefined ? (
+                  <em>{ABSENT_FIELD_LABEL}</em>
+                ) : (
+                  e.gold
+                )}
+              </td>
               <td>
                 <span className={`badge ${e.correct ? 'badge-green' : 'badge-red'}`}>
                   {e.correct ? 'CORRECT' : 'WRONG'}
@@ -79,7 +103,7 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
       <div className="rule-card-head">
         <div>
           <div className="eyebrow">
-            {rule.id} · version {rule.version} · {rule.kind} rule
+            {rule.id} · version {rule.version} · {rule.kind === 'validator' ? 'routing validator' : `${rule.kind} rule`}
           </div>
           <h3>{rule.description}</h3>
           <div className="chip-row">
@@ -121,8 +145,14 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
         <code>{rule.rollback_command}</code>
       </div>
       <div className="code-line">
-        <span className="kv-label">Pattern / rule body</span>
-        <code className="code-wrap">{rule.pattern || rule.regex || JSON.stringify(rule.lookup || {})}</code>
+        <span className="kv-label">
+          {rule.kind === 'validator' ? 'Detection logic' : 'Pattern / rule body'}
+        </span>
+        <code className="code-wrap">
+          {rule.kind === 'validator'
+            ? rule.detection_logic || `validator: ${rule.validator || 'unspecified'}`
+            : rule.pattern || rule.regex || JSON.stringify(rule.lookup || {})}
+        </code>
       </div>
 
       <div className="rule-metrics-grid">
@@ -137,6 +167,20 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
         <div><span>Routing recall before → after [Wilson]</span><strong>{fmtCI(ev.before?.routing_recall, ev.before?.routing_recall_ci)} → {fmtCI(ev.after?.routing_recall, ev.after?.routing_recall_ci)}</strong></div>
         <div><span>Determinism before → after</span><strong>{pctCI(ev.before?.determinism_share, ev.before?.determinism_share_ci)} → {pctCI(ev.after?.determinism_share, ev.after?.determinism_share_ci)}</strong></div>
       </div>
+
+      {ev.marginal ? (
+        <div className="note-box">
+          <strong>Marginal contribution (if promoted / applied):</strong> micro-F1 Δ{' '}
+          {fmt(ev.marginal.micro_f1_delta)} · routing precision Δ{' '}
+          {fmt(ev.marginal.routing_precision_delta)} · routing recall Δ{' '}
+          {fmt(ev.marginal.routing_recall_delta)} · determinism share Δ{' '}
+          {ev.marginal.determinism_share_delta === null || ev.marginal.determinism_share_delta === undefined
+            ? 'n/a'
+            : `${(ev.marginal.determinism_share_delta * 100).toFixed(2)} pp`}{' '}
+          · rule-resolved fields Δ {ev.marginal.resolved_by_rule_delta ?? 'n/a'}
+          {ev.marginal_note ? <div className="muted small">{ev.marginal_note}</div> : null}
+        </div>
+      ) : null}
 
       <div className="decision-block">
         <div className="decision-block-title">Decision reason</div>
@@ -165,19 +209,55 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
           <EvidenceTable evidence={held.evidence} />
         </div>
         <div>
-          <h4>Learning-set corrections (candidate source)</h4>
-          <p className="muted small">
-            Cluster: <code>{rule.origin?.pattern}</code> · {rule.origin?.cluster_count} corrections
-            (threshold {rule.origin?.threshold}) · {learn.fires ?? 0} fires, {learn.correct ?? 0} correct.
-          </p>
-          <div className="chip-row">
-            {(rule.origin?.correction_ids || []).map((id) => (
-              <span key={id} className="badge badge-gray">{id}</span>
-            ))}
-          </div>
+          <h4>Learning-set evidence (candidate source)</h4>
+          {rule.kind === 'validator' ? (
+            <p className="muted small">
+              Validator candidate: <code>{rule.validator}</code> ·{' '}
+              <strong>0 corrections</strong> (not generated from a correction cluster; cluster threshold{' '}
+              {rule.origin?.threshold ?? 'n/a'}; promotion requires at least 10 held-out flags) ·{' '}
+              {learn.fires ?? 0} learning fires, {learn.correct ?? 0} correct.
+            </p>
+          ) : (
+            <>
+              <p className="muted small">
+                Cluster: <code>{rule.origin?.pattern}</code> ·{' '}
+                <strong>{rule.origin?.cluster_count ?? 0} corrections</strong> (threshold{' '}
+                {rule.origin?.threshold ?? 'n/a'}) · {learn.fires ?? 0} fires, {learn.correct ?? 0} correct.
+              </p>
+              <div className="chip-row">
+                {(rule.origin?.correction_ids || []).map((id) => (
+                  <span key={id} className="badge badge-gray">{id}</span>
+                ))}
+              </div>
+            </>
+          )}
+          {ev.support_records_note ? (
+            <p className="muted small"><strong>Support:</strong> {ev.support_records_note}</p>
+          ) : null}
+          {ev.guard_records && ev.guard_records.length > 0 ? (
+            <p className="muted small">
+              <strong>Guards:</strong>{' '}
+              {ev.guard_records.map((g) => (
+                <span key={g.record_id}>
+                  <code>{g.record_id}</code>{' '}
+                  ({g.gold_needs_review ? 'needs review' : 'clean'};{' '}
+                  {g.rule_fired ? 'rule fired' : 'rule did not fire'}){' '}
+                </span>
+              ))}
+            </p>
+          ) : null}
           {learn.evidence && learn.evidence.length > 0 ? (
             <p className="muted small">
-              Learning examples: {learn.evidence.map((e) => `${e.record_id} → ${e.normalized}`).join('; ')}
+              Learning examples:{' '}
+              {learn.evidence
+                .slice(0, 6)
+                .map((e) =>
+                  e.detected
+                    ? `${e.record_id} → ${e.footnotes?.join(', ') || 'detected'}`
+                    : `${e.record_id} → ${e.normalized ?? ABSENT_FIELD_LABEL}`,
+                )
+                .join('; ')}
+              {learn.evidence.length > 6 ? `; … (${learn.evidence.length - 6} more)` : ''}
             </p>
           ) : null}
         </div>
@@ -215,7 +295,7 @@ function DeterminismChart({ cycles }) {
               <div className="det-detail">
                 {c.resolved_by_rule} / {c.total_fields} fields
                 <br />
-                95% boot: {fmtCI(c.determinism_share, c.determinism_share_ci, 3)}
+                95% Wilson: {fmtCI(c.determinism_share, c.determinism_share_ci, 3)}
                 <br />
                 model: {c.resolved_by_model}
                 <br />

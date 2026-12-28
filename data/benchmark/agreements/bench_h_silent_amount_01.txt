@@ -1,24 +1,24 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Meadowline Transport LLC and Fable Ridge Credit Union
-Dated as of January 27, 2026
+Alder and Finch Logistics LLC and Cobalt Harbor Trust
+Dated as of January 15, 2026
 
 Summary Table
 | Term | Value |
 | --- | --- |
-| Borrower | Meadowline Transport LLC |
+| Borrower | Alder and Finch Logistics LLC |
 | Facility Amount | USD 80,000,000 |
 | Currency | USD |
-| Maturity Date | 30 September 2031 |
-| Interest Rate Margin | 4.00% per annum |
-| Financial Covenant Leverage Maximum | 3.50x |
-| Governing Law | California |
+| Maturity Date | 12/31/2031 |
+| Interest Rate Margin | 2.75% per annum |
+| Financial Covenant Leverage Maximum | 3.75x |
+| Governing Law | Texas |
 
 Footnote 1 - The committed amount increases to USD 100,000,000 on the first anniversary of Closing Date; the table shows the initial amount.
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Meadowline Transport LLC shall deliver to Fable Ridge Credit Union the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Alder and Finch Logistics LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -32,9 +32,9 @@ Section 9.03 Preservation of Records and Audit Cooperation
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Meadowline Transport LLC
+Alder and Finch Logistics LLC
 By: /s/ Synthetic Authorized Officer
-Fable Ridge Credit Union
+Cobalt Harbor Trust
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 6277]
+[End of synthetic excerpt 4648]

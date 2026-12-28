@@ -229,6 +229,12 @@
       "bench_h_original_guard_001",
       "bench_h_original_guard_002",
       "bench_h_original_guard_003",
+      "bench_h_guard_dr001_01",
+      "bench_h_guard_dr001_02",
+      "bench_h_guard_dr003_01",
+      "bench_h_guard_dr003_02",
+      "bench_h_guard_dr004_01",
+      "bench_h_guard_dr004_02",
       "bench_h_support_only_001",
       "bench_h_support_only_002",
       "bench_h_support_only_003",
@@ -306,19 +312,13 @@
       "bench_h_ambiguous_amount_03",
       "bench_h_as_amended_03",
       "bench_h_ambiguous_date_03",
-      "bench_h_clean_01",
-      "bench_h_clean_02",
-      "bench_h_clean_03",
-      "bench_h_clean_04",
-      "bench_h_clean_05",
-      "bench_h_clean_06",
-      "bench_h_clean_07"
+      "bench_h_clean_01"
     ]
   },
   "records": [
     {
       "record_id": "bench_h_support_001",
-      "title": "Held-out support record 001",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (001)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -335,12 +335,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_002",
-      "title": "Held-out support record 002",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (002)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -357,12 +363,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_003",
-      "title": "Held-out support record 003",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (003)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -379,12 +391,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_004",
-      "title": "Held-out support record 004",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (004)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -401,12 +419,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_005",
-      "title": "Held-out support record 005",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (005)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -423,12 +447,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_006",
-      "title": "Held-out support record 006",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (006)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -445,12 +475,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_007",
-      "title": "Held-out support record 007",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (007)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -467,12 +503,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_008",
-      "title": "Held-out support record 008",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (008)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -489,12 +531,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_009",
-      "title": "Held-out support record 009",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (009)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -511,12 +559,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_010",
-      "title": "Held-out support record 010",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (010)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -533,12 +587,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_011",
-      "title": "Held-out support record 011",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (011)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -555,12 +615,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_012",
-      "title": "Held-out support record 012",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (012)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -577,12 +643,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_013",
-      "title": "Held-out support record 013",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (013)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -599,12 +671,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_support_014",
-      "title": "Held-out support record 014",
+      "title": "Generated support record for DR-001/DR-003/DR-004 (014)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -621,8 +699,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Clean record using the promoted facility, governing-law and applicable-rate phrases.",
-      "synthetic": true
+      "notes": "Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
+      "synthetic": true,
+      "generation_purpose": "support",
+      "support_for": [
+        "DR-001",
+        "DR-003",
+        "DR-004"
+      ]
     },
     {
       "record_id": "bench_h_original_001",
@@ -824,7 +908,7 @@
     },
     {
       "record_id": "bench_h_original_guard_001",
-      "title": "Held-out original-versus-current guard 001",
+      "title": "Guard for rejected DR-002 (001)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -842,11 +926,13 @@
       "expected_rule_ids": [],
       "failure_mode": null,
       "notes": "Baseline reads USD 75,000,000; the overbroad 'original principal amount of' rule would regress it to USD 50,000,000.",
-      "synthetic": true
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-002"
     },
     {
       "record_id": "bench_h_original_guard_002",
-      "title": "Held-out original-versus-current guard 002",
+      "title": "Guard for rejected DR-002 (002)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -864,11 +950,13 @@
       "expected_rule_ids": [],
       "failure_mode": null,
       "notes": "Baseline reads USD 75,000,000; the overbroad 'original principal amount of' rule would regress it to USD 50,000,000.",
-      "synthetic": true
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-002"
     },
     {
       "record_id": "bench_h_original_guard_003",
-      "title": "Held-out original-versus-current guard 003",
+      "title": "Guard for rejected DR-002 (003)",
       "dataset": "benchmark",
       "split": "heldout",
       "slice": "standard",
@@ -886,7 +974,153 @@
       "expected_rule_ids": [],
       "failure_mode": null,
       "notes": "Baseline reads USD 75,000,000; the overbroad 'original principal amount of' rule would regress it to USD 50,000,000.",
-      "synthetic": true
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-002"
+    },
+    {
+      "record_id": "bench_h_guard_dr001_01",
+      "title": "Guard for DR-001: negated availability (01)",
+      "dataset": "benchmark",
+      "split": "heldout",
+      "slice": "standard",
+      "document": "data/benchmark/agreements/bench_h_guard_dr001_01.txt",
+      "expected_fields": {
+        "borrower_name": "Quarry Lane Energy Services LLC",
+        "facility_amount": "75000000.00",
+        "currency": "USD",
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "2.95",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "DR-001 must not fire on a negated availability sentence; the Facility Amount is USD 75,000,000.",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-001"
+    },
+    {
+      "record_id": "bench_h_guard_dr001_02",
+      "title": "Guard for DR-001: negated availability (02)",
+      "dataset": "benchmark",
+      "split": "heldout",
+      "slice": "standard",
+      "document": "data/benchmark/agreements/bench_h_guard_dr001_02.txt",
+      "expected_fields": {
+        "borrower_name": "Summit Kettle Brewing Co",
+        "facility_amount": "75000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "DR-001 must not fire on a negated availability sentence; the Facility Amount is USD 75,000,000.",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-001"
+    },
+    {
+      "record_id": "bench_h_guard_dr003_01",
+      "title": "Guard for DR-003: negated governing-law sentence (01)",
+      "dataset": "benchmark",
+      "split": "heldout",
+      "slice": "standard",
+      "document": "data/benchmark/agreements/bench_h_guard_dr003_01.txt",
+      "expected_fields": {
+        "borrower_name": "Willow Bend Medical Group LLC",
+        "facility_amount": "64000000.00",
+        "currency": "USD",
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "2.75",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "4.00"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "DR-003 must not fire on a negated statement about security documents; Governing Law remains New York.",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-003"
+    },
+    {
+      "record_id": "bench_h_guard_dr003_02",
+      "title": "Guard for DR-003: negated governing-law sentence (02)",
+      "dataset": "benchmark",
+      "split": "heldout",
+      "slice": "standard",
+      "document": "data/benchmark/agreements/bench_h_guard_dr003_02.txt",
+      "expected_fields": {
+        "borrower_name": "Lantern Bay Marine Supply LLC",
+        "facility_amount": "64000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "4.00",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "DR-003 must not fire on a negated statement about security documents; Governing Law remains New York.",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-003"
+    },
+    {
+      "record_id": "bench_h_guard_dr004_01",
+      "title": "Guard for DR-004: non-numeric Applicable Rate note (01)",
+      "dataset": "benchmark",
+      "split": "heldout",
+      "slice": "standard",
+      "document": "data/benchmark/agreements/bench_h_guard_dr004_01.txt",
+      "expected_fields": {
+        "borrower_name": "Orchard Gate Property Group LLC",
+        "facility_amount": "61000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "DR-004 must not fire when 'Applicable Rate:' is followed by non-numeric text; Interest Rate Margin is 3.25%.",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-004"
+    },
+    {
+      "record_id": "bench_h_guard_dr004_02",
+      "title": "Guard for DR-004: non-numeric Applicable Rate note (02)",
+      "dataset": "benchmark",
+      "split": "heldout",
+      "slice": "standard",
+      "document": "data/benchmark/agreements/bench_h_guard_dr004_02.txt",
+      "expected_fields": {
+        "borrower_name": "Sable Creek Textiles Inc",
+        "facility_amount": "61000000.00",
+        "currency": "USD",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "DR-004 must not fire when 'Applicable Rate:' is followed by non-numeric text; Interest Rate Margin is 3.25%.",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "DR-004"
     },
     {
       "record_id": "bench_h_support_only_001",
@@ -896,13 +1130,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_support_only_001.txt",
       "expected_fields": {
-        "borrower_name": "Quarry Lane Energy Services LLC",
+        "borrower_name": "Tidewater Drafting Services LLC",
         "facility_amount": "46000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "2.95",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "4.25",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -918,13 +1152,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_support_only_002.txt",
       "expected_fields": {
-        "borrower_name": "Summit Kettle Brewing Co",
+        "borrower_name": "Kestrel Point Diagnostics LLC",
         "facility_amount": "48000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.25",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "2.95",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -940,13 +1174,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_support_only_003.txt",
       "expected_fields": {
-        "borrower_name": "Willow Bend Medical Group LLC",
+        "borrower_name": "Juniper Lantern Studios LLC",
         "facility_amount": "50000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "3.25",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -962,13 +1196,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_support_only_004.txt",
       "expected_fields": {
-        "borrower_name": "Lantern Bay Marine Supply LLC",
+        "borrower_name": "Copper Finch Hardware Co",
         "facility_amount": "52000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "4.00",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "2.75",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -984,13 +1218,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_support_only_005.txt",
       "expected_fields": {
-        "borrower_name": "Orchard Gate Property Group LLC",
+        "borrower_name": "Meadowline Transport LLC",
         "facility_amount": "54000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "4.00",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1006,12 +1240,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_leverage_01.txt",
       "expected_fields": {
-        "borrower_name": "Sable Creek Textiles Inc",
+        "borrower_name": "Pinecrest Sample Foods Inc",
         "facility_amount": "71000000.00",
         "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "3.75",
-        "governing_law": "California",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.10",
+        "governing_law": "Texas",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -1028,12 +1262,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_leverage_02.txt",
       "expected_fields": {
-        "borrower_name": "Tidewater Drafting Services LLC",
+        "borrower_name": "Brookmere Dental Partners LLC",
         "facility_amount": "72000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Texas",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.75",
+        "governing_law": "Oregon",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -1050,12 +1284,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_leverage_03.txt",
       "expected_fields": {
-        "borrower_name": "Kestrel Point Diagnostics LLC",
+        "borrower_name": "Example Borrower Holdings LLC",
         "facility_amount": "73000000.00",
         "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "2.95",
-        "governing_law": "Oregon",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "4.25",
+        "governing_law": "New York",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -1072,12 +1306,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_leverage_04.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Lantern Studios LLC",
+        "borrower_name": "Harborlight Manufacturing LLC",
         "facility_amount": "74000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "3.25",
-        "governing_law": "New York",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "2.95",
+        "governing_law": "Delaware",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -1094,12 +1328,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_leverage_05.txt",
       "expected_fields": {
-        "borrower_name": "Copper Finch Hardware Co",
+        "borrower_name": "Juniper Ridge Foods Inc",
         "facility_amount": "75000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Delaware",
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "3.25",
+        "governing_law": "California",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -1116,13 +1350,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_amount_01.txt",
       "expected_fields": {
-        "borrower_name": "Meadowline Transport LLC",
+        "borrower_name": "Alder and Finch Logistics LLC",
         "facility_amount": "100000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "4.00",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "2.75",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1138,13 +1372,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_amount_02.txt",
       "expected_fields": {
-        "borrower_name": "Pinecrest Sample Foods Inc",
+        "borrower_name": "Blue Harbor Senior Care LLC",
         "facility_amount": "100000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "4.00",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1160,13 +1394,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_amount_03.txt",
       "expected_fields": {
-        "borrower_name": "Brookmere Dental Partners LLC",
+        "borrower_name": "Cedarline Software Corp",
         "facility_amount": "100000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "3.10",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1182,13 +1416,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_amount_04.txt",
       "expected_fields": {
-        "borrower_name": "Example Borrower Holdings LLC",
+        "borrower_name": "Marlowe Street Retail LLC",
         "facility_amount": "100000000.00",
         "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.75",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1204,13 +1438,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_amount_05.txt",
       "expected_fields": {
-        "borrower_name": "Harborlight Manufacturing LLC",
+        "borrower_name": "Quarry Lane Energy Services LLC",
         "facility_amount": "100000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "2.95",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "4.25",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1226,13 +1460,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_margin_01.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Ridge Foods Inc",
+        "borrower_name": "Summit Kettle Brewing Co",
         "facility_amount": "65000000.00",
         "currency": "USD",
-        "maturity_date": "2032-01-15",
+        "maturity_date": "2032-06-30",
         "interest_rate_margin": "3.75",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1248,13 +1482,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_margin_02.txt",
       "expected_fields": {
-        "borrower_name": "Alder and Finch Logistics LLC",
+        "borrower_name": "Willow Bend Medical Group LLC",
         "facility_amount": "65000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
+        "maturity_date": "2030-12-31",
         "interest_rate_margin": "3.75",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1270,13 +1504,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_margin_03.txt",
       "expected_fields": {
-        "borrower_name": "Blue Harbor Senior Care LLC",
+        "borrower_name": "Lantern Bay Marine Supply LLC",
         "facility_amount": "65000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
+        "maturity_date": "2032-01-15",
         "interest_rate_margin": "3.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1292,13 +1526,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_margin_04.txt",
       "expected_fields": {
-        "borrower_name": "Cedarline Software Corp",
+        "borrower_name": "Orchard Gate Property Group LLC",
         "facility_amount": "65000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
+        "maturity_date": "2031-12-31",
         "interest_rate_margin": "3.75",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1314,13 +1548,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_silent_margin_05.txt",
       "expected_fields": {
-        "borrower_name": "Marlowe Street Retail LLC",
+        "borrower_name": "Sable Creek Textiles Inc",
         "facility_amount": "65000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
+        "maturity_date": "2030-09-30",
         "interest_rate_margin": "3.75",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
       "expected_rule_ids": [],
@@ -1336,13 +1570,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_01.txt",
       "expected_fields": {
-        "borrower_name": "Quarry Lane Energy Services LLC",
+        "borrower_name": "Tidewater Drafting Services LLC",
         "facility_amount": "55500000.00",
         "currency": "EUR",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "3.75",
         "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1358,13 +1592,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_02.txt",
       "expected_fields": {
-        "borrower_name": "Summit Kettle Brewing Co",
+        "borrower_name": "Kestrel Point Diagnostics LLC",
         "facility_amount": "58000000.00",
         "currency": "GBP",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "2.95",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "4.25",
         "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1380,13 +1614,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_03.txt",
       "expected_fields": {
-        "borrower_name": "Willow Bend Medical Group LLC",
+        "borrower_name": "Juniper Lantern Studios LLC",
         "facility_amount": "60500000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.25",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "2.95",
         "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1402,13 +1636,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_04.txt",
       "expected_fields": {
-        "borrower_name": "Lantern Bay Marine Supply LLC",
+        "borrower_name": "Copper Finch Hardware Co",
         "facility_amount": "63000000.00",
         "currency": "EUR",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "2.75",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "3.25",
         "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1424,13 +1658,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_05.txt",
       "expected_fields": {
-        "borrower_name": "Orchard Gate Property Group LLC",
+        "borrower_name": "Meadowline Transport LLC",
         "facility_amount": "65500000.00",
         "currency": "GBP",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "4.00",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "2.75",
         "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1446,13 +1680,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_06.txt",
       "expected_fields": {
-        "borrower_name": "Sable Creek Textiles Inc",
+        "borrower_name": "Pinecrest Sample Foods Inc",
         "facility_amount": "68000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.10",
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "4.00",
         "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1468,13 +1702,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_07.txt",
       "expected_fields": {
-        "borrower_name": "Tidewater Drafting Services LLC",
+        "borrower_name": "Brookmere Dental Partners LLC",
         "facility_amount": "70500000.00",
         "currency": "EUR",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "3.75",
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "3.10",
         "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1490,13 +1724,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_08.txt",
       "expected_fields": {
-        "borrower_name": "Kestrel Point Diagnostics LLC",
+        "borrower_name": "Example Borrower Holdings LLC",
         "facility_amount": "73000000.00",
         "currency": "GBP",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "4.25",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.75",
         "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1512,13 +1746,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_09.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Lantern Studios LLC",
+        "borrower_name": "Harborlight Manufacturing LLC",
         "facility_amount": "75500000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "2.95",
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "4.25",
         "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1534,13 +1768,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_unseen_10.txt",
       "expected_fields": {
-        "borrower_name": "Copper Finch Hardware Co",
+        "borrower_name": "Juniper Ridge Foods Inc",
         "facility_amount": "78000000.00",
         "currency": "EUR",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "3.25",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "2.95",
         "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1556,13 +1790,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_01.txt",
       "expected_fields": {
-        "borrower_name": "Meadowline Transport LLC",
+        "borrower_name": "Alder and Finch Logistics LLC",
         "facility_amount": "59000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "2.75",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1578,13 +1812,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_02.txt",
       "expected_fields": {
-        "borrower_name": "Pinecrest Sample Foods Inc",
+        "borrower_name": "Blue Harbor Senior Care LLC",
         "facility_amount": "61000000.00",
         "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "4.00",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "2.75",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1600,13 +1834,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_03.txt",
       "expected_fields": {
-        "borrower_name": "Brookmere Dental Partners LLC",
+        "borrower_name": "Cedarline Software Corp",
         "facility_amount": "63000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "4.00",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1622,13 +1856,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_04.txt",
       "expected_fields": {
-        "borrower_name": "Example Borrower Holdings LLC",
+        "borrower_name": "Marlowe Street Retail LLC",
         "facility_amount": "65000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.75",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "3.10",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1644,13 +1878,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_05.txt",
       "expected_fields": {
-        "borrower_name": "Harborlight Manufacturing LLC",
+        "borrower_name": "Quarry Lane Energy Services LLC",
         "facility_amount": "67000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "3.75",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1666,13 +1900,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_06.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Ridge Foods Inc",
+        "borrower_name": "Summit Kettle Brewing Co",
         "facility_amount": "69000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "2.95",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "4.25",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1688,13 +1922,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_07.txt",
       "expected_fields": {
-        "borrower_name": "Alder and Finch Logistics LLC",
+        "borrower_name": "Willow Bend Medical Group LLC",
         "facility_amount": "71000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.25",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "2.95",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1710,13 +1944,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_08.txt",
       "expected_fields": {
-        "borrower_name": "Blue Harbor Senior Care LLC",
+        "borrower_name": "Lantern Bay Marine Supply LLC",
         "facility_amount": "73000000.00",
         "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.25",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1732,13 +1966,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_09.txt",
       "expected_fields": {
-        "borrower_name": "Cedarline Software Corp",
+        "borrower_name": "Orchard Gate Property Group LLC",
         "facility_amount": "75000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "4.00",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "2.75",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1754,13 +1988,13 @@
       "slice": "format_drift",
       "document": "data/benchmark/agreements/bench_h_drift_model_10.txt",
       "expected_fields": {
-        "borrower_name": "Marlowe Street Retail LLC",
+        "borrower_name": "Sable Creek Textiles Inc",
         "facility_amount": "77000000.00",
         "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "4.00",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": false,
       "expected_rule_ids": [],
@@ -1776,19 +2010,21 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_benign_footnote_01.txt",
       "expected_fields": {
-        "borrower_name": "Quarry Lane Energy Services LLC",
+        "borrower_name": "Tidewater Drafting Services LLC",
         "facility_amount": "51000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "3.75",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.10",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
-      "synthetic": true
+      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "R6"
     },
     {
       "record_id": "bench_h_benign_footnote_02",
@@ -1798,19 +2034,21 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_benign_footnote_02.txt",
       "expected_fields": {
-        "borrower_name": "Summit Kettle Brewing Co",
+        "borrower_name": "Kestrel Point Diagnostics LLC",
         "facility_amount": "53000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "3.75",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
-      "synthetic": true
+      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "R6"
     },
     {
       "record_id": "bench_h_benign_footnote_03",
@@ -1820,19 +2058,21 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_benign_footnote_03.txt",
       "expected_fields": {
-        "borrower_name": "Willow Bend Medical Group LLC",
+        "borrower_name": "Juniper Lantern Studios LLC",
         "facility_amount": "55000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "2.95",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "4.25",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
-      "synthetic": true
+      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "R6"
     },
     {
       "record_id": "bench_h_benign_footnote_04",
@@ -1842,19 +2082,21 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_benign_footnote_04.txt",
       "expected_fields": {
-        "borrower_name": "Lantern Bay Marine Supply LLC",
+        "borrower_name": "Copper Finch Hardware Co",
         "facility_amount": "57000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.25",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "2.95",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
-      "synthetic": true
+      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "R6"
     },
     {
       "record_id": "bench_h_benign_footnote_05",
@@ -1864,19 +2106,21 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_benign_footnote_05.txt",
       "expected_fields": {
-        "borrower_name": "Orchard Gate Property Group LLC",
+        "borrower_name": "Meadowline Transport LLC",
         "facility_amount": "59000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
-      "synthetic": true
+      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "R6"
     },
     {
       "record_id": "bench_h_benign_footnote_06",
@@ -1886,19 +2130,21 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_benign_footnote_06.txt",
       "expected_fields": {
-        "borrower_name": "Sable Creek Textiles Inc",
+        "borrower_name": "Pinecrest Sample Foods Inc",
         "facility_amount": "61000000.00",
         "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "4.00",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "2.75",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
-      "synthetic": true
+      "notes": "Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
+      "synthetic": true,
+      "generation_purpose": "guard",
+      "guard_for": "R6"
     },
     {
       "record_id": "bench_h_residual_01",
@@ -1908,12 +2154,12 @@
       "slice": "residual_unruleable",
       "document": "data/benchmark/agreements/bench_h_residual_01.txt",
       "expected_fields": {
-        "borrower_name": "Tidewater Drafting Services LLC",
+        "borrower_name": "Brookmere Dental Partners LLC",
         "facility_amount": "68000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Texas",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "4.00",
+        "governing_law": "Oregon",
         "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
@@ -1930,12 +2176,12 @@
       "slice": "residual_unruleable",
       "document": "data/benchmark/agreements/bench_h_residual_02.txt",
       "expected_fields": {
-        "borrower_name": "Kestrel Point Diagnostics LLC",
+        "borrower_name": "Example Borrower Holdings LLC",
         "facility_amount": "70000000.00",
         "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "3.75",
-        "governing_law": "Oregon",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "3.10",
+        "governing_law": "New York",
         "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
@@ -1952,12 +2198,12 @@
       "slice": "residual_unruleable",
       "document": "data/benchmark/agreements/bench_h_residual_03.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Lantern Studios LLC",
+        "borrower_name": "Harborlight Manufacturing LLC",
         "facility_amount": "72000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "4.25",
-        "governing_law": "New York",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.75",
+        "governing_law": "Delaware",
         "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
@@ -1974,12 +2220,12 @@
       "slice": "residual_unruleable",
       "document": "data/benchmark/agreements/bench_h_residual_04.txt",
       "expected_fields": {
-        "borrower_name": "Copper Finch Hardware Co",
+        "borrower_name": "Juniper Ridge Foods Inc",
         "facility_amount": "74000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "2.95",
-        "governing_law": "Delaware",
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "4.25",
+        "governing_law": "California",
         "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
@@ -1996,12 +2242,12 @@
       "slice": "r6_format_drift",
       "document": "data/benchmark/agreements/bench_h_r6_drift_01.txt",
       "expected_fields": {
-        "borrower_name": "Meadowline Transport LLC",
+        "borrower_name": "Alder and Finch Logistics LLC",
         "facility_amount": "73000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "3.25",
-        "governing_law": "California",
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "2.95",
+        "governing_law": "Texas",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -2018,12 +2264,12 @@
       "slice": "r6_format_drift",
       "document": "data/benchmark/agreements/bench_h_r6_drift_02.txt",
       "expected_fields": {
-        "borrower_name": "Pinecrest Sample Foods Inc",
+        "borrower_name": "Blue Harbor Senior Care LLC",
         "facility_amount": "74000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Texas",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Oregon",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -2040,12 +2286,12 @@
       "slice": "r6_format_drift",
       "document": "data/benchmark/agreements/bench_h_r6_drift_03.txt",
       "expected_fields": {
-        "borrower_name": "Brookmere Dental Partners LLC",
+        "borrower_name": "Cedarline Software Corp",
         "facility_amount": "75000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.00",
-        "governing_law": "Oregon",
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "2.75",
+        "governing_law": "New York",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -2062,12 +2308,12 @@
       "slice": "r6_format_drift",
       "document": "data/benchmark/agreements/bench_h_r6_drift_04.txt",
       "expected_fields": {
-        "borrower_name": "Example Borrower Holdings LLC",
+        "borrower_name": "Marlowe Street Retail LLC",
         "facility_amount": "76000000.00",
         "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "3.10",
-        "governing_law": "New York",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "4.00",
+        "governing_law": "Delaware",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -2084,12 +2330,12 @@
       "slice": "r6_format_drift",
       "document": "data/benchmark/agreements/bench_h_r6_drift_05.txt",
       "expected_fields": {
-        "borrower_name": "Harborlight Manufacturing LLC",
+        "borrower_name": "Quarry Lane Energy Services LLC",
         "facility_amount": "77000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.75",
-        "governing_law": "Delaware",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.10",
+        "governing_law": "California",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -2106,12 +2352,12 @@
       "slice": "r6_format_drift",
       "document": "data/benchmark/agreements/bench_h_r6_drift_06.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Ridge Foods Inc",
+        "borrower_name": "Summit Kettle Brewing Co",
         "facility_amount": "78000000.00",
         "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "4.25",
-        "governing_law": "California",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "3.75",
+        "governing_law": "Texas",
         "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
@@ -2128,12 +2374,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_missing_source_01.txt",
       "expected_fields": {
-        "borrower_name": "Alder and Finch Logistics LLC",
+        "borrower_name": "Willow Bend Medical Group LLC",
         "facility_amount": "123000000.00",
-        "currency": "GBP",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "2.95",
-        "governing_law": "Texas",
+        "currency": "USD",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "4.25",
+        "governing_law": "Oregon",
         "financial_covenant_leverage_max": null
       },
       "needs_review": true,
@@ -2152,13 +2398,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_missing_law_01.txt",
       "expected_fields": {
-        "borrower_name": "Blue Harbor Senior Care LLC",
+        "borrower_name": "Lantern Bay Marine Supply LLC",
         "facility_amount": "58000000.00",
-        "currency": "GBP",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.25",
+        "currency": "USD",
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "2.95",
         "governing_law": null,
-        "financial_covenant_leverage_max": "4.00"
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2176,13 +2422,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_conflict_amount_01.txt",
       "expected_fields": {
-        "borrower_name": "Cedarline Software Corp",
+        "borrower_name": "Orchard Gate Property Group LLC",
         "facility_amount": "175000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "2.75",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2200,13 +2446,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_conflict_margin_01.txt",
       "expected_fields": {
-        "borrower_name": "Marlowe Street Retail LLC",
+        "borrower_name": "Sable Creek Textiles Inc",
         "facility_amount": "95000000.00",
         "currency": "EUR",
-        "maturity_date": "2030-12-31",
+        "maturity_date": "2030-09-30",
         "interest_rate_margin": "3.25",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2224,13 +2470,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_ambiguous_amount_01.txt",
       "expected_fields": {
-        "borrower_name": "Quarry Lane Energy Services LLC",
+        "borrower_name": "Tidewater Drafting Services LLC",
         "facility_amount": "85000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
+        "maturity_date": "2031-09-30",
         "interest_rate_margin": "4.00",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2248,13 +2494,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_as_amended_01.txt",
       "expected_fields": {
-        "borrower_name": "Summit Kettle Brewing Co",
+        "borrower_name": "Kestrel Point Diagnostics LLC",
         "facility_amount": "60000000.00",
         "currency": "GBP",
-        "maturity_date": "2032-06-30",
+        "maturity_date": "2030-12-31",
         "interest_rate_margin": "3.25",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2272,13 +2518,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_ambiguous_date_01.txt",
       "expected_fields": {
-        "borrower_name": "Willow Bend Medical Group LLC",
+        "borrower_name": "Juniper Lantern Studios LLC",
         "facility_amount": "80000000.00",
         "currency": "GBP",
         "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "interest_rate_margin": "3.75",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2296,12 +2542,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_missing_source_02.txt",
       "expected_fields": {
-        "borrower_name": "Lantern Bay Marine Supply LLC",
+        "borrower_name": "Copper Finch Hardware Co",
         "facility_amount": "126000000.00",
-        "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "2.95",
-        "governing_law": "New York",
+        "currency": "GBP",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "4.25",
+        "governing_law": "Delaware",
         "financial_covenant_leverage_max": null
       },
       "needs_review": true,
@@ -2320,13 +2566,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_missing_law_02.txt",
       "expected_fields": {
-        "borrower_name": "Orchard Gate Property Group LLC",
+        "borrower_name": "Meadowline Transport LLC",
         "facility_amount": "61000000.00",
-        "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "3.25",
+        "currency": "EUR",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "2.95",
         "governing_law": null,
-        "financial_covenant_leverage_max": "3.25"
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2344,13 +2590,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_conflict_amount_02.txt",
       "expected_fields": {
-        "borrower_name": "Sable Creek Textiles Inc",
+        "borrower_name": "Pinecrest Sample Foods Inc",
         "facility_amount": "175000000.00",
         "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "2.75",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "maturity_date": "2032-01-15",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2368,13 +2614,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_conflict_margin_02.txt",
       "expected_fields": {
-        "borrower_name": "Tidewater Drafting Services LLC",
+        "borrower_name": "Brookmere Dental Partners LLC",
         "facility_amount": "95000000.00",
         "currency": "EUR",
-        "maturity_date": "2031-09-30",
+        "maturity_date": "2031-12-31",
         "interest_rate_margin": "3.25",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2392,13 +2638,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_ambiguous_amount_02.txt",
       "expected_fields": {
-        "borrower_name": "Kestrel Point Diagnostics LLC",
+        "borrower_name": "Example Borrower Holdings LLC",
         "facility_amount": "85000000.00",
         "currency": "USD",
-        "maturity_date": "2030-12-31",
+        "maturity_date": "2030-09-30",
         "interest_rate_margin": "4.00",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2416,13 +2662,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_as_amended_02.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Lantern Studios LLC",
+        "borrower_name": "Harborlight Manufacturing LLC",
         "facility_amount": "60000000.00",
         "currency": "GBP",
-        "maturity_date": "2030-09-30",
+        "maturity_date": "2031-09-30",
         "interest_rate_margin": "3.25",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2440,13 +2686,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_ambiguous_date_02.txt",
       "expected_fields": {
-        "borrower_name": "Copper Finch Hardware Co",
+        "borrower_name": "Juniper Ridge Foods Inc",
         "facility_amount": "80000000.00",
         "currency": "GBP",
         "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "interest_rate_margin": "3.75",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2464,12 +2710,12 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_missing_source_03.txt",
       "expected_fields": {
-        "borrower_name": "Meadowline Transport LLC",
+        "borrower_name": "Alder and Finch Logistics LLC",
         "facility_amount": "129000000.00",
-        "currency": "EUR",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "2.95",
-        "governing_law": "California",
+        "currency": "GBP",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "4.25",
+        "governing_law": "Texas",
         "financial_covenant_leverage_max": null
       },
       "needs_review": true,
@@ -2488,13 +2734,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_missing_law_03.txt",
       "expected_fields": {
-        "borrower_name": "Pinecrest Sample Foods Inc",
+        "borrower_name": "Blue Harbor Senior Care LLC",
         "facility_amount": "64000000.00",
-        "currency": "GBP",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "3.25",
+        "currency": "USD",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "2.95",
         "governing_law": null,
-        "financial_covenant_leverage_max": "3.75"
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2512,13 +2758,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_conflict_amount_03.txt",
       "expected_fields": {
-        "borrower_name": "Brookmere Dental Partners LLC",
+        "borrower_name": "Cedarline Software Corp",
         "facility_amount": "175000000.00",
         "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.25",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2536,13 +2782,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_conflict_margin_03.txt",
       "expected_fields": {
-        "borrower_name": "Example Borrower Holdings LLC",
+        "borrower_name": "Marlowe Street Retail LLC",
         "facility_amount": "95000000.00",
         "currency": "EUR",
-        "maturity_date": "2030-09-30",
+        "maturity_date": "2032-01-15",
         "interest_rate_margin": "3.25",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2560,13 +2806,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_ambiguous_amount_03.txt",
       "expected_fields": {
-        "borrower_name": "Harborlight Manufacturing LLC",
+        "borrower_name": "Quarry Lane Energy Services LLC",
         "facility_amount": "85000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
+        "maturity_date": "2031-12-31",
         "interest_rate_margin": "4.00",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2584,13 +2830,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_as_amended_03.txt",
       "expected_fields": {
-        "borrower_name": "Juniper Ridge Foods Inc",
+        "borrower_name": "Summit Kettle Brewing Co",
         "facility_amount": "60000000.00",
         "currency": "GBP",
-        "maturity_date": "2030-12-31",
+        "maturity_date": "2030-09-30",
         "interest_rate_margin": "3.25",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "3.75"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2608,13 +2854,13 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_ambiguous_date_03.txt",
       "expected_fields": {
-        "borrower_name": "Alder and Finch Logistics LLC",
+        "borrower_name": "Willow Bend Medical Group LLC",
         "facility_amount": "80000000.00",
         "currency": "GBP",
         "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
+        "interest_rate_margin": "3.75",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": true,
       "expected_rule_ids": [
@@ -2632,140 +2878,8 @@
       "slice": "standard",
       "document": "data/benchmark/agreements/bench_h_clean_01.txt",
       "expected_fields": {
-        "borrower_name": "Blue Harbor Senior Care LLC",
-        "facility_amount": "47500000.00",
-        "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "2.95",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "bench_h_clean_02",
-      "title": "Held-out clean filler 02",
-      "dataset": "benchmark",
-      "split": "heldout",
-      "slice": "standard",
-      "document": "data/benchmark/agreements/bench_h_clean_02.txt",
-      "expected_fields": {
-        "borrower_name": "Cedarline Software Corp",
-        "facility_amount": "49000000.00",
-        "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.25",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "bench_h_clean_03",
-      "title": "Held-out clean filler 03",
-      "dataset": "benchmark",
-      "split": "heldout",
-      "slice": "standard",
-      "document": "data/benchmark/agreements/bench_h_clean_03.txt",
-      "expected_fields": {
-        "borrower_name": "Marlowe Street Retail LLC",
-        "facility_amount": "50500000.00",
-        "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "2.75",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "bench_h_clean_04",
-      "title": "Held-out clean filler 04",
-      "dataset": "benchmark",
-      "split": "heldout",
-      "slice": "standard",
-      "document": "data/benchmark/agreements/bench_h_clean_04.txt",
-      "expected_fields": {
-        "borrower_name": "Quarry Lane Energy Services LLC",
-        "facility_amount": "52000000.00",
-        "currency": "USD",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "4.00",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "bench_h_clean_05",
-      "title": "Held-out clean filler 05",
-      "dataset": "benchmark",
-      "split": "heldout",
-      "slice": "standard",
-      "document": "data/benchmark/agreements/bench_h_clean_05.txt",
-      "expected_fields": {
-        "borrower_name": "Summit Kettle Brewing Co",
-        "facility_amount": "53500000.00",
-        "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "bench_h_clean_06",
-      "title": "Held-out clean filler 06",
-      "dataset": "benchmark",
-      "split": "heldout",
-      "slice": "standard",
-      "document": "data/benchmark/agreements/bench_h_clean_06.txt",
-      "expected_fields": {
-        "borrower_name": "Willow Bend Medical Group LLC",
-        "facility_amount": "55000000.00",
-        "currency": "EUR",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "3.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "bench_h_clean_07",
-      "title": "Held-out clean filler 07",
-      "dataset": "benchmark",
-      "split": "heldout",
-      "slice": "standard",
-      "document": "data/benchmark/agreements/bench_h_clean_07.txt",
-      "expected_fields": {
         "borrower_name": "Lantern Bay Marine Supply LLC",
-        "facility_amount": "56500000.00",
+        "facility_amount": "47500000.00",
         "currency": "GBP",
         "maturity_date": "2030-12-31",
         "interest_rate_margin": "4.25",

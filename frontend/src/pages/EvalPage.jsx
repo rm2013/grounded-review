@@ -10,7 +10,8 @@ import {
   WilsonTag,
 } from '../components/Common.jsx';
 import PrCurve from '../components/PrCurve.jsx';
-import { FIELD_LABELS, delta, fmt, fmtCI, pct, pctCI } from '../format.js';
+import { prevalenceProjection, silentErrorParts } from '../evalSummary.js';
+import { ABSENT_FIELD_LABEL, FIELD_LABELS, delta, fmt, fmtCI, pct, pctCI } from '../format.js';
 
 const FIELDS = [
   'borrower_name',
@@ -175,9 +176,9 @@ function FormatDriftSection({ drift, intervalNote }) {
                     {Object.entries(ex.fields).map(([field, info]) => (
                       <tr key={field}>
                         <td><code>{field}</code></td>
-                        <td>{info.raw === null ? <em>null</em> : info.raw}</td>
-                        <td>{info.normalized === null ? <em>null</em> : info.normalized}</td>
-                        <td>{info.gold === null ? <em>null</em> : info.gold}</td>
+                        <td>{info.raw === null ? <em>{ABSENT_FIELD_LABEL}</em> : info.raw}</td>
+                        <td>{info.normalized === null ? <em>{ABSENT_FIELD_LABEL}</em> : info.normalized}</td>
+                        <td>{info.gold === null ? <em>{ABSENT_FIELD_LABEL}</em> : info.gold}</td>
                         <td><span className="provenance provenance-model">Model fallback</span></td>
                       </tr>
                     ))}
@@ -196,6 +197,7 @@ function FormatDriftSection({ drift, intervalNote }) {
 export default function EvalPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [prevalencePct, setPrevalencePct] = useState(null);
 
   const load = () => {
     setError(null);
@@ -233,6 +235,13 @@ export default function EvalPage() {
   const notes = [...macroNotes(before, 'Before'), ...macroNotes(after, 'After')];
   const votes = data.live_drift;
   const r6 = data.r6_effect || {};
+  const beforeSilent = silentErrorParts(before);
+  const afterSilent = silentErrorParts(after);
+  const prevalenceView = data.prevalence_view || { min: 0.01, max: 0.5, step: 0.0001, observed_prevalence: 0.418 };
+  const observedPct = Number(prevalenceView.observed_prevalence) * 100;
+  const observedSliderPct = Math.round(observedPct * 100) / 100;
+  const prevalence = prevalencePct === null ? Math.min(50, Math.max(1, observedSliderPct)) : prevalencePct;
+  const projection = prevalenceProjection(after.routing, prevalence / 100);
 
   return (
     <div className="page">
@@ -304,9 +313,9 @@ export default function EvalPage() {
         />
         <MetricCard
           label="Silent errors (auto-accepted with a wrong value)"
-          before={`${before.silent_errors.count} of ${before.silent_errors.heldout_records}`}
-          after={`${after.silent_errors.count} of ${after.silent_errors.heldout_records}`}
-          sub={`Held-out rate ${pctCI(before.silent_errors.rate, before.silent_errors.rate_ci)} → ${pctCI(after.silent_errors.rate, after.silent_errors.rate_ci)} · secondary among auto-accepted ${before.silent_errors.count}/${before.silent_errors.auto_accepted} → ${after.silent_errors.count}/${after.silent_errors.auto_accepted} (can fall merely because the denominator grew)`}
+          before={beforeSilent.cardHeadline}
+          after={afterSilent.cardHeadline}
+          sub={`Held-out rate ${beforeSilent.rateText} → ${afterSilent.rateText} · secondary among auto-accepted ${beforeSilent.secondaryText} → ${afterSilent.secondaryText} (can fall merely because the denominator grew)`}
           tone="red"
         />
         <MetricCard
@@ -439,18 +448,13 @@ export default function EvalPage() {
           are costly.
         </div>
         <div className="silent-box">
-          <strong>Silent errors - headline: {after.silent_errors.count} of {after.silent_errors.heldout_records} held-out records</strong>{' '}
-          ({pctCI(after.silent_errors.rate, after.silent_errors.rate_ci)}); before:{' '}
-          {before.silent_errors.count} of {before.silent_errors.heldout_records} (
-          {pctCI(before.silent_errors.rate, before.silent_errors.rate_ci)}). A silent error is an
-          auto-accepted record with at least one wrong normalized value.
+          <strong>Silent errors - headline: {afterSilent.level2Headline}</strong>{' '}
+          ({afterSilent.rateText}); before: {beforeSilent.level2Headline} ({beforeSilent.rateText}). A silent
+          error is an auto-accepted record with at least one wrong normalized value.
           <div className="muted small" style={{ marginTop: '6px' }}>
-            Secondary rate among auto-accepted records: before {before.silent_errors.count}/{before.silent_errors.auto_accepted}{' '}
-            ({pctCI(before.silent_errors.rate_among_auto_accepted, before.silent_errors.rate_among_auto_accepted_ci)}) → after{' '}
-            {after.silent_errors.count}/{after.silent_errors.auto_accepted}{' '}
-            ({pctCI(after.silent_errors.rate_among_auto_accepted, after.silent_errors.rate_among_auto_accepted_ci)}).
-            This secondary rate can fall merely because the auto-accepted denominator grew, so the headline uses
-            all held-out records.
+            Secondary rate among auto-accepted records: before {beforeSilent.secondaryText} → after{' '}
+            {afterSilent.secondaryText}. This secondary rate can fall merely because the auto-accepted
+            denominator grew, so the headline uses all held-out records.
           </div>
         </div>
         {r6.enabled_live ? (
@@ -508,6 +512,109 @@ export default function EvalPage() {
           curves.
         </p>
         <PrCurve baseline={curves.baseline} after={curves.after} />
+        <div className="note-box">
+          <strong>R4 threshold selection:</strong> selected at{' '}
+          <strong>{Number(data.threshold).toFixed(2)}</strong> on the benchmark learning split, not on held-out.
+          Baseline remains at <strong>{Number(data.baseline_threshold).toFixed(2)}</strong>. Criterion:{' '}
+          {report?.threshold_selection?.criterion ||
+            'maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold.'}
+          <div className="muted small" style={{ marginTop: '4px' }}>
+            {report?.threshold_selection?.note ||
+              'The cliff between 0.90 and 0.91 is an artifact of the mock extractor’s discrete confidence values.'}
+          </div>
+        </div>
+        <h3>Efficient frontier (held-out)</h3>
+        <div className="table-wrap" tabIndex={0}>
+          <table className="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Threshold(s)</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>Review rate</th>
+                <th>F2</th>
+                <th>Selected on learning?</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(curves.after.efficient_frontier || []).map((p) => {
+                const isSelected = (p.thresholds || [p.threshold]).some(
+                  (t) => Math.abs(t - curves.after.current_threshold) < 1e-9,
+                );
+                return (
+                  <tr key={p.thresholds?.join('-') || p.threshold} className={isSelected ? 'row-current' : ''}>
+                    <td>{(p.thresholds || [p.threshold]).map((t) => Number(t).toFixed(2)).join(', ')}</td>
+                    <td>{fmtCI(p.precision, p.precision_ci)}</td>
+                    <td>{fmtCI(p.recall, p.recall_ci)}</td>
+                    <td>{pctCI(p.review_rate, p.review_rate_ci)}</td>
+                    <td>{fmt(p.f2)}</td>
+                    <td>{isSelected ? <strong>YES · selected</strong> : ''}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small">
+          Frontier = non-dominated precision/recall points from the held-out sweep. The threshold marker
+          remains the value selected on the learning split; the table is reporting only and is not used to
+          tune it.
+        </p>
+      </section>
+
+      <section className="card">
+        <div className="section-heading">
+          <h2>Prevalence view (illustrative)</h2>
+          <span className="count-pill">Illustrative only · not a held-out re-evaluation</span>
+        </div>
+        <p className="muted">
+          {prevalenceView.note} It uses held-out sensitivity (routing recall) and false-positive rate;
+          it does not change the reported held-out metrics above.
+        </p>
+        <div className="prevalence-control">
+          <label htmlFor="prevalence-slider">
+            Assumed problem prevalence: <strong>{prevalence.toFixed(1)}%</strong>
+          </label>
+          <input
+            id="prevalence-slider"
+            type="range"
+            min={prevalenceView.min * 100}
+            max={prevalenceView.max * 100}
+            step={prevalenceView.step * 100}
+            value={prevalence}
+            aria-valuetext={`${prevalence.toFixed(1)} percent assumed prevalence`}
+            onChange={(e) => setPrevalencePct(Number(e.target.value))}
+          />
+          <div className="prevalence-ends">
+            <span>{Math.round(prevalenceView.min * 100)}%</span>
+            <span>{Math.round(prevalenceView.max * 100)}%</span>
+          </div>
+        </div>
+        <div className="metric-grid metric-grid-3">
+          <div className="metric-card metric-blue">
+            <div className="metric-label">Routing precision</div>
+            <div className="metric-values"><span className="metric-after">{pct(projection.routingPrecision)}</span></div>
+            <div className="metric-sub">Illustrative · depends on assumed prevalence</div>
+          </div>
+          <div className="metric-card metric-amber">
+            <div className="metric-label">Review rate</div>
+            <div className="metric-values"><span className="metric-after">{pct(projection.reviewRate)}</span></div>
+            <div className="metric-sub">Share of all records routed to human review</div>
+          </div>
+          <div className="metric-card metric-red">
+            <div className="metric-label">Silent-error rate</div>
+            <div className="metric-values"><span className="metric-after">{pct(projection.silentErrorRate)}</span></div>
+            <div className="metric-sub">Problem records not routed (assumes all missed problems are silent)</div>
+          </div>
+        </div>
+        <div className="note-box">
+          Held-out fixed inputs: sensitivity <strong>{fmtCI(after.routing.recall, after.routing.recall_ci)}</strong>{' '}
+          · false-positive rate <strong>{fmt(projection.falsePositiveRate)}</strong> ({after.routing.fp}/
+          {after.routing.fp + after.routing.tn}) · observed held-out prevalence{' '}
+          <strong>{(Number(prevalenceView.observed_prevalence) * 100).toFixed(1)}%</strong>. At the observed
+          prevalence the projection reproduces Level 2: precision {pct(after.routing.precision)}, review rate{' '}
+          {pct(after.routing.review_rate)}, silent-error rate {pct(after.silent_errors.rate)}.
+        </div>
       </section>
 
       <section className="card">
@@ -528,7 +635,7 @@ export default function EvalPage() {
           <>
             <p className="muted">
               The learning loop evaluates candidates against the reproducible baseline and writes a report.
-              Report run directory: <code>{report.run_dir}</code>. Live state was
+              Live state was
               {report.live_state_overwritten ? ' applied with --reset.' : ' not overwritten by that run.'}
             </p>
             <p className="muted small">

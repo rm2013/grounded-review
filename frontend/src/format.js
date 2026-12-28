@@ -1,3 +1,5 @@
+export const ABSENT_FIELD_LABEL = 'Not stated';
+
 export const FIELD_LABELS = {
   borrower_name: 'Borrower name',
   facility_amount: 'Facility amount',
@@ -72,7 +74,7 @@ export function displayTimestamp(value) {
 }
 
 export function short(value, max = 90) {
-  if (value === null || value === undefined) return 'null';
+  if (value === null || value === undefined) return ABSENT_FIELD_LABEL;
   const s = String(value);
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }

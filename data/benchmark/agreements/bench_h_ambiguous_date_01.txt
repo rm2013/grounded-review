@@ -1,10 +1,10 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Willow Bend Medical Group LLC and Fable Ridge Credit Union
-Dated as of January 25, 2026
+Juniper Lantern Studios LLC and Cobalt Harbor Trust
+Dated as of January 13, 2026
 
 Section 1.01 Parties
-Borrower: Willow Bend Medical Group LLC
+Borrower: Juniper Lantern Studios LLC
 
 Section 2.01 Facility and Currency
 Facility Amount: £ 80,000,000
@@ -14,17 +14,17 @@ Section 3.01 Maturity
 Maturity Date: 30/09/2030
 
 Section 4.01 Interest
-Interest Rate Margin: 4.25% per annum
+Interest Rate Margin: 3.75% per annum
 
 Section 5.02 Financial Covenants
-Financial Covenant Leverage Maximum: 4.00x
+Financial Covenant Leverage Maximum: 3.00x
 
 Section 8.01 Governing Law
-Governing Law: Oregon
+Governing Law: New York
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Willow Bend Medical Group LLC shall deliver to Fable Ridge Credit Union the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Juniper Lantern Studios LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -38,9 +38,9 @@ Section 9.03 Preservation of Records and Audit Cooperation
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Willow Bend Medical Group LLC
+Juniper Lantern Studios LLC
 By: /s/ Synthetic Authorized Officer
-Fable Ridge Credit Union
+Cobalt Harbor Trust
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 1875]
+[End of synthetic excerpt 3488]

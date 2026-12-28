@@ -31,6 +31,7 @@ run: frontend-build
 
 test:
 	$(PY) -m pytest -q
+	node --test frontend/src/evalSummary.test.js
 
 eval:
 	$(PY) scripts/eval.py

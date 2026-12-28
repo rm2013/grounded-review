@@ -190,7 +190,7 @@ def format_field_value(field: str, normalized: str | None, raw: str | None = Non
     if normalized is None:
         if raw:
             return f"{raw} (not normalized)"
-        return "not stated"
+        return "Not stated"
     if field == "facility_amount":
         try:
             return f"{Decimal(normalized):,.2f}"

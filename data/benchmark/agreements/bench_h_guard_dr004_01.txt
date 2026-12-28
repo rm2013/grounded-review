@@ -1,30 +1,31 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Quarry Lane Energy Services LLC and Cobalt Harbor Trust
-Dated as of January 25, 2026
+Orchard Gate Property Group LLC and Cobalt Harbor Trust
+Dated as of January 21, 2026
 
 Section 1.01 Parties
-Borrower: Quarry Lane Energy Services LLC
+Borrower: Orchard Gate Property Group LLC
 
 Section 2.01 Facility and Currency
-Facility Amount: USD 52,000,000
+Facility Amount: $ 61,000,000
 Currency: USD
 
 Section 3.01 Maturity
-Maturity Date: 12/31/2031
+Maturity Date: 09/30/2030
 
 Section 4.01 Interest
-Interest Rate Margin: 4.00% per annum
+Interest Rate Margin: 3.25% per annum
+Applicable Rate: not applicable to this excerpt; the Interest Rate Margin above controls.
 
 Section 5.02 Financial Covenants
-Financial Covenant Leverage Maximum: 3.50x
+Financial Covenant Leverage Maximum: 3.25x
 
 Section 8.01 Governing Law
-Governing Law: California
+Governing Law: Delaware
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Quarry Lane Energy Services LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Orchard Gate Property Group LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -38,9 +39,9 @@ Section 9.03 Preservation of Records and Audit Cooperation
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Quarry Lane Energy Services LLC
+Orchard Gate Property Group LLC
 By: /s/ Synthetic Authorized Officer
 Cobalt Harbor Trust
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 4673]
+[End of synthetic excerpt 6392]

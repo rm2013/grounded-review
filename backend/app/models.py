@@ -61,7 +61,7 @@ class ValidationResult(BaseModel):
 class FieldDecision(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    action: Literal["accept", "edit", "not_stated"]
+    action: Literal["accept", "edit", "not_stated", "request_source_document"]
     value: str | None = Field(default=None, max_length=500)
     pattern: str | None = Field(default=None, max_length=200)
 

@@ -1,26 +1,27 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
 Lantern Bay Marine Supply LLC and Meridian Sample Bank
-Dated as of January 10, 2026
+Dated as of January 20, 2026
 
 Section 1.01 Parties
 Borrower: Lantern Bay Marine Supply LLC
 
 Section 2.01 Facility and Currency
-Facility Amount: GBP 56,500,000
-Currency: GBP
+Facility Amount: US$ 64,000,000
+Currency: US$
 
 Section 3.01 Maturity
 Maturity Date: 2030-12-31
 
 Section 4.01 Interest
-Interest Rate Margin: 4.25% per annum
+Interest Rate Margin: 4.00% per annum
 
 Section 5.02 Financial Covenants
 Financial Covenant Leverage Maximum: 3.00x
 
 Section 8.01 Governing Law
 Governing Law: New York
+The security documents are not governed by the internal laws of the State of Texas.
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
@@ -43,4 +44,4 @@ By: /s/ Synthetic Authorized Officer
 Meridian Sample Bank
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 9658]
+[End of synthetic excerpt 8584]

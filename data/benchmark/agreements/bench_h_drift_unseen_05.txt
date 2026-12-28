@@ -1,30 +1,30 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Orchard Gate Property Group LLC and Cobalt Harbor Trust
-Dated as of January 23, 2026
+Meadowline Transport LLC and Fable Ridge Credit Union
+Dated as of January 11, 2026
 
 Section 1.01 Parties
-Borrower: Orchard Gate Property Group LLC
+Borrower: Meadowline Transport LLC
 
 Section 2.01 Facility and Currency
 The Lender has extended a credit facility with an aggregate availability of £ 65,500,000.
 Currency: £
 
 Section 3.01 Maturity
-Maturity Date: 12/31/2031
+Maturity Date: 31 December 2030
 
 Section 4.01 Interest
-Pricing Margin: 4.00% per annum
+Pricing Margin: 2.75% per annum
 
 Section 5.02 Financial Covenants
-Financial Covenant Leverage Maximum: 3.25x
+Financial Covenant Leverage Maximum: 3.50x
 
 Section 8.01 Governing Law
 This excerpt is to be construed under the laws of the State of Delaware.
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Orchard Gate Property Group LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Meadowline Transport LLC shall deliver to Fable Ridge Credit Union the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -38,9 +38,9 @@ Section 9.03 Preservation of Records and Audit Cooperation
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Orchard Gate Property Group LLC
+Meadowline Transport LLC
 By: /s/ Synthetic Authorized Officer
-Cobalt Harbor Trust
+Fable Ridge Credit Union
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 4823]
+[End of synthetic excerpt 6691]

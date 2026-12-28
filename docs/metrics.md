@@ -59,6 +59,10 @@ correction history, clustering or promotion.
 
 The CLI and UI label which interval method applies to each group of metrics.
 
+Absent field values are displayed as **`Not stated`** consistently across the
+Walkthrough, Review queue, Audit log and sandbox preview (the backend formatter
+in `backend/app/core.py` and `ABSENT_FIELD_LABEL` in `frontend/src/format.js`).
+
 ## Level 1 - field extraction
 
 Each of the 7 fields is compared after deterministic normalization (currency
@@ -85,7 +89,8 @@ abstention. A gold value of `null` means the document does not state the field.
 - **Micro** pools TP/FP/FN/TN across all field slots before dividing.
 - **Macro** is the unweighted mean of each field’s score; fields with an
   undefined component are excluded from that macro component and named.
-- Per-field, micro and macro 95% intervals come from the seeded record-level
+- Per-field, micro and macro **precision and recall** carry Wilson 95%
+  intervals; **F1** (per-field, micro and macro) uses the seeded record-level
   bootstrap.
 
 ## Level 2 - routing (error detection)
@@ -165,8 +170,10 @@ R6 is a validator, so it never supplies a field value and **does not change
 determinism share**. Its rollback command is `make rule-rollback RULE=R6`.
 
 **What R6 detects and its limits:** R6 targets the synthetic format
-`Footnote N - ...` followed by text containing a number or a modification cue.
-It does not interpret the footnote's legal effect. Meaning-neutral numeric
+`Footnote N - ...` (`/^\s*Footnote\s+(\d+)\s*[-–—:.]\s*(.*)$/i`) followed by
+text containing a number or a modification cue. The Rules card shows this
+detection logic, the cue list and `0 corrections` (a validator is not generated
+from a correction cluster). It does not interpret the footnote's legal effect. Meaning-neutral numeric
 footnotes are false positives (6 on the benchmark held-out split), while
 nonstandard labels (`Note 1 - ...`), footnotes with only non-numeric wording
 outside the cue list, and unlabelled prose changes are not detected. The
@@ -185,14 +192,45 @@ the drift slice ÷ gold-positive drift field slots targeted by those rules.
 It is reported overall and per rule. A promoted rule that fails to match has 0
 fires and the field provenance remains `model`.
 
+### R4 threshold selection
+
+The R4 confidence threshold is selected **on the benchmark learning split
+only**: maximize routing F2; ties prefer lower review rate, then the higher
+threshold. The held-out split is never inspected to choose it. The baseline
+curve keeps the configured default `0.80`; the live/after curve uses the
+selected threshold (`0.90` for the seeded benchmark). The selected value is
+stored as `selected_r4_threshold` in `rules/registry.json` (overridable with
+`CONFIDENCE_THRESHOLD`). The cliff between `0.90` and `0.91` is an artifact of
+the mock extractor's discrete confidence values and is captioned in the UI.
+
 ### Precision-recall curve
 
 The Eval page sweeps only the **R4 confidence threshold** over `0.00`, observed
-held-out confidences, the current threshold (`0.80`) and `1.00`; R1-R3, R5 and
-any active R6 stay fixed. The current threshold is marked on the plotted curves.
-The curve is step-like because routing is a deterministic rule set. At an R4
-threshold of `0.00`, recall cannot fall below the floor set by the non-R4 rules;
-that floor is captioned on the chart and in the API.
+held-out confidences, the current threshold (`0.80` baseline / selected live
+threshold) and `1.00`; R1-R3, R5 and any active R6 stay fixed. The current
+threshold is marked on the plotted curves. The curve is step-like because
+routing is a deterministic rule set. At an R4 threshold of `0.00`, recall
+cannot fall below the floor set by the non-R4 rules; that floor is captioned on
+the chart and in the API.
+
+The Eval page also shows the **efficient frontier**: the non-dominated
+`(precision, recall)` points from the held-out sweep, with Wilson intervals.
+It is reporting only and is not used to choose the threshold.
+
+### Prevalence view (illustrative)
+
+The Eval page has a 1%-50% assumed-prevalence slider. It uses the fixed
+held-out sensitivity (routing recall) and false-positive rate
+`FP / (FP + TN)`:
+
+- `review_rate = π · sensitivity + (1 − π) · FPR`
+- `routing_precision = π · sensitivity / review_rate`
+- `silent_error_rate = π · (1 − sensitivity)`
+
+At the observed held-out prevalence (`46 / 110`) the projection reproduces the
+Level 2 precision, review rate and silent-error rate. The slider is labelled
+illustrative: it does not re-evaluate records or change any reported held-out
+metric.
 
 ## Determinism share and rule-resolved accuracy
 
@@ -232,7 +270,25 @@ that floor is captioned on the chart and in the API.
    - **no previously correct record regresses**.
 6. Rejections are explicit. Low support is reported as **insufficient
    support**, separate from rule precision, routing-recall and regression
-   failures.
+   failures. A passing support gate is printed as `support met: fires=N
+   (required >= 10)`; a rejected low-support candidate says `fires=N on
+   held-out (required >= 10)` once, without repeating “insufficient support”.
+7. Each candidate reports its **marginal contribution** (micro-F1, routing
+   precision/recall, determinism share and rule-resolved fields before →
+   after) next to its gate result. `DR-004` has marginal micro-F1 gain `0`
+   because the accepted soft mapping `soft_accept_applicable_rate` already
+   captured `interest_rate_margin`; the rule moves those fields from model
+   provenance to deterministic rule provenance.
+
+**Support and guard records.** The seeded held-out split includes 14 records
+(`bench_h_support_001`..`bench_h_support_014`) generated specifically to
+provide support fires for `DR-001`, `DR-003` and `DR-004`; they are labelled
+`generation_purpose: "support"` with `support_for` in the benchmark golden set,
+and the Rules page says so. Each promoted extraction rule also has dedicated
+guard records (`bench_h_guard_dr001_*`, `bench_h_guard_dr003_*`,
+`bench_h_guard_dr004_*`) that must not fire; R6's guard records are the 6
+benign numeric footnotes it is expected to route (declared false positives
+counted against its FP budget).
 
 Seeded candidates:
 
@@ -285,8 +341,13 @@ runs never write audit events.
 
 - `routing`: written at routing time with `rule_ids_fired` and `route`.
 - `auto_accept_decision`: deterministic auto-accept decision.
-- `reviewer_decision`: reviewer name, action summary, before/after values and
-  the rule IDs that originally routed the record.
+- `reviewer_decision`: reviewer name, action summary, before/after values,
+  `field_actions`, `requested_source_documents` and the rule IDs that
+  originally routed the record. The review form supports `accept`, `edit`,
+  `not_stated` and `request_source_document`; requesting the source document
+  keeps any extracted value in place and records the request rather than
+  changing the value. The public-mode visitor sandbox previews the same fields
+  client-side without any server write.
 
 Seeded entries are `system_generated: true`, `origin: seeded_system`, and use
 the fixed seed clock `2026-02-14T09:00:00Z`. Live review events use current UTC
@@ -297,7 +358,7 @@ time and `origin: runtime`. Live reviews do not feed corrections or promotion.
 ```bash
 make seed-data        # regenerate both datasets, benchmark checksums, runtime baseline
 make check-data      # verify committed benchmark files against generator + SHA256SUMS
-make test             # pytest suite
+make test             # pytest suite + frontend eval-summary Node tests
 make eval             # benchmark held-out metrics before/after learning
 make learn            # evaluate candidates; write runs/<id>/ + reports/learn_latest.json
 make learn RESET=1   # same, and apply accepted changes to live state

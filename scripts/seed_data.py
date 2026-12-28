@@ -750,13 +750,15 @@ def make_benchmark_specs() -> list[dict]:
         raw_amount = CURRENCY_AMOUNT_FORMS[ccy][n % len(CURRENCY_AMOUNT_FORMS[ccy])].format(n=money(amount))
         add(
             f"bench_h_support_{n:03d}",
-            f"Held-out support record {n:03d}",
+            f"Generated support record for DR-001/DR-003/DR-004 ({n:03d})",
             "heldout",
             fields_kwargs=dict(amount=amount, currency=ccy, law=law),
             applicable_rate=True,
             facility_lines=[f"The facility is made available in the principal amount of {raw_amount}."],
             governing_lines=[f"This Agreement is governed by the internal laws of the State of {law}."],
-            notes="Clean record using the promoted facility, governing-law and applicable-rate phrases.",
+            generation_purpose="support",
+            support_for=["DR-001", "DR-003", "DR-004"],
+            notes="Generated specifically to provide held-out support fires for DR-001, DR-003 and DR-004; not a random sample.",
         )
 
     # ---- Held-out: 12 original-principal records (9 correct, 3 regression guards)
@@ -773,13 +775,59 @@ def make_benchmark_specs() -> list[dict]:
     for n in range(1, 4):
         add(
             f"bench_h_original_guard_{n:03d}",
-            f"Held-out original-versus-current guard {n:03d}",
+            f"Guard for rejected DR-002 ({n:03d})",
             "heldout",
             fields_kwargs=dict(amount=75_000_000, currency="USD"),
             facility_lines=[
                 "The original principal amount of USD 50,000,000 was increased to the Facility Amount of USD 75,000,000."
             ],
+            generation_purpose="guard",
+            guard_for="DR-002",
             notes="Baseline reads USD 75,000,000; the overbroad 'original principal amount of' rule would regress it to USD 50,000,000.",
+        )
+
+    # ---- Held-out guard records for every promoted extraction rule --------
+    for n in range(1, 3):
+        add(
+            f"bench_h_guard_dr001_{n:02d}",
+            f"Guard for DR-001: negated availability ({n:02d})",
+            "heldout",
+            fields_kwargs=dict(amount=75_000_000, currency="USD"),
+            generation_purpose="guard",
+            guard_for="DR-001",
+            notes="DR-001 must not fire on a negated availability sentence; the Facility Amount is USD 75,000,000.",
+            facility_lines=[
+                "Facility Amount: USD 75,000,000",
+                "The Lender has not made available in the principal amount of USD 50,000,000 under the former facility.",
+            ],
+        )
+    for n in range(1, 3):
+        add(
+            f"bench_h_guard_dr003_{n:02d}",
+            f"Guard for DR-003: negated governing-law sentence ({n:02d})",
+            "heldout",
+            fields_kwargs=dict(amount=64_000_000, currency="USD", law="New York"),
+            generation_purpose="guard",
+            guard_for="DR-003",
+            notes="DR-003 must not fire on a negated statement about security documents; Governing Law remains New York.",
+            governing_lines=[
+                "Governing Law: New York",
+                "The security documents are not governed by the internal laws of the State of Texas.",
+            ],
+        )
+    for n in range(1, 3):
+        add(
+            f"bench_h_guard_dr004_{n:02d}",
+            f"Guard for DR-004: non-numeric Applicable Rate note ({n:02d})",
+            "heldout",
+            fields_kwargs=dict(amount=61_000_000, currency="USD", margin=3.25),
+            generation_purpose="guard",
+            guard_for="DR-004",
+            notes="DR-004 must not fire when 'Applicable Rate:' is followed by non-numeric text; Interest Rate Margin is 3.25%.",
+            interest_lines=[
+                "Interest Rate Margin: 3.25% per annum",
+                "Applicable Rate: not applicable to this excerpt; the Interest Rate Margin above controls.",
+            ],
         )
 
     # ---- Held-out: 5 records that make the support-only candidate fail
@@ -885,7 +933,9 @@ def make_benchmark_specs() -> list[dict]:
             layout="table",
             fields_kwargs=dict(amount=49_000_000 + n * 2_000_000, currency="USD"),
             table_footnote=BENIGN_FOOTNOTES[(n - 1) % len(BENIGN_FOOTNOTES)],
-            notes="Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
+            generation_purpose="guard",
+            guard_for="R6",
+            notes="Meaning-neutral numeric footnote: a clean record that R6 will route (declared false positive / guard for R6).",
         )
 
     # ---- Held-out: residual errors no rule can catch (not footnote format, no label)
@@ -1018,8 +1068,8 @@ def make_benchmark_specs() -> list[dict]:
 
     add_problem_blocks("bench_h", "heldout")
 
-    # ---- Held-out clean fillers (7)
-    for n in range(1, 8):
+    # ---- Held-out clean filler (1)
+    for n in range(1, 2):
         add(
             f"bench_h_clean_{n:02d}",
             f"Held-out clean filler {n:02d}",
@@ -1199,22 +1249,24 @@ def build_benchmark_files() -> dict[str, bytes]:
     for index, spec in enumerate(specs):
         doc = render_document(spec, 900 + index)
         files[f"agreements/{spec['record_id']}.txt"] = doc.encode("utf-8")
-        golden.append(
-            {
-                "record_id": spec["record_id"],
-                "title": spec["title"],
-                "dataset": "benchmark",
-                "split": spec["split"],
-                "slice": spec["slice"],
-                "document": f"data/benchmark/agreements/{spec['record_id']}.txt",
-                "expected_fields": spec["gold"],
-                "needs_review": spec["needs_review"],
-                "expected_rule_ids": spec["expected_rule_ids"],
-                "failure_mode": spec["failure_mode"],
-                "notes": spec["notes"],
-                "synthetic": True,
-            }
-        )
+        golden_entry = {
+            "record_id": spec["record_id"],
+            "title": spec["title"],
+            "dataset": "benchmark",
+            "split": spec["split"],
+            "slice": spec["slice"],
+            "document": f"data/benchmark/agreements/{spec['record_id']}.txt",
+            "expected_fields": spec["gold"],
+            "needs_review": spec["needs_review"],
+            "expected_rule_ids": spec["expected_rule_ids"],
+            "failure_mode": spec["failure_mode"],
+            "notes": spec["notes"],
+            "synthetic": True,
+        }
+        for optional_key in ("generation_purpose", "guard_for", "support_for"):
+            if spec.get(optional_key) is not None:
+                golden_entry[optional_key] = spec[optional_key]
+        golden.append(golden_entry)
     golden_payload = {
         "synthetic": True,
         "banner": BANNER,

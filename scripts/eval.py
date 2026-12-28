@@ -54,16 +54,23 @@ def print_summary(summary: dict, heading: str) -> None:
         f"{summary['n_records']} records, {summary['field_slots']} field slots"
     )
     print(f"{RESULTS_LABEL} - benchmark held-out split only")
+    if summary.get("threshold") is not None:
+        print(
+            f"R4 confidence threshold used for this summary: {float(summary['threshold']):.2f} "
+            "(baseline default 0.80; active threshold selected on the benchmark learning split)"
+        )
     print(
-        "Intervals: Wilson 95% for routing precision/recall/accuracy and proportion counts; "
-        "seeded record-level bootstrap 95% (1,000 resamples, seed 20260214) for field P/R/F1, "
-        "macro averages, routing F1/F2, determinism share and rule-resolved accuracy."
+        "Intervals: Wilson 95% (Clopper-Pearson exact fallback) for every proportion - routing "
+        "precision/recall/accuracy, review rate, silent-error rates, per-field precision/recall, "
+        "rule precision/coverage, format-drift coverage, determinism share and rule-resolved accuracy. "
+        "Seeded record-level bootstrap 95% (1,000 resamples, seed 20260214) for F1, F2 and macro "
+        "averages (point-inclusive; exact component fallback if degenerate)."
     )
     print("")
     print("Level 1 - Field extraction (strict match; wrong non-null = FP and FN)")
     header = (
         f"{'Field':<34} {'TP':>3} {'FP':>3} {'FN':>3} {'TN':>3} "
-        f"{'Precision [95% boot]':>26} {'Recall [95% boot]':>26} {'F1 [95% boot]':>26}"
+        f"{'Precision [Wilson]':>26} {'Recall [Wilson]':>26} {'F1 [bootstrap]':>26}"
     )
     print(header)
     print("-" * len(header))

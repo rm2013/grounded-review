@@ -15,6 +15,7 @@ from typing import Any
 from app.config import (
     benchmark_golden_path,
     confidence_threshold,
+    configured_confidence_threshold,
     corrections_path,
     proposals_path,
     r6_fp_budget,
@@ -24,10 +25,10 @@ from app.config import (
     rule_min_support,
 )
 from app.core import FIELDS, NormalizationError, normalize_field
-from app.metrics import format_metric, safe_div
+from app.metrics import format_metric, routing_metrics, safe_div
 from app.models import ExtractionResult
 from app.pipeline import run_pipeline
-from app.rules import RULE_BY_ID, detect_footnote_values
+from app.rules import FOOTNOTE_MODIFIER_CUES, RULE_BY_ID, detect_footnote_values
 
 
 def _json(path: Path) -> dict[str, Any]:
@@ -234,6 +235,7 @@ def evaluate_soft_candidate(
             "routing_recall_ci": base_summary["routing"].get("recall_ci"),
             "micro_precision": base_summary["field_metrics"]["micro"]["precision"],
             "micro_recall": base_summary["field_metrics"]["micro"]["recall"],
+            "resolved_by_rule": base_summary["determinism"]["resolved_by_rule"],
             "determinism_share": base_summary["determinism"]["share"],
         },
         "after": {
@@ -243,6 +245,7 @@ def evaluate_soft_candidate(
             "routing_recall_ci": cand_summary["routing"].get("recall_ci"),
             "micro_precision": cand_summary["field_metrics"]["micro"]["precision"],
             "micro_recall": cand_summary["field_metrics"]["micro"]["recall"],
+            "resolved_by_rule": cand_summary["determinism"]["resolved_by_rule"],
             "determinism_share": cand_summary["determinism"]["share"],
         },
         "deltas": {
@@ -378,7 +381,8 @@ def generate_candidate_rule(cluster: dict[str, Any], rule_id: str) -> dict[str, 
     template = _FIELD_REGEX_TEMPLATES.get(field)
     if template is None:
         template = r"\s*(?::|\|)?\s*(?P<value>[^\n|]+?)\s*(?:\||$)"
-    base["pattern"] = re.escape(phrase) + template
+    # Skip negated mentions such as "has not made available..." or "are not governed by...".
+    base["pattern"] = r"(?<!not )(?<!no longer )" + re.escape(phrase) + template
     base["description"] = _FIELD_DESCRIPTIONS.get(field, 'Read {field} after "{phrase}".').format(
         phrase=phrase, field=field
     )
@@ -468,6 +472,90 @@ def evaluate_rule(
     }
 
 
+def select_r4_threshold(
+    records: list[dict[str, Any]],
+    extractor: Any,
+    rules: list[dict[str, Any]] | None = None,
+    *,
+    default_threshold: float | None = None,
+) -> dict[str, Any]:
+    """Select the R4 confidence threshold on the learning split only.
+
+    Criterion: maximize routing F2; ties prefer lower review rate, then a
+    higher threshold. The held-out split is never inspected here.
+    """
+    rules = rules or []
+    default = (
+        configured_confidence_threshold()
+        if default_threshold is None
+        else float(default_threshold)
+    )
+    root = Path(__file__).resolve().parents[2]
+    expected: list[bool] = []
+    non_r4: list[bool] = []
+    confidences: list[list[float]] = []
+    values: set[float] = {0.0, default, 1.0}
+    for record in records:
+        document = (root / record["document"]).read_text(encoding="utf-8")
+        out = run_pipeline(
+            record_id=record["record_id"],
+            title=record["title"],
+            document=document,
+            extractor=extractor,
+            rules=rules,
+            persist=False,
+            threshold=0.0,
+        )
+        extraction = ExtractionResult.model_validate(out["extraction"])
+        expected.append(bool(record["needs_review"]))
+        non_r4.append(any(rid != "R4" for rid in out["rule_ids_fired"]))
+        confs = [
+            float(fd.confidence) for fd in extraction.fields.values() if fd.value is not None
+        ]
+        confidences.append(confs)
+        for c in confs:
+            values.add(round(c, 4))
+    rows = []
+    for threshold in sorted(values):
+        predicted = [
+            nr or any(c < threshold - 1e-12 for c in confs)
+            for nr, confs in zip(non_r4, confidences)
+        ]
+        m = routing_metrics(expected, predicted, bootstrap=False)
+        rows.append(
+            {
+                "threshold": threshold,
+                "precision": m["precision"],
+                "recall": m["recall"],
+                "f2": m["f2"],
+                "f1": m["f1"],
+                "review_rate": m["review_rate"],
+                "tp": m["tp"],
+                "fp": m["fp"],
+                "fn": m["fn"],
+                "tn": m["tn"],
+            }
+        )
+    best = max(
+        rows,
+        key=lambda x: (
+            x["f2"] if x["f2"] is not None else -1.0,
+            -(x["review_rate"] if x["review_rate"] is not None else 1.0),
+            x["threshold"],
+        ),
+    )
+    return {
+        "selected_threshold": best["threshold"],
+        "split": "learning",
+        "criterion": "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold",
+        "candidate_thresholds": sorted(values),
+        "note": (
+            "The cliff between 0.90 and 0.91 is an artifact of the mock extractor's discrete confidence "
+            "values. The held-out split is not used to choose the threshold."
+        ),
+    }
+
+
 def evaluate_rule_promotion(
     rule: dict[str, Any],
     base_summary: dict[str, Any],
@@ -516,7 +604,11 @@ def evaluate_rule_promotion(
             "value": fires,
             "required": min_support,
             "sample_size": fires,
-            "detail": f"insufficient support: fires={fires} on held-out (required >= {min_support})",
+            "detail": (
+                f"support met: fires={fires} (required >= {min_support})"
+                if support_ok
+                else f"fires={fires} on held-out (required >= {min_support})"
+            ),
         },
         {
             "name": "routing_recall_not_dropped",
@@ -585,6 +677,7 @@ def evaluate_rule_promotion(
             "routing_recall_ci": base_summary["routing"].get("recall_ci"),
             "routing_precision": base_summary["routing"].get("precision"),
             "routing_precision_ci": base_summary["routing"].get("precision_ci"),
+            "resolved_by_rule": base_summary["determinism"]["resolved_by_rule"],
             "determinism_share": base_summary["determinism"]["share"],
             "determinism_share_ci": base_summary["determinism"].get("share_ci"),
             "rule_resolved_accuracy": base_summary["determinism"]["rule_resolved_accuracy"],
@@ -597,6 +690,7 @@ def evaluate_rule_promotion(
             "routing_recall_ci": cand_summary["routing"].get("recall_ci"),
             "routing_precision": cand_summary["routing"].get("precision"),
             "routing_precision_ci": cand_summary["routing"].get("precision_ci"),
+            "resolved_by_rule": cand_summary["determinism"]["resolved_by_rule"],
             "determinism_share": cand_summary["determinism"]["share"],
             "determinism_share_ci": cand_summary["determinism"].get("share_ci"),
             "rule_resolved_accuracy": cand_summary["determinism"]["rule_resolved_accuracy"],
@@ -621,11 +715,19 @@ def make_r6_rule() -> dict[str, Any]:
         "proposal_id": "validator_footnote_modified_value",
         "description": RULE_BY_ID["R6"].description,
         "origin": {
-            "source": "review-fix candidate",
+            "source": "review-fix validator candidate",
             "pattern": "Footnote N with a numeric value or modification wording",
-            "cluster_count": None,
+            "cluster_count": 0,
+            "correction_count": 0,
+            "threshold": rule_cluster_threshold(),
             "correction_ids": [],
+            "note": "Validator candidate: not generated from a correction cluster.",
         },
+        "detection_logic": (
+            "Match /^\\s*Footnote\\s+(\\d+)\\s*[-–—:.]\\s*(.*)$/i; flag when the text after the "
+            "label contains a digit OR any modifier cue: " + ", ".join(FOOTNOTE_MODIFIER_CUES) + "."
+        ),
+        "detection_cues": list(FOOTNOTE_MODIFIER_CUES),
         "status": "candidate",
         "enabled": False,
         "rollback_command": "make rule-rollback RULE=R6",
@@ -802,6 +904,7 @@ def evaluate_r6_promotion(
             "routing_recall_ci": base_summary["routing"].get("recall_ci"),
             "routing_precision": base_precision,
             "routing_precision_ci": base_summary["routing"].get("precision_ci"),
+            "resolved_by_rule": base_summary["determinism"]["resolved_by_rule"],
             "determinism_share": base_summary["determinism"]["share"],
             "determinism_share_ci": base_summary["determinism"].get("share_ci"),
             "rule_resolved_accuracy": base_summary["determinism"]["rule_resolved_accuracy"],
@@ -814,6 +917,7 @@ def evaluate_r6_promotion(
             "routing_recall_ci": cand_summary["routing"].get("recall_ci"),
             "routing_precision": cand_precision,
             "routing_precision_ci": cand_summary["routing"].get("precision_ci"),
+            "resolved_by_rule": cand_summary["determinism"]["resolved_by_rule"],
             "determinism_share": cand_summary["determinism"]["share"],
             "determinism_share_ci": cand_summary["determinism"].get("share_ci"),
             "rule_resolved_accuracy": cand_summary["determinism"]["rule_resolved_accuracy"],

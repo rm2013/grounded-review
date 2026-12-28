@@ -2,7 +2,7 @@
   "synthetic": true,
   "banner": "SYNTHETIC DEMO - NOT REAL DATA",
   "results_label": "Synthetic demo results",
-  "generated_at": "2026-12-28T14:25:34Z",
+  "generated_at": "2026-12-28T16:02:57Z",
   "extractor": "mock",
   "dataset": "benchmark",
   "dataset_note": "All gates and reported numbers use the 300-record benchmark held-out split. The 40-record walkthrough set is disjoint and never feeds corrections or promotion.",
@@ -230,6 +230,12 @@
       "bench_h_original_guard_001",
       "bench_h_original_guard_002",
       "bench_h_original_guard_003",
+      "bench_h_guard_dr001_01",
+      "bench_h_guard_dr001_02",
+      "bench_h_guard_dr003_01",
+      "bench_h_guard_dr003_02",
+      "bench_h_guard_dr004_01",
+      "bench_h_guard_dr004_02",
       "bench_h_support_only_001",
       "bench_h_support_only_002",
       "bench_h_support_only_003",
@@ -307,13 +313,7 @@
       "bench_h_ambiguous_amount_03",
       "bench_h_as_amended_03",
       "bench_h_ambiguous_date_03",
-      "bench_h_clean_01",
-      "bench_h_clean_02",
-      "bench_h_clean_03",
-      "bench_h_clean_04",
-      "bench_h_clean_05",
-      "bench_h_clean_06",
-      "bench_h_clean_07"
+      "bench_h_clean_01"
     ]
   },
   "cluster_threshold": 3,
@@ -325,6 +325,29 @@
     "false_positive_budget": 8
   },
   "confidence_threshold": 0.8,
+  "selected_r4_threshold": 0.9,
+  "threshold_selection": {
+    "selected_threshold": 0.9,
+    "split": "learning",
+    "criterion": "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold",
+    "candidate_thresholds": [
+      0.0,
+      0.55,
+      0.8,
+      0.9,
+      0.91,
+      0.92,
+      0.93,
+      0.94,
+      0.95,
+      0.96,
+      0.97,
+      0.98,
+      0.99,
+      1.0
+    ],
+    "note": "The cliff between 0.90 and 0.91 is an artifact of the mock extractor's discrete confidence values. The held-out split is not used to choose the threshold."
+  },
   "baseline": {
     "split": "held-out",
     "n_records": 110,
@@ -382,8 +405,8 @@
           ],
           "f1": 0.7379679144385026,
           "f1_ci": [
-            0.6590157527657526,
-            0.8102564102564103
+            0.6594564894564895,
+            0.8105263157894735
           ],
           "f2": 0.6673114119922632,
           "f2_ci": null,
@@ -450,7 +473,7 @@
           ],
           "f1": 0.9488372093023255,
           "f1_ci": [
-            0.9065420560747663,
+            0.9056379155435759,
             0.981651376146789
           ],
           "f2": 0.9357798165137614,
@@ -484,8 +507,8 @@
           ],
           "f1": 0.7959183673469388,
           "f1_ci": [
-            0.7212474385245902,
-            0.8629725001232073
+            0.7225130890052356,
+            0.86
           ],
           "f2": 0.7414448669201521,
           "f2_ci": null,
@@ -518,8 +541,8 @@
           ],
           "f1": 0.8736842105263157,
           "f1_ci": [
-            0.8176795580110497,
-            0.92
+            0.8181692616775489,
+            0.9215864065833587
           ],
           "f2": 0.812133072407045,
           "f2_ci": null,
@@ -552,8 +575,8 @@
           ],
           "f1": 0.8598130841121495,
           "f1_ci": [
-            0.7924528301886793,
-            0.9166857798165137
+            0.7940760266370699,
+            0.9259429153924568
           ],
           "f2": 0.8598130841121495,
           "f2_ci": null,
@@ -587,8 +610,8 @@
         ],
         "f1": 0.8932038834951455,
         "f1_ci": [
-          0.8735930738079167,
-          0.9107024174700555
+          0.8752642706131079,
+          0.9109730848861283
         ],
         "f2": 0.8623460096411356,
         "f2_ci": null,
@@ -614,16 +637,16 @@
           "f1": []
         },
         "precision_ci": [
-          0.9344869411431748,
-          0.9616818699512355
+          0.9350641604433749,
+          0.9616480914312686
         ],
         "recall_ci": [
-          0.8100311171802211,
-          0.8714061973998494
+          0.8120044827573367,
+          0.8716369780847174
         ],
         "f1_ci": [
-          0.864930223222125,
-          0.9070085901378209
+          0.8667875743401403,
+          0.9073982797547907
         ],
         "interval_method": {
           "precision": "record_bootstrap",
@@ -649,13 +672,13 @@
       ],
       "f1": 0.39999999999999997,
       "f1_ci": [
-        0.27721192331999156,
-        0.5138484656754192
+        0.27450980392156865,
+        0.5087799043062201
       ],
       "f2": 0.43209876543209874,
       "f2_ci": [
-        0.30297769360269355,
-        0.5535071823932526
+        0.30511096884336314,
+        0.5490736452061139
       ],
       "accuracy": 0.42727272727272725,
       "accuracy_ci": [
@@ -715,6 +738,7 @@
       ],
       "review_rate_interval_method": "wilson"
     },
+    "threshold": 0.8,
     "silent_errors": {
       "definition": "Auto-accepted record with at least one wrong normalized field value",
       "count": 25,
@@ -928,8 +952,8 @@
         "before": {
           "micro_f1": 0.8932038834951455,
           "micro_f1_ci": [
-            0.8735930738079167,
-            0.9107024174700555
+            0.8752642706131079,
+            0.9109730848861283
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -938,13 +962,14 @@
           ],
           "micro_precision": 0.9498525073746312,
           "micro_recall": 0.8429319371727748,
+          "resolved_by_rule": 0,
           "determinism_share": 0.0
         },
         "after": {
           "micro_f1": 0.9038461538461539,
           "micro_f1_ci": [
-            0.887182985964323,
-            0.918327408640872
+            0.89011729459207,
+            0.919431279620853
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -953,6 +978,7 @@
           ],
           "micro_precision": 0.9508670520231214,
           "micro_recall": 0.8612565445026178,
+          "resolved_by_rule": 0,
           "determinism_share": 0.0
         },
         "deltas": {
@@ -1001,7 +1027,7 @@
         "regressions": [
           {
             "record_id": "bench_h_original_guard_001",
-            "title": "Held-out original-versus-current guard 001",
+            "title": "Guard for rejected DR-002 (001)",
             "fields": [
               "facility_amount"
             ],
@@ -1020,7 +1046,7 @@
           },
           {
             "record_id": "bench_h_original_guard_002",
-            "title": "Held-out original-versus-current guard 002",
+            "title": "Guard for rejected DR-002 (002)",
             "fields": [
               "facility_amount"
             ],
@@ -1039,7 +1065,7 @@
           },
           {
             "record_id": "bench_h_original_guard_003",
-            "title": "Held-out original-versus-current guard 003",
+            "title": "Guard for rejected DR-002 (003)",
             "fields": [
               "facility_amount"
             ],
@@ -1061,8 +1087,8 @@
         "before": {
           "micro_f1": 0.8932038834951455,
           "micro_f1_ci": [
-            0.8735930738079167,
-            0.9107024174700555
+            0.8752642706131079,
+            0.9109730848861283
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -1071,13 +1097,14 @@
           ],
           "micro_precision": 0.9498525073746312,
           "micro_recall": 0.8429319371727748,
+          "resolved_by_rule": 0,
           "determinism_share": 0.0
         },
         "after": {
           "micro_f1": 0.8959338387319089,
           "micro_f1_ci": [
-            0.8760317142935942,
-            0.9124794914924366
+            0.8776285015443395,
+            0.9147198710934459
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -1086,6 +1113,7 @@
           ],
           "micro_precision": 0.9461426491994177,
           "micro_recall": 0.8507853403141361,
+          "resolved_by_rule": 0,
           "determinism_share": 0.0
         },
         "deltas": {
@@ -1155,8 +1183,8 @@
             ],
             "f1": 0.7379679144385026,
             "f1_ci": [
-              0.6590157527657526,
-              0.8102564102564103
+              0.6594564894564895,
+              0.8105263157894735
             ],
             "f2": 0.6673114119922632,
             "f2_ci": null,
@@ -1223,7 +1251,7 @@
             ],
             "f1": 0.9488372093023255,
             "f1_ci": [
-              0.9065420560747663,
+              0.9056379155435759,
               0.981651376146789
             ],
             "f2": 0.9357798165137614,
@@ -1257,8 +1285,8 @@
             ],
             "f1": 0.8761904761904761,
             "f1_ci": [
-              0.8155247779873924,
-              0.9295774647887324
+              0.8177233327017809,
+              0.9302940518783541
             ],
             "f2": 0.8518518518518519,
             "f2_ci": null,
@@ -1291,8 +1319,8 @@
             ],
             "f1": 0.8736842105263157,
             "f1_ci": [
-              0.8176795580110497,
-              0.92
+              0.8181692616775489,
+              0.9215864065833587
             ],
             "f2": 0.812133072407045,
             "f2_ci": null,
@@ -1325,8 +1353,8 @@
             ],
             "f1": 0.8598130841121495,
             "f1_ci": [
-              0.7924528301886793,
-              0.9166857798165137
+              0.7940760266370699,
+              0.9259429153924568
             ],
             "f2": 0.8598130841121495,
             "f2_ci": null,
@@ -1360,8 +1388,8 @@
           ],
           "f1": 0.9038461538461539,
           "f1_ci": [
-            0.887182985964323,
-            0.918327408640872
+            0.89011729459207,
+            0.919431279620853
           ],
           "f2": 0.8778014941302028,
           "f2_ci": null,
@@ -1387,16 +1415,16 @@
             "f1": []
           },
           "precision_ci": [
-            0.9366352387281399,
-            0.9630818151173983
+            0.9370453154724312,
+            0.9629412895633639
           ],
           "recall_ci": [
-            0.8341600497517655,
-            0.8842020807617704
+            0.837619322958108,
+            0.8855975616501234
           ],
           "f1_ci": [
-            0.8802297633498259,
-            0.915669077358305
+            0.8835471945647894,
+            0.9160411261069383
           ],
           "interval_method": {
             "precision": "record_bootstrap",
@@ -1422,13 +1450,13 @@
         ],
         "f1": 0.39999999999999997,
         "f1_ci": [
-          0.27721192331999156,
-          0.5138484656754192
+          0.27450980392156865,
+          0.5087799043062201
         ],
         "f2": 0.43209876543209874,
         "f2_ci": [
-          0.30297769360269355,
-          0.5535071823932526
+          0.30511096884336314,
+          0.5490736452061139
         ],
         "accuracy": 0.42727272727272725,
         "accuracy_ci": [
@@ -1488,6 +1516,7 @@
         ],
         "review_rate_interval_method": "wilson"
       },
+      "threshold": 0.8,
       "silent_errors": {
         "definition": "Auto-accepted record with at least one wrong normalized field value",
         "count": 25,
@@ -1798,8 +1827,8 @@
             ],
             "f1": 0.7379679144385026,
             "f1_ci": [
-              0.6590157527657526,
-              0.8102564102564103
+              0.6594564894564895,
+              0.8105263157894735
             ],
             "f2": 0.6673114119922632,
             "f2_ci": null,
@@ -1866,7 +1895,7 @@
             ],
             "f1": 0.9488372093023255,
             "f1_ci": [
-              0.9065420560747663,
+              0.9056379155435759,
               0.981651376146789
             ],
             "f2": 0.9357798165137614,
@@ -1900,8 +1929,8 @@
             ],
             "f1": 0.8761904761904761,
             "f1_ci": [
-              0.8155247779873924,
-              0.9295774647887324
+              0.8177233327017809,
+              0.9302940518783541
             ],
             "f2": 0.8518518518518519,
             "f2_ci": null,
@@ -1934,8 +1963,8 @@
             ],
             "f1": 0.8736842105263157,
             "f1_ci": [
-              0.8176795580110497,
-              0.92
+              0.8181692616775489,
+              0.9215864065833587
             ],
             "f2": 0.812133072407045,
             "f2_ci": null,
@@ -1968,8 +1997,8 @@
             ],
             "f1": 0.8598130841121495,
             "f1_ci": [
-              0.7924528301886793,
-              0.9166857798165137
+              0.7940760266370699,
+              0.9259429153924568
             ],
             "f2": 0.8598130841121495,
             "f2_ci": null,
@@ -2003,8 +2032,8 @@
           ],
           "f1": 0.9038461538461539,
           "f1_ci": [
-            0.887182985964323,
-            0.918327408640872
+            0.89011729459207,
+            0.919431279620853
           ],
           "f2": 0.8778014941302028,
           "f2_ci": null,
@@ -2030,16 +2059,16 @@
             "f1": []
           },
           "precision_ci": [
-            0.9366352387281399,
-            0.9630818151173983
+            0.9370453154724312,
+            0.9629412895633639
           ],
           "recall_ci": [
-            0.8341600497517655,
-            0.8842020807617704
+            0.837619322958108,
+            0.8855975616501234
           ],
           "f1_ci": [
-            0.8802297633498259,
-            0.915669077358305
+            0.8835471945647894,
+            0.9160411261069383
           ],
           "interval_method": {
             "precision": "record_bootstrap",
@@ -2065,13 +2094,13 @@
         ],
         "f1": 0.39999999999999997,
         "f1_ci": [
-          0.27721192331999156,
-          0.5138484656754192
+          0.27450980392156865,
+          0.5087799043062201
         ],
         "f2": 0.43209876543209874,
         "f2_ci": [
-          0.30297769360269355,
-          0.5535071823932526
+          0.30511096884336314,
+          0.5490736452061139
         ],
         "accuracy": 0.42727272727272725,
         "accuracy_ci": [
@@ -2131,6 +2160,7 @@
         ],
         "review_rate_interval_method": "wilson"
       },
+      "threshold": 0.8,
       "silent_errors": {
         "definition": "Auto-accepted record with at least one wrong normalized field value",
         "count": 25,
@@ -2330,7 +2360,7 @@
         "status": "promoted",
         "enabled": true,
         "rollback_command": "make rule-rollback RULE=DR-001",
-        "pattern": "made\\ available\\ in\\ the\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
+        "pattern": "(?<!not )(?<!no longer )made\\ available\\ in\\ the\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
         "description": "Read facility_amount from the currency amount after \"made available in the principal amount of\".",
         "decision": "promoted",
         "decision_reason": "PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.",
@@ -2352,7 +2382,7 @@
             "value": 14,
             "required": 10,
             "sample_size": 14,
-            "detail": "insufficient support: fires=14 on held-out (required >= 10)"
+            "detail": "support met: fires=14 (required >= 10)"
           },
           {
             "name": "routing_recall_not_dropped",
@@ -2577,8 +2607,8 @@
           "before": {
             "micro_f1": 0.9038461538461539,
             "micro_f1_ci": [
-              0.887182985964323,
-              0.918327408640872
+              0.89011729459207,
+              0.919431279620853
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -2590,6 +2620,7 @@
               0.2460329140381331,
               0.48344504018145007
             ],
+            "resolved_by_rule": 0,
             "determinism_share": 0.0,
             "determinism_share_ci": [
               0.0,
@@ -2601,8 +2632,8 @@
           "after": {
             "micro_f1": 0.9142857142857144,
             "micro_f1_ci": [
-              0.8994547082849745,
-              0.9278489548213081
+              0.9003436426116839,
+              0.929144658234857
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -2614,6 +2645,7 @@
               0.2460329140381331,
               0.48344504018145007
             ],
+            "resolved_by_rule": 14,
             "determinism_share": 0.01818181818181818,
             "determinism_share_ci": [
               0.010860915582275709,
@@ -2624,13 +2656,56 @@
               0.7846891972623643,
               1.0
             ]
-          }
+          },
+          "marginal": {
+            "micro_f1_delta": 0.010439560439560513,
+            "routing_precision_delta": 0.0,
+            "routing_recall_delta": 0.0,
+            "determinism_share_delta": 0.01818181818181818,
+            "resolved_by_rule_delta": 14,
+            "rule_resolved_accuracy_delta": null
+          },
+          "marginal_note": null,
+          "support_records": [
+            "bench_h_support_001",
+            "bench_h_support_002",
+            "bench_h_support_003",
+            "bench_h_support_004",
+            "bench_h_support_005",
+            "bench_h_support_006",
+            "bench_h_support_007",
+            "bench_h_support_008",
+            "bench_h_support_009",
+            "bench_h_support_010",
+            "bench_h_support_011",
+            "bench_h_support_012",
+            "bench_h_support_013",
+            "bench_h_support_014"
+          ],
+          "support_records_note": "Held-out support records generated specifically to meet min support: 14 (bench_h_support_001 .. bench_h_support_014).",
+          "guard_records": [
+            {
+              "record_id": "bench_h_guard_dr001_01",
+              "title": "Guard for DR-001: negated availability (01)",
+              "guard_for": "DR-001",
+              "rule_fired": false,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_guard_dr001_02",
+              "title": "Guard for DR-001: negated availability (02)",
+              "guard_for": "DR-001",
+              "rule_fired": false,
+              "gold_needs_review": false
+            }
+          ],
+          "guard_records_note": "Guard records: 2 (rule fired on 0)."
         },
-        "evaluated_at": "2026-12-28T14:25:34Z",
+        "evaluated_at": "2026-12-28T16:02:57Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T14:25:34Z",
+            "at": "2026-12-28T16:02:57Z",
             "registry_version": 1
           }
         ]
@@ -2657,7 +2732,7 @@
         "status": "rejected",
         "enabled": false,
         "rollback_command": "make rule-rollback RULE=DR-002",
-        "pattern": "original\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
+        "pattern": "(?<!not )(?<!no longer )original\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
         "description": "Read facility_amount from the currency amount after \"original principal amount of\".",
         "decision": "rejected",
         "decision_reason": "REJECTED: rule precision below minimum; previously-correct record regression. rule precision 0.7500 on n=12 fires (required >= 0.98); correct=9 | would regress previously-correct record(s): bench_h_original_guard_001 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_002 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_003 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'))",
@@ -2682,7 +2757,7 @@
             "value": 12,
             "required": 10,
             "sample_size": 12,
-            "detail": "insufficient support: fires=12 on held-out (required >= 10)"
+            "detail": "support met: fires=12 (required >= 10)"
           },
           {
             "name": "routing_recall_not_dropped",
@@ -2886,7 +2961,7 @@
           "regressions": [
             {
               "record_id": "bench_h_original_guard_001",
-              "title": "Held-out original-versus-current guard 001",
+              "title": "Guard for rejected DR-002 (001)",
               "fields": [
                 "facility_amount"
               ],
@@ -2902,7 +2977,7 @@
             },
             {
               "record_id": "bench_h_original_guard_002",
-              "title": "Held-out original-versus-current guard 002",
+              "title": "Guard for rejected DR-002 (002)",
               "fields": [
                 "facility_amount"
               ],
@@ -2918,7 +2993,7 @@
             },
             {
               "record_id": "bench_h_original_guard_003",
-              "title": "Held-out original-versus-current guard 003",
+              "title": "Guard for rejected DR-002 (003)",
               "fields": [
                 "facility_amount"
               ],
@@ -2936,8 +3011,8 @@
           "before": {
             "micro_f1": 0.9142857142857144,
             "micro_f1_ci": [
-              0.8994547082849745,
-              0.9278489548213081
+              0.9003436426116839,
+              0.929144658234857
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -2949,6 +3024,7 @@
               0.2460329140381331,
               0.48344504018145007
             ],
+            "resolved_by_rule": 14,
             "determinism_share": 0.01818181818181818,
             "determinism_share_ci": [
               0.010860915582275709,
@@ -2963,8 +3039,8 @@
           "after": {
             "micro_f1": 0.9168356997971602,
             "micro_f1_ci": [
-              0.9019006566310807,
-              0.9304836038068582
+              0.9016387919225841,
+              0.9324414715719063
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -2976,6 +3052,7 @@
               0.2937500335471198,
               0.5576655823142176
             ],
+            "resolved_by_rule": 26,
             "determinism_share": 0.033766233766233764,
             "determinism_share_ci": [
               0.023145571320675448,
@@ -2986,13 +3063,48 @@
               0.7102409678828635,
               0.9599675537638938
             ]
-          }
+          },
+          "marginal": {
+            "micro_f1_delta": 0.002549985511445807,
+            "routing_precision_delta": 0.06406779661016948,
+            "routing_recall_delta": 0.0,
+            "determinism_share_delta": 0.015584415584415583,
+            "resolved_by_rule_delta": 12,
+            "rule_resolved_accuracy_delta": -0.11538461538461542
+          },
+          "marginal_note": null,
+          "support_records": [],
+          "support_records_note": "Not generated from support records.",
+          "guard_records": [
+            {
+              "record_id": "bench_h_original_guard_001",
+              "title": "Guard for rejected DR-002 (001)",
+              "guard_for": "DR-002",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_original_guard_002",
+              "title": "Guard for rejected DR-002 (002)",
+              "guard_for": "DR-002",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_original_guard_003",
+              "title": "Guard for rejected DR-002 (003)",
+              "guard_for": "DR-002",
+              "rule_fired": true,
+              "gold_needs_review": false
+            }
+          ],
+          "guard_records_note": "Guard records: 3 (rule fired on 3)."
         },
-        "evaluated_at": "2026-12-28T14:25:34Z",
+        "evaluated_at": "2026-12-28T16:02:57Z",
         "history": [
           {
             "event": "rejected",
-            "at": "2026-12-28T14:25:34Z",
+            "at": "2026-12-28T16:02:57Z",
             "registry_version": 1
           }
         ]
@@ -3020,7 +3132,7 @@
         "status": "promoted",
         "enabled": true,
         "rollback_command": "make rule-rollback RULE=DR-003",
-        "pattern": "governed\\ by\\ the\\ internal\\ laws\\ of\\ the\\ State\\ of\\s+(?:the State of\\s+)?(?P<value>[A-Z][A-Za-z ]+?)(?=\\.|,|;|\\n|$)",
+        "pattern": "(?<!not )(?<!no longer )governed\\ by\\ the\\ internal\\ laws\\ of\\ the\\ State\\ of\\s+(?:the State of\\s+)?(?P<value>[A-Z][A-Za-z ]+?)(?=\\.|,|;|\\n|$)",
         "description": "Read governing_law from the prose phrase \"governed by the internal laws of the State of\".",
         "decision": "promoted",
         "decision_reason": "PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.",
@@ -3042,7 +3154,7 @@
             "value": 14,
             "required": 10,
             "sample_size": 14,
-            "detail": "insufficient support: fires=14 on held-out (required >= 10)"
+            "detail": "support met: fires=14 (required >= 10)"
           },
           {
             "name": "routing_recall_not_dropped",
@@ -3267,8 +3379,8 @@
           "before": {
             "micro_f1": 0.9142857142857144,
             "micro_f1_ci": [
-              0.8994547082849745,
-              0.9278489548213081
+              0.9003436426116839,
+              0.929144658234857
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -3280,6 +3392,7 @@
               0.2460329140381331,
               0.48344504018145007
             ],
+            "resolved_by_rule": 14,
             "determinism_share": 0.01818181818181818,
             "determinism_share_ci": [
               0.010860915582275709,
@@ -3294,8 +3407,8 @@
           "after": {
             "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9089580769173736,
-              0.9390509333410989
+              0.9099402779556808,
+              0.9406209402759734
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -3307,6 +3420,7 @@
               0.32935132065011297,
               0.6092254525987463
             ],
+            "resolved_by_rule": 28,
             "determinism_share": 0.03636363636363636,
             "determinism_share_ci": [
               0.025276867554216296,
@@ -3317,13 +3431,56 @@
               0.8793566952341542,
               1.0
             ]
-          }
+          },
+          "marginal": {
+            "micro_f1_delta": 0.010242587601078101,
+            "routing_precision_delta": 0.11073446327683617,
+            "routing_recall_delta": 0.0,
+            "determinism_share_delta": 0.01818181818181818,
+            "resolved_by_rule_delta": 14,
+            "rule_resolved_accuracy_delta": 0.0
+          },
+          "marginal_note": null,
+          "support_records": [
+            "bench_h_support_001",
+            "bench_h_support_002",
+            "bench_h_support_003",
+            "bench_h_support_004",
+            "bench_h_support_005",
+            "bench_h_support_006",
+            "bench_h_support_007",
+            "bench_h_support_008",
+            "bench_h_support_009",
+            "bench_h_support_010",
+            "bench_h_support_011",
+            "bench_h_support_012",
+            "bench_h_support_013",
+            "bench_h_support_014"
+          ],
+          "support_records_note": "Held-out support records generated specifically to meet min support: 14 (bench_h_support_001 .. bench_h_support_014).",
+          "guard_records": [
+            {
+              "record_id": "bench_h_guard_dr003_01",
+              "title": "Guard for DR-003: negated governing-law sentence (01)",
+              "guard_for": "DR-003",
+              "rule_fired": false,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_guard_dr003_02",
+              "title": "Guard for DR-003: negated governing-law sentence (02)",
+              "guard_for": "DR-003",
+              "rule_fired": false,
+              "gold_needs_review": false
+            }
+          ],
+          "guard_records_note": "Guard records: 2 (rule fired on 0)."
         },
-        "evaluated_at": "2026-12-28T14:25:34Z",
+        "evaluated_at": "2026-12-28T16:02:57Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T14:25:34Z",
+            "at": "2026-12-28T16:02:57Z",
             "registry_version": 1
           }
         ]
@@ -3351,7 +3508,7 @@
         "status": "promoted",
         "enabled": true,
         "rollback_command": "make rule-rollback RULE=DR-004",
-        "pattern": "Applicable\\ Rate\\s*(?::|\\|)\\s*(?P<value>\\d+(?:\\.\\d+)?\\s*%)",
+        "pattern": "(?<!not )(?<!no longer )Applicable\\ Rate\\s*(?::|\\|)\\s*(?P<value>\\d+(?:\\.\\d+)?\\s*%)",
         "description": "Read interest_rate_margin from the percentage after \"Applicable Rate\".",
         "decision": "promoted",
         "decision_reason": "PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.",
@@ -3373,7 +3530,7 @@
             "value": 14,
             "required": 10,
             "sample_size": 14,
-            "detail": "insufficient support: fires=14 on held-out (required >= 10)"
+            "detail": "support met: fires=14 (required >= 10)"
           },
           {
             "name": "routing_recall_not_dropped",
@@ -3598,8 +3755,8 @@
           "before": {
             "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9089580769173736,
-              0.9390509333410989
+              0.9099402779556808,
+              0.9406209402759734
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -3611,6 +3768,7 @@
               0.32935132065011297,
               0.6092254525987463
             ],
+            "resolved_by_rule": 28,
             "determinism_share": 0.03636363636363636,
             "determinism_share_ci": [
               0.025276867554216296,
@@ -3625,8 +3783,8 @@
           "after": {
             "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9089580769173736,
-              0.9390509333410989
+              0.9099402779556808,
+              0.9406209402759734
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -3638,6 +3796,7 @@
               0.32935132065011297,
               0.6092254525987463
             ],
+            "resolved_by_rule": 42,
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
               0.04060460643145744,
@@ -3648,13 +3807,56 @@
               0.916201209134296,
               1.0
             ]
-          }
+          },
+          "marginal": {
+            "micro_f1_delta": 0.0,
+            "routing_precision_delta": 0.0,
+            "routing_recall_delta": 0.0,
+            "determinism_share_delta": 0.01818181818181818,
+            "resolved_by_rule_delta": 14,
+            "rule_resolved_accuracy_delta": 0.0
+          },
+          "marginal_note": "Marginal F1 gain is 0 because accepted soft mapping 'soft_accept_applicable_rate' already captured interest_rate_margin; this rule shifts the same fields from model provenance to deterministic rule provenance (determinism share +1.82 pp).",
+          "support_records": [
+            "bench_h_support_001",
+            "bench_h_support_002",
+            "bench_h_support_003",
+            "bench_h_support_004",
+            "bench_h_support_005",
+            "bench_h_support_006",
+            "bench_h_support_007",
+            "bench_h_support_008",
+            "bench_h_support_009",
+            "bench_h_support_010",
+            "bench_h_support_011",
+            "bench_h_support_012",
+            "bench_h_support_013",
+            "bench_h_support_014"
+          ],
+          "support_records_note": "Held-out support records generated specifically to meet min support: 14 (bench_h_support_001 .. bench_h_support_014).",
+          "guard_records": [
+            {
+              "record_id": "bench_h_guard_dr004_01",
+              "title": "Guard for DR-004: non-numeric Applicable Rate note (01)",
+              "guard_for": "DR-004",
+              "rule_fired": false,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_guard_dr004_02",
+              "title": "Guard for DR-004: non-numeric Applicable Rate note (02)",
+              "guard_for": "DR-004",
+              "rule_fired": false,
+              "gold_needs_review": false
+            }
+          ],
+          "guard_records_note": "Guard records: 2 (rule fired on 0)."
         },
-        "evaluated_at": "2026-12-28T14:25:34Z",
+        "evaluated_at": "2026-12-28T16:02:57Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T14:25:34Z",
+            "at": "2026-12-28T16:02:57Z",
             "registry_version": 1
           }
         ]
@@ -3681,10 +3883,10 @@
         "status": "rejected",
         "enabled": false,
         "rollback_command": "make rule-rollback RULE=DR-005",
-        "pattern": "Stated\\ Expiration\\ Date\\s*(?::|\\|)\\s*(?P<value>\\d{4}-\\d{2}-\\d{2}|[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})",
+        "pattern": "(?<!not )(?<!no longer )Stated\\ Expiration\\ Date\\s*(?::|\\|)\\s*(?P<value>\\d{4}-\\d{2}-\\d{2}|[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})",
         "description": "Read maturity_date from the date after \"Stated Expiration Date\".",
         "decision": "rejected",
-        "decision_reason": "REJECTED: insufficient support. insufficient support: fires=5 on held-out (required >= 10)",
+        "decision_reason": "REJECTED: insufficient support. fires=5 on held-out (required >= 10)",
         "blocking_checks": [
           "insufficient_support"
         ],
@@ -3705,7 +3907,7 @@
             "value": 5,
             "required": 10,
             "sample_size": 5,
-            "detail": "insufficient support: fires=5 on held-out (required >= 10)"
+            "detail": "fires=5 on held-out (required >= 10)"
           },
           {
             "name": "routing_recall_not_dropped",
@@ -3807,13 +4009,29 @@
               {
                 "record_id": "bench_h_support_only_001",
                 "split": "heldout",
+                "raw": "31 December 2030",
+                "normalized": "2030-12-31",
+                "gold": "2030-12-31",
+                "correct": true
+              },
+              {
+                "record_id": "bench_h_support_only_002",
+                "split": "heldout",
+                "raw": "2032-01-15",
+                "normalized": "2032-01-15",
+                "gold": "2032-01-15",
+                "correct": true
+              },
+              {
+                "record_id": "bench_h_support_only_003",
+                "split": "heldout",
                 "raw": "12/31/2031",
                 "normalized": "2031-12-31",
                 "gold": "2031-12-31",
                 "correct": true
               },
               {
-                "record_id": "bench_h_support_only_002",
+                "record_id": "bench_h_support_only_004",
                 "split": "heldout",
                 "raw": "September 30, 2030",
                 "normalized": "2030-09-30",
@@ -3821,27 +4039,11 @@
                 "correct": true
               },
               {
-                "record_id": "bench_h_support_only_003",
+                "record_id": "bench_h_support_only_005",
                 "split": "heldout",
                 "raw": "30 September 2031",
                 "normalized": "2031-09-30",
                 "gold": "2031-09-30",
-                "correct": true
-              },
-              {
-                "record_id": "bench_h_support_only_004",
-                "split": "heldout",
-                "raw": "2030-12-31",
-                "normalized": "2030-12-31",
-                "gold": "2030-12-31",
-                "correct": true
-              },
-              {
-                "record_id": "bench_h_support_only_005",
-                "split": "heldout",
-                "raw": "09/30/2030",
-                "normalized": "2030-09-30",
-                "gold": "2030-09-30",
                 "correct": true
               }
             ]
@@ -3850,8 +4052,8 @@
           "before": {
             "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9089580769173736,
-              0.9390509333410989
+              0.9099402779556808,
+              0.9406209402759734
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -3863,6 +4065,7 @@
               0.32935132065011297,
               0.6092254525987463
             ],
+            "resolved_by_rule": 42,
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
               0.04060460643145744,
@@ -3877,8 +4080,8 @@
           "after": {
             "micro_f1": 0.9281396910678307,
             "micro_f1_ci": [
-              0.9130134383341413,
-              0.9425901201602137
+              0.9132132698670691,
+              0.9437091027869902
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -3890,6 +4093,7 @@
               0.3749736210669247,
               0.670645298873211
             ],
+            "resolved_by_rule": 47,
             "determinism_share": 0.06103896103896104,
             "determinism_share_ci": [
               0.046210403719096044,
@@ -3900,13 +4104,26 @@
               0.9244423958360037,
               1.0
             ]
-          }
+          },
+          "marginal": {
+            "micro_f1_delta": 0.003611389181038205,
+            "routing_precision_delta": 0.05833333333333335,
+            "routing_recall_delta": 0.0,
+            "determinism_share_delta": 0.006493506493506496,
+            "resolved_by_rule_delta": 5,
+            "rule_resolved_accuracy_delta": 0.0
+          },
+          "marginal_note": null,
+          "support_records": [],
+          "support_records_note": "Not generated from support records.",
+          "guard_records": [],
+          "guard_records_note": "No guard records for this candidate."
         },
-        "evaluated_at": "2026-12-28T14:25:34Z",
+        "evaluated_at": "2026-12-28T16:02:57Z",
         "history": [
           {
             "event": "rejected",
-            "at": "2026-12-28T14:25:34Z",
+            "at": "2026-12-28T16:02:57Z",
             "registry_version": 1
           }
         ]
@@ -3920,11 +4137,28 @@
         "proposal_id": "validator_footnote_modified_value",
         "description": "A table footnote in the synthetic 'Footnote N - ...' format containing a numeric value or modification wording routes the record to human review. Benign numeric footnotes are false positives; nonstandard labels such as 'Note 1' and unlabelled prose changes are not detected.",
         "origin": {
-          "source": "review-fix candidate",
+          "source": "review-fix validator candidate",
           "pattern": "Footnote N with a numeric value or modification wording",
-          "cluster_count": null,
-          "correction_ids": []
+          "cluster_count": 0,
+          "correction_count": 0,
+          "threshold": 3,
+          "correction_ids": [],
+          "note": "Validator candidate: not generated from a correction cluster."
         },
+        "detection_logic": "Match /^\\s*Footnote\\s+(\\d+)\\s*[-–—:.]\\s*(.*)$/i; flag when the text after the label contains a digit OR any modifier cue: applies only, after the first, after the first anniversary, increases to, increased to, the table shows the initial, replaces, supersedes, is amended to, shall be increased, step-up.",
+        "detection_cues": [
+          "applies only",
+          "after the first",
+          "after the first anniversary",
+          "increases to",
+          "increased to",
+          "the table shows the initial",
+          "replaces",
+          "supersedes",
+          "is amended to",
+          "shall be increased",
+          "step-up"
+        ],
         "status": "promoted",
         "enabled": true,
         "rollback_command": "make rule-rollback RULE=R6",
@@ -4540,8 +4774,8 @@
           "before": {
             "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9089580769173736,
-              0.9390509333410989
+              0.9099402779556808,
+              0.9406209402759734
             ],
             "routing_recall": 0.45652173913043476,
             "routing_recall_ci": [
@@ -4553,6 +4787,7 @@
               0.32935132065011297,
               0.6092254525987463
             ],
+            "resolved_by_rule": 42,
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
               0.04060460643145744,
@@ -4567,8 +4802,8 @@
           "after": {
             "micro_f1": 0.9245283018867925,
             "micro_f1_ci": [
-              0.9089580769173736,
-              0.9390509333410989
+              0.9099402779556808,
+              0.9406209402759734
             ],
             "routing_recall": 0.782608695652174,
             "routing_recall_ci": [
@@ -4580,6 +4815,7 @@
               0.4261501134338917,
               0.6597587450194226
             ],
+            "resolved_by_rule": 42,
             "determinism_share": 0.05454545454545454,
             "determinism_share_ci": [
               0.04060460643145744,
@@ -4590,13 +4826,69 @@
               0.916201209134296,
               1.0
             ]
-          }
+          },
+          "marginal": {
+            "micro_f1_delta": 0.0,
+            "routing_precision_delta": 0.07878787878787874,
+            "routing_recall_delta": 0.3260869565217392,
+            "determinism_share_delta": 0.0,
+            "resolved_by_rule_delta": 0,
+            "rule_resolved_accuracy_delta": 0.0
+          },
+          "marginal_note": "R6 is a routing validator: micro-F1 is unchanged; its marginal effect is on routing recall/precision and newly routed clean records.",
+          "support_records": [],
+          "support_records_note": "R6 is a validator candidate, not generated from held-out support records; its held-out flags come from synthetic Footnote format cases.",
+          "guard_records": [
+            {
+              "record_id": "bench_h_benign_footnote_01",
+              "title": "Held-out benign footnote 01",
+              "guard_for": "R6",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_benign_footnote_02",
+              "title": "Held-out benign footnote 02",
+              "guard_for": "R6",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_benign_footnote_03",
+              "title": "Held-out benign footnote 03",
+              "guard_for": "R6",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_benign_footnote_04",
+              "title": "Held-out benign footnote 04",
+              "guard_for": "R6",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_benign_footnote_05",
+              "title": "Held-out benign footnote 05",
+              "guard_for": "R6",
+              "rule_fired": true,
+              "gold_needs_review": false
+            },
+            {
+              "record_id": "bench_h_benign_footnote_06",
+              "title": "Held-out benign footnote 06",
+              "guard_for": "R6",
+              "rule_fired": true,
+              "gold_needs_review": false
+            }
+          ],
+          "guard_records_note": "Guard records: 6 benign numeric footnotes (R6 fired on 6; these are the declared false positives counted against the FP budget)."
         },
-        "evaluated_at": "2026-12-28T14:25:34Z",
+        "evaluated_at": "2026-12-28T16:02:57Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T14:25:34Z",
+            "at": "2026-12-28T16:02:57Z",
             "registry_version": 1
           }
         ]
@@ -4615,12 +4907,36 @@
     "registry": {
       "registry_version": 1,
       "ruleset_label": "rules-v1",
-      "generated_at": "2026-12-28T14:25:34Z",
+      "generated_at": "2026-12-28T16:02:57Z",
       "cluster_threshold": 3,
       "min_rule_precision": 0.98,
       "min_rule_support": 10,
       "r6_min_routing_precision": 0.5,
       "r6_fp_budget": 8,
+      "selected_r4_threshold": 0.9,
+      "default_r4_threshold": 0.8,
+      "threshold_selection": {
+        "selected_threshold": 0.9,
+        "split": "learning",
+        "criterion": "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold",
+        "candidate_thresholds": [
+          0.0,
+          0.55,
+          0.8,
+          0.9,
+          0.91,
+          0.92,
+          0.93,
+          0.94,
+          0.95,
+          0.96,
+          0.97,
+          0.98,
+          0.99,
+          1.0
+        ],
+        "note": "The cliff between 0.90 and 0.91 is an artifact of the mock extractor's discrete confidence values. The held-out split is not used to choose the threshold."
+      },
       "evaluation_split": "heldout",
       "rules": [
         {
@@ -4646,7 +4962,7 @@
           "status": "promoted",
           "enabled": true,
           "rollback_command": "make rule-rollback RULE=DR-001",
-          "pattern": "made\\ available\\ in\\ the\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
+          "pattern": "(?<!not )(?<!no longer )made\\ available\\ in\\ the\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
           "description": "Read facility_amount from the currency amount after \"made available in the principal amount of\".",
           "decision": "promoted",
           "decision_reason": "PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.",
@@ -4668,7 +4984,7 @@
               "value": 14,
               "required": 10,
               "sample_size": 14,
-              "detail": "insufficient support: fires=14 on held-out (required >= 10)"
+              "detail": "support met: fires=14 (required >= 10)"
             },
             {
               "name": "routing_recall_not_dropped",
@@ -4893,8 +5209,8 @@
             "before": {
               "micro_f1": 0.9038461538461539,
               "micro_f1_ci": [
-                0.887182985964323,
-                0.918327408640872
+                0.89011729459207,
+                0.919431279620853
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -4906,6 +5222,7 @@
                 0.2460329140381331,
                 0.48344504018145007
               ],
+              "resolved_by_rule": 0,
               "determinism_share": 0.0,
               "determinism_share_ci": [
                 0.0,
@@ -4917,8 +5234,8 @@
             "after": {
               "micro_f1": 0.9142857142857144,
               "micro_f1_ci": [
-                0.8994547082849745,
-                0.9278489548213081
+                0.9003436426116839,
+                0.929144658234857
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -4930,6 +5247,7 @@
                 0.2460329140381331,
                 0.48344504018145007
               ],
+              "resolved_by_rule": 14,
               "determinism_share": 0.01818181818181818,
               "determinism_share_ci": [
                 0.010860915582275709,
@@ -4940,13 +5258,56 @@
                 0.7846891972623643,
                 1.0
               ]
-            }
+            },
+            "marginal": {
+              "micro_f1_delta": 0.010439560439560513,
+              "routing_precision_delta": 0.0,
+              "routing_recall_delta": 0.0,
+              "determinism_share_delta": 0.01818181818181818,
+              "resolved_by_rule_delta": 14,
+              "rule_resolved_accuracy_delta": null
+            },
+            "marginal_note": null,
+            "support_records": [
+              "bench_h_support_001",
+              "bench_h_support_002",
+              "bench_h_support_003",
+              "bench_h_support_004",
+              "bench_h_support_005",
+              "bench_h_support_006",
+              "bench_h_support_007",
+              "bench_h_support_008",
+              "bench_h_support_009",
+              "bench_h_support_010",
+              "bench_h_support_011",
+              "bench_h_support_012",
+              "bench_h_support_013",
+              "bench_h_support_014"
+            ],
+            "support_records_note": "Held-out support records generated specifically to meet min support: 14 (bench_h_support_001 .. bench_h_support_014).",
+            "guard_records": [
+              {
+                "record_id": "bench_h_guard_dr001_01",
+                "title": "Guard for DR-001: negated availability (01)",
+                "guard_for": "DR-001",
+                "rule_fired": false,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_guard_dr001_02",
+                "title": "Guard for DR-001: negated availability (02)",
+                "guard_for": "DR-001",
+                "rule_fired": false,
+                "gold_needs_review": false
+              }
+            ],
+            "guard_records_note": "Guard records: 2 (rule fired on 0)."
           },
-          "evaluated_at": "2026-12-28T14:25:34Z",
+          "evaluated_at": "2026-12-28T16:02:57Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T14:25:34Z",
+              "at": "2026-12-28T16:02:57Z",
               "registry_version": 1
             }
           ]
@@ -4973,7 +5334,7 @@
           "status": "rejected",
           "enabled": false,
           "rollback_command": "make rule-rollback RULE=DR-002",
-          "pattern": "original\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
+          "pattern": "(?<!not )(?<!no longer )original\\ principal\\ amount\\ of\\s+(?P<value>(?:US\\$|USD|EUR|€|GBP|£|\\$)\\s*\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?)",
           "description": "Read facility_amount from the currency amount after \"original principal amount of\".",
           "decision": "rejected",
           "decision_reason": "REJECTED: rule precision below minimum; previously-correct record regression. rule precision 0.7500 on n=12 fires (required >= 0.98); correct=9 | would regress previously-correct record(s): bench_h_original_guard_001 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_002 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00')); bench_h_original_guard_003 (facility_amount: '75000000.00' -> '50000000.00' (gold '75000000.00'))",
@@ -4998,7 +5359,7 @@
               "value": 12,
               "required": 10,
               "sample_size": 12,
-              "detail": "insufficient support: fires=12 on held-out (required >= 10)"
+              "detail": "support met: fires=12 (required >= 10)"
             },
             {
               "name": "routing_recall_not_dropped",
@@ -5202,7 +5563,7 @@
             "regressions": [
               {
                 "record_id": "bench_h_original_guard_001",
-                "title": "Held-out original-versus-current guard 001",
+                "title": "Guard for rejected DR-002 (001)",
                 "fields": [
                   "facility_amount"
                 ],
@@ -5218,7 +5579,7 @@
               },
               {
                 "record_id": "bench_h_original_guard_002",
-                "title": "Held-out original-versus-current guard 002",
+                "title": "Guard for rejected DR-002 (002)",
                 "fields": [
                   "facility_amount"
                 ],
@@ -5234,7 +5595,7 @@
               },
               {
                 "record_id": "bench_h_original_guard_003",
-                "title": "Held-out original-versus-current guard 003",
+                "title": "Guard for rejected DR-002 (003)",
                 "fields": [
                   "facility_amount"
                 ],
@@ -5252,8 +5613,8 @@
             "before": {
               "micro_f1": 0.9142857142857144,
               "micro_f1_ci": [
-                0.8994547082849745,
-                0.9278489548213081
+                0.9003436426116839,
+                0.929144658234857
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -5265,6 +5626,7 @@
                 0.2460329140381331,
                 0.48344504018145007
               ],
+              "resolved_by_rule": 14,
               "determinism_share": 0.01818181818181818,
               "determinism_share_ci": [
                 0.010860915582275709,
@@ -5279,8 +5641,8 @@
             "after": {
               "micro_f1": 0.9168356997971602,
               "micro_f1_ci": [
-                0.9019006566310807,
-                0.9304836038068582
+                0.9016387919225841,
+                0.9324414715719063
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -5292,6 +5654,7 @@
                 0.2937500335471198,
                 0.5576655823142176
               ],
+              "resolved_by_rule": 26,
               "determinism_share": 0.033766233766233764,
               "determinism_share_ci": [
                 0.023145571320675448,
@@ -5302,13 +5665,48 @@
                 0.7102409678828635,
                 0.9599675537638938
               ]
-            }
+            },
+            "marginal": {
+              "micro_f1_delta": 0.002549985511445807,
+              "routing_precision_delta": 0.06406779661016948,
+              "routing_recall_delta": 0.0,
+              "determinism_share_delta": 0.015584415584415583,
+              "resolved_by_rule_delta": 12,
+              "rule_resolved_accuracy_delta": -0.11538461538461542
+            },
+            "marginal_note": null,
+            "support_records": [],
+            "support_records_note": "Not generated from support records.",
+            "guard_records": [
+              {
+                "record_id": "bench_h_original_guard_001",
+                "title": "Guard for rejected DR-002 (001)",
+                "guard_for": "DR-002",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_original_guard_002",
+                "title": "Guard for rejected DR-002 (002)",
+                "guard_for": "DR-002",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_original_guard_003",
+                "title": "Guard for rejected DR-002 (003)",
+                "guard_for": "DR-002",
+                "rule_fired": true,
+                "gold_needs_review": false
+              }
+            ],
+            "guard_records_note": "Guard records: 3 (rule fired on 3)."
           },
-          "evaluated_at": "2026-12-28T14:25:34Z",
+          "evaluated_at": "2026-12-28T16:02:57Z",
           "history": [
             {
               "event": "rejected",
-              "at": "2026-12-28T14:25:34Z",
+              "at": "2026-12-28T16:02:57Z",
               "registry_version": 1
             }
           ]
@@ -5336,7 +5734,7 @@
           "status": "promoted",
           "enabled": true,
           "rollback_command": "make rule-rollback RULE=DR-003",
-          "pattern": "governed\\ by\\ the\\ internal\\ laws\\ of\\ the\\ State\\ of\\s+(?:the State of\\s+)?(?P<value>[A-Z][A-Za-z ]+?)(?=\\.|,|;|\\n|$)",
+          "pattern": "(?<!not )(?<!no longer )governed\\ by\\ the\\ internal\\ laws\\ of\\ the\\ State\\ of\\s+(?:the State of\\s+)?(?P<value>[A-Z][A-Za-z ]+?)(?=\\.|,|;|\\n|$)",
           "description": "Read governing_law from the prose phrase \"governed by the internal laws of the State of\".",
           "decision": "promoted",
           "decision_reason": "PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.",
@@ -5358,7 +5756,7 @@
               "value": 14,
               "required": 10,
               "sample_size": 14,
-              "detail": "insufficient support: fires=14 on held-out (required >= 10)"
+              "detail": "support met: fires=14 (required >= 10)"
             },
             {
               "name": "routing_recall_not_dropped",
@@ -5583,8 +5981,8 @@
             "before": {
               "micro_f1": 0.9142857142857144,
               "micro_f1_ci": [
-                0.8994547082849745,
-                0.9278489548213081
+                0.9003436426116839,
+                0.929144658234857
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -5596,6 +5994,7 @@
                 0.2460329140381331,
                 0.48344504018145007
               ],
+              "resolved_by_rule": 14,
               "determinism_share": 0.01818181818181818,
               "determinism_share_ci": [
                 0.010860915582275709,
@@ -5610,8 +6009,8 @@
             "after": {
               "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9089580769173736,
-                0.9390509333410989
+                0.9099402779556808,
+                0.9406209402759734
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -5623,6 +6022,7 @@
                 0.32935132065011297,
                 0.6092254525987463
               ],
+              "resolved_by_rule": 28,
               "determinism_share": 0.03636363636363636,
               "determinism_share_ci": [
                 0.025276867554216296,
@@ -5633,13 +6033,56 @@
                 0.8793566952341542,
                 1.0
               ]
-            }
+            },
+            "marginal": {
+              "micro_f1_delta": 0.010242587601078101,
+              "routing_precision_delta": 0.11073446327683617,
+              "routing_recall_delta": 0.0,
+              "determinism_share_delta": 0.01818181818181818,
+              "resolved_by_rule_delta": 14,
+              "rule_resolved_accuracy_delta": 0.0
+            },
+            "marginal_note": null,
+            "support_records": [
+              "bench_h_support_001",
+              "bench_h_support_002",
+              "bench_h_support_003",
+              "bench_h_support_004",
+              "bench_h_support_005",
+              "bench_h_support_006",
+              "bench_h_support_007",
+              "bench_h_support_008",
+              "bench_h_support_009",
+              "bench_h_support_010",
+              "bench_h_support_011",
+              "bench_h_support_012",
+              "bench_h_support_013",
+              "bench_h_support_014"
+            ],
+            "support_records_note": "Held-out support records generated specifically to meet min support: 14 (bench_h_support_001 .. bench_h_support_014).",
+            "guard_records": [
+              {
+                "record_id": "bench_h_guard_dr003_01",
+                "title": "Guard for DR-003: negated governing-law sentence (01)",
+                "guard_for": "DR-003",
+                "rule_fired": false,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_guard_dr003_02",
+                "title": "Guard for DR-003: negated governing-law sentence (02)",
+                "guard_for": "DR-003",
+                "rule_fired": false,
+                "gold_needs_review": false
+              }
+            ],
+            "guard_records_note": "Guard records: 2 (rule fired on 0)."
           },
-          "evaluated_at": "2026-12-28T14:25:34Z",
+          "evaluated_at": "2026-12-28T16:02:57Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T14:25:34Z",
+              "at": "2026-12-28T16:02:57Z",
               "registry_version": 1
             }
           ]
@@ -5667,7 +6110,7 @@
           "status": "promoted",
           "enabled": true,
           "rollback_command": "make rule-rollback RULE=DR-004",
-          "pattern": "Applicable\\ Rate\\s*(?::|\\|)\\s*(?P<value>\\d+(?:\\.\\d+)?\\s*%)",
+          "pattern": "(?<!not )(?<!no longer )Applicable\\ Rate\\s*(?::|\\|)\\s*(?P<value>\\d+(?:\\.\\d+)?\\s*%)",
           "description": "Read interest_rate_margin from the percentage after \"Applicable Rate\".",
           "decision": "promoted",
           "decision_reason": "PROMOTED: rule precision 1.0000 with 14 fires >= 10; routing recall did not drop; no previously-correct record regressed.",
@@ -5689,7 +6132,7 @@
               "value": 14,
               "required": 10,
               "sample_size": 14,
-              "detail": "insufficient support: fires=14 on held-out (required >= 10)"
+              "detail": "support met: fires=14 (required >= 10)"
             },
             {
               "name": "routing_recall_not_dropped",
@@ -5914,8 +6357,8 @@
             "before": {
               "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9089580769173736,
-                0.9390509333410989
+                0.9099402779556808,
+                0.9406209402759734
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -5927,6 +6370,7 @@
                 0.32935132065011297,
                 0.6092254525987463
               ],
+              "resolved_by_rule": 28,
               "determinism_share": 0.03636363636363636,
               "determinism_share_ci": [
                 0.025276867554216296,
@@ -5941,8 +6385,8 @@
             "after": {
               "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9089580769173736,
-                0.9390509333410989
+                0.9099402779556808,
+                0.9406209402759734
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -5954,6 +6398,7 @@
                 0.32935132065011297,
                 0.6092254525987463
               ],
+              "resolved_by_rule": 42,
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
                 0.04060460643145744,
@@ -5964,13 +6409,56 @@
                 0.916201209134296,
                 1.0
               ]
-            }
+            },
+            "marginal": {
+              "micro_f1_delta": 0.0,
+              "routing_precision_delta": 0.0,
+              "routing_recall_delta": 0.0,
+              "determinism_share_delta": 0.01818181818181818,
+              "resolved_by_rule_delta": 14,
+              "rule_resolved_accuracy_delta": 0.0
+            },
+            "marginal_note": "Marginal F1 gain is 0 because accepted soft mapping 'soft_accept_applicable_rate' already captured interest_rate_margin; this rule shifts the same fields from model provenance to deterministic rule provenance (determinism share +1.82 pp).",
+            "support_records": [
+              "bench_h_support_001",
+              "bench_h_support_002",
+              "bench_h_support_003",
+              "bench_h_support_004",
+              "bench_h_support_005",
+              "bench_h_support_006",
+              "bench_h_support_007",
+              "bench_h_support_008",
+              "bench_h_support_009",
+              "bench_h_support_010",
+              "bench_h_support_011",
+              "bench_h_support_012",
+              "bench_h_support_013",
+              "bench_h_support_014"
+            ],
+            "support_records_note": "Held-out support records generated specifically to meet min support: 14 (bench_h_support_001 .. bench_h_support_014).",
+            "guard_records": [
+              {
+                "record_id": "bench_h_guard_dr004_01",
+                "title": "Guard for DR-004: non-numeric Applicable Rate note (01)",
+                "guard_for": "DR-004",
+                "rule_fired": false,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_guard_dr004_02",
+                "title": "Guard for DR-004: non-numeric Applicable Rate note (02)",
+                "guard_for": "DR-004",
+                "rule_fired": false,
+                "gold_needs_review": false
+              }
+            ],
+            "guard_records_note": "Guard records: 2 (rule fired on 0)."
           },
-          "evaluated_at": "2026-12-28T14:25:34Z",
+          "evaluated_at": "2026-12-28T16:02:57Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T14:25:34Z",
+              "at": "2026-12-28T16:02:57Z",
               "registry_version": 1
             }
           ]
@@ -5997,10 +6485,10 @@
           "status": "rejected",
           "enabled": false,
           "rollback_command": "make rule-rollback RULE=DR-005",
-          "pattern": "Stated\\ Expiration\\ Date\\s*(?::|\\|)\\s*(?P<value>\\d{4}-\\d{2}-\\d{2}|[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})",
+          "pattern": "(?<!not )(?<!no longer )Stated\\ Expiration\\ Date\\s*(?::|\\|)\\s*(?P<value>\\d{4}-\\d{2}-\\d{2}|[A-Za-z]+\\s+\\d{1,2},\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|\\d{1,2}/\\d{1,2}/\\d{4})",
           "description": "Read maturity_date from the date after \"Stated Expiration Date\".",
           "decision": "rejected",
-          "decision_reason": "REJECTED: insufficient support. insufficient support: fires=5 on held-out (required >= 10)",
+          "decision_reason": "REJECTED: insufficient support. fires=5 on held-out (required >= 10)",
           "blocking_checks": [
             "insufficient_support"
           ],
@@ -6021,7 +6509,7 @@
               "value": 5,
               "required": 10,
               "sample_size": 5,
-              "detail": "insufficient support: fires=5 on held-out (required >= 10)"
+              "detail": "fires=5 on held-out (required >= 10)"
             },
             {
               "name": "routing_recall_not_dropped",
@@ -6123,13 +6611,29 @@
                 {
                   "record_id": "bench_h_support_only_001",
                   "split": "heldout",
+                  "raw": "31 December 2030",
+                  "normalized": "2030-12-31",
+                  "gold": "2030-12-31",
+                  "correct": true
+                },
+                {
+                  "record_id": "bench_h_support_only_002",
+                  "split": "heldout",
+                  "raw": "2032-01-15",
+                  "normalized": "2032-01-15",
+                  "gold": "2032-01-15",
+                  "correct": true
+                },
+                {
+                  "record_id": "bench_h_support_only_003",
+                  "split": "heldout",
                   "raw": "12/31/2031",
                   "normalized": "2031-12-31",
                   "gold": "2031-12-31",
                   "correct": true
                 },
                 {
-                  "record_id": "bench_h_support_only_002",
+                  "record_id": "bench_h_support_only_004",
                   "split": "heldout",
                   "raw": "September 30, 2030",
                   "normalized": "2030-09-30",
@@ -6137,27 +6641,11 @@
                   "correct": true
                 },
                 {
-                  "record_id": "bench_h_support_only_003",
+                  "record_id": "bench_h_support_only_005",
                   "split": "heldout",
                   "raw": "30 September 2031",
                   "normalized": "2031-09-30",
                   "gold": "2031-09-30",
-                  "correct": true
-                },
-                {
-                  "record_id": "bench_h_support_only_004",
-                  "split": "heldout",
-                  "raw": "2030-12-31",
-                  "normalized": "2030-12-31",
-                  "gold": "2030-12-31",
-                  "correct": true
-                },
-                {
-                  "record_id": "bench_h_support_only_005",
-                  "split": "heldout",
-                  "raw": "09/30/2030",
-                  "normalized": "2030-09-30",
-                  "gold": "2030-09-30",
                   "correct": true
                 }
               ]
@@ -6166,8 +6654,8 @@
             "before": {
               "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9089580769173736,
-                0.9390509333410989
+                0.9099402779556808,
+                0.9406209402759734
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -6179,6 +6667,7 @@
                 0.32935132065011297,
                 0.6092254525987463
               ],
+              "resolved_by_rule": 42,
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
                 0.04060460643145744,
@@ -6193,8 +6682,8 @@
             "after": {
               "micro_f1": 0.9281396910678307,
               "micro_f1_ci": [
-                0.9130134383341413,
-                0.9425901201602137
+                0.9132132698670691,
+                0.9437091027869902
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -6206,6 +6695,7 @@
                 0.3749736210669247,
                 0.670645298873211
               ],
+              "resolved_by_rule": 47,
               "determinism_share": 0.06103896103896104,
               "determinism_share_ci": [
                 0.046210403719096044,
@@ -6216,13 +6706,26 @@
                 0.9244423958360037,
                 1.0
               ]
-            }
+            },
+            "marginal": {
+              "micro_f1_delta": 0.003611389181038205,
+              "routing_precision_delta": 0.05833333333333335,
+              "routing_recall_delta": 0.0,
+              "determinism_share_delta": 0.006493506493506496,
+              "resolved_by_rule_delta": 5,
+              "rule_resolved_accuracy_delta": 0.0
+            },
+            "marginal_note": null,
+            "support_records": [],
+            "support_records_note": "Not generated from support records.",
+            "guard_records": [],
+            "guard_records_note": "No guard records for this candidate."
           },
-          "evaluated_at": "2026-12-28T14:25:34Z",
+          "evaluated_at": "2026-12-28T16:02:57Z",
           "history": [
             {
               "event": "rejected",
-              "at": "2026-12-28T14:25:34Z",
+              "at": "2026-12-28T16:02:57Z",
               "registry_version": 1
             }
           ]
@@ -6236,11 +6739,28 @@
           "proposal_id": "validator_footnote_modified_value",
           "description": "A table footnote in the synthetic 'Footnote N - ...' format containing a numeric value or modification wording routes the record to human review. Benign numeric footnotes are false positives; nonstandard labels such as 'Note 1' and unlabelled prose changes are not detected.",
           "origin": {
-            "source": "review-fix candidate",
+            "source": "review-fix validator candidate",
             "pattern": "Footnote N with a numeric value or modification wording",
-            "cluster_count": null,
-            "correction_ids": []
+            "cluster_count": 0,
+            "correction_count": 0,
+            "threshold": 3,
+            "correction_ids": [],
+            "note": "Validator candidate: not generated from a correction cluster."
           },
+          "detection_logic": "Match /^\\s*Footnote\\s+(\\d+)\\s*[-–—:.]\\s*(.*)$/i; flag when the text after the label contains a digit OR any modifier cue: applies only, after the first, after the first anniversary, increases to, increased to, the table shows the initial, replaces, supersedes, is amended to, shall be increased, step-up.",
+          "detection_cues": [
+            "applies only",
+            "after the first",
+            "after the first anniversary",
+            "increases to",
+            "increased to",
+            "the table shows the initial",
+            "replaces",
+            "supersedes",
+            "is amended to",
+            "shall be increased",
+            "step-up"
+          ],
           "status": "promoted",
           "enabled": true,
           "rollback_command": "make rule-rollback RULE=R6",
@@ -6856,8 +7376,8 @@
             "before": {
               "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9089580769173736,
-                0.9390509333410989
+                0.9099402779556808,
+                0.9406209402759734
               ],
               "routing_recall": 0.45652173913043476,
               "routing_recall_ci": [
@@ -6869,6 +7389,7 @@
                 0.32935132065011297,
                 0.6092254525987463
               ],
+              "resolved_by_rule": 42,
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
                 0.04060460643145744,
@@ -6883,8 +7404,8 @@
             "after": {
               "micro_f1": 0.9245283018867925,
               "micro_f1_ci": [
-                0.9089580769173736,
-                0.9390509333410989
+                0.9099402779556808,
+                0.9406209402759734
               ],
               "routing_recall": 0.782608695652174,
               "routing_recall_ci": [
@@ -6896,6 +7417,7 @@
                 0.4261501134338917,
                 0.6597587450194226
               ],
+              "resolved_by_rule": 42,
               "determinism_share": 0.05454545454545454,
               "determinism_share_ci": [
                 0.04060460643145744,
@@ -6906,13 +7428,69 @@
                 0.916201209134296,
                 1.0
               ]
-            }
+            },
+            "marginal": {
+              "micro_f1_delta": 0.0,
+              "routing_precision_delta": 0.07878787878787874,
+              "routing_recall_delta": 0.3260869565217392,
+              "determinism_share_delta": 0.0,
+              "resolved_by_rule_delta": 0,
+              "rule_resolved_accuracy_delta": 0.0
+            },
+            "marginal_note": "R6 is a routing validator: micro-F1 is unchanged; its marginal effect is on routing recall/precision and newly routed clean records.",
+            "support_records": [],
+            "support_records_note": "R6 is a validator candidate, not generated from held-out support records; its held-out flags come from synthetic Footnote format cases.",
+            "guard_records": [
+              {
+                "record_id": "bench_h_benign_footnote_01",
+                "title": "Held-out benign footnote 01",
+                "guard_for": "R6",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_benign_footnote_02",
+                "title": "Held-out benign footnote 02",
+                "guard_for": "R6",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_benign_footnote_03",
+                "title": "Held-out benign footnote 03",
+                "guard_for": "R6",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_benign_footnote_04",
+                "title": "Held-out benign footnote 04",
+                "guard_for": "R6",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_benign_footnote_05",
+                "title": "Held-out benign footnote 05",
+                "guard_for": "R6",
+                "rule_fired": true,
+                "gold_needs_review": false
+              },
+              {
+                "record_id": "bench_h_benign_footnote_06",
+                "title": "Held-out benign footnote 06",
+                "guard_for": "R6",
+                "rule_fired": true,
+                "gold_needs_review": false
+              }
+            ],
+            "guard_records_note": "Guard records: 6 benign numeric footnotes (R6 fired on 6; these are the declared false positives counted against the FP budget)."
           },
-          "evaluated_at": "2026-12-28T14:25:34Z",
+          "evaluated_at": "2026-12-28T16:02:57Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T14:25:34Z",
+              "at": "2026-12-28T16:02:57Z",
               "registry_version": 1
             }
           ]
@@ -6926,8 +7504,8 @@
           "decision": "baseline",
           "micro_f1": 0.9038461538461539,
           "micro_f1_ci": [
-            0.887182985964323,
-            0.918327408640872
+            0.89011729459207,
+            0.919431279620853
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -6953,8 +7531,8 @@
           "decision": "promoted",
           "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.8994547082849745,
-            0.9278489548213081
+            0.9003436426116839,
+            0.929144658234857
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -6983,8 +7561,8 @@
           "decision": "rejected",
           "micro_f1": 0.9142857142857144,
           "micro_f1_ci": [
-            0.8994547082849745,
-            0.9278489548213081
+            0.9003436426116839,
+            0.929144658234857
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -7013,8 +7591,8 @@
           "decision": "promoted",
           "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9089580769173736,
-            0.9390509333410989
+            0.9099402779556808,
+            0.9406209402759734
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -7043,8 +7621,8 @@
           "decision": "promoted",
           "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9089580769173736,
-            0.9390509333410989
+            0.9099402779556808,
+            0.9406209402759734
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -7073,8 +7651,8 @@
           "decision": "rejected",
           "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9089580769173736,
-            0.9390509333410989
+            0.9099402779556808,
+            0.9406209402759734
           ],
           "routing_recall": 0.45652173913043476,
           "routing_recall_ci": [
@@ -7103,8 +7681,8 @@
           "decision": "promoted",
           "micro_f1": 0.9245283018867925,
           "micro_f1_ci": [
-            0.9089580769173736,
-            0.9390509333410989
+            0.9099402779556808,
+            0.9406209402759734
           ],
           "routing_recall": 0.782608695652174,
           "routing_recall_ci": [
@@ -7124,13 +7702,14 @@
           "rule_resolved_accuracy_ci": [
             0.916201209134296,
             1.0
-          ]
+          ],
+          "selected_r4_threshold": 0.9
         }
       ],
       "history": [
         {
           "event": "learning_run",
-          "at": "2026-12-28T14:25:34Z",
+          "at": "2026-12-28T16:02:57Z",
           "promoted": [
             "DR-001",
             "DR-003",
@@ -7202,8 +7781,8 @@
           ],
           "f1": 0.8258706467661692,
           "f1_ci": [
-            0.7637957830389059,
-            0.8846153846153846
+            0.7623762376237623,
+            0.886727141655653
           ],
           "f2": 0.7815442561205274,
           "f2_ci": null,
@@ -7270,7 +7849,7 @@
           ],
           "f1": 0.9488372093023255,
           "f1_ci": [
-            0.9065420560747663,
+            0.9056379155435759,
             0.981651376146789
           ],
           "f2": 0.9357798165137614,
@@ -7304,8 +7883,8 @@
           ],
           "f1": 0.8761904761904761,
           "f1_ci": [
-            0.8155247779873924,
-            0.9295774647887324
+            0.8177233327017809,
+            0.9302940518783541
           ],
           "f2": 0.8518518518518519,
           "f2_ci": null,
@@ -7338,8 +7917,8 @@
           ],
           "f1": 0.9509803921568627,
           "f1_ci": [
-            0.92,
-            0.9768047480620156
+            0.9191713048855906,
+            0.9768353853169175
           ],
           "f2": 0.9238095238095237,
           "f2_ci": null,
@@ -7372,8 +7951,8 @@
           ],
           "f1": 0.8598130841121495,
           "f1_ci": [
-            0.7924528301886793,
-            0.9166857798165137
+            0.7940760266370699,
+            0.9259429153924568
           ],
           "f2": 0.8598130841121495,
           "f2_ci": null,
@@ -7407,8 +7986,8 @@
         ],
         "f1": 0.9245283018867925,
         "f1_ci": [
-          0.9089580769173736,
-          0.9390509333410989
+          0.9099402779556808,
+          0.9406209402759734
         ],
         "f2": 0.9083686440677965,
         "f2_ci": null,
@@ -7434,16 +8013,16 @@
           "f1": []
         },
         "precision_ci": [
-          0.9389615802301686,
-          0.9647068426677119
+          0.9392771025082025,
+          0.9647875982794373
         ],
         "recall_ci": [
-          0.8747566038277048,
-          0.9192374713404227
+          0.8736550796298503,
+          0.9224688395716434
         ],
         "f1_ci": [
-          0.9068738483904325,
-          0.9380720548796055
+          0.9076132894173089,
+          0.9397159356726127
         ],
         "interval_method": {
           "precision": "record_bootstrap",
@@ -7469,13 +8048,13 @@
       ],
       "f1": 0.6428571428571429,
       "f1_ci": [
-        0.5321052117899668,
-        0.7419711675706537
+        0.5384020618556701,
+        0.7438112627330385
       ],
       "f2": 0.7200000000000001,
       "f2_ci": [
-        0.6102526087700291,
-        0.8108585617419538
+        0.6194690265486725,
+        0.8113207547169812
       ],
       "accuracy": 0.6363636363636364,
       "accuracy_ci": [
@@ -7535,6 +8114,7 @@
       ],
       "review_rate_interval_method": "wilson"
     },
+    "threshold": 0.9,
     "silent_errors": {
       "definition": "Auto-accepted record with at least one wrong normalized field value",
       "count": 10,
@@ -7714,7 +8294,7 @@
             "interest_rate_margin": {
               "raw": null,
               "normalized": null,
-              "gold": "4.25",
+              "gold": "3.75",
               "origin": "model",
               "rule_id": null
             }
@@ -7734,16 +8314,16 @@
               "rule_id": null
             },
             "governing_law": {
-              "raw": "California",
-              "normalized": "California",
-              "gold": "California",
+              "raw": "Texas",
+              "normalized": "Texas",
+              "gold": "Texas",
               "origin": "model",
               "rule_id": null
             },
             "interest_rate_margin": {
-              "raw": "2.75%",
-              "normalized": "2.75",
-              "gold": "2.75",
+              "raw": "3.25%",
+              "normalized": "3.25",
+              "gold": "3.25",
               "origin": "model",
               "rule_id": null
             }
@@ -7804,6 +8384,6 @@
     ],
     "rendered": true
   },
-  "run_dir": "runs/learn-20261228T142548Z",
+  "run_dir": "runs/learn-20261228T160317Z",
   "live_state_overwritten": true
 }

@@ -617,6 +617,70 @@ def precision_recall_curve(sweep: Iterable[dict[str, Any]]) -> list[dict[str, An
     return points
 
 
+def efficient_frontier(points: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Non-dominated (precision, recall) points from a threshold sweep.
+
+    A point is dominated when another point has at least as high precision and
+    recall and is strictly better on one. Duplicate (precision, recall) points
+    are grouped and carry every threshold that produced them.
+    """
+    defined = [
+        p for p in points if p.get("precision") is not None and p.get("recall") is not None
+    ]
+    non_dominated = []
+    for p in defined:
+        dominated = any(
+            q["precision"] >= p["precision"]
+            and q["recall"] >= p["recall"]
+            and (q["precision"] > p["precision"] or q["recall"] > p["recall"])
+            for q in defined
+        )
+        if not dominated:
+            non_dominated.append(p)
+    grouped: dict[tuple[float, float], dict[str, Any]] = {}
+    for p in sorted(non_dominated, key=lambda x: x["threshold"]):
+        key = (round(float(p["precision"]), 10), round(float(p["recall"]), 10))
+        if key not in grouped:
+            grouped[key] = {**p, "thresholds": [p["threshold"]]}
+        else:
+            grouped[key]["thresholds"].append(p["threshold"])
+    return sorted(grouped.values(), key=lambda x: (x["recall"], x["precision"]))
+
+
+def prevalence_projection(routing: dict[str, Any], prevalence: float) -> dict[str, Any]:
+    """Illustrative routing projection from held-out sensitivity and FPR.
+
+    sensitivity (recall) = P(routed | problem)
+    false_positive_rate = P(routed | clean) = FP / (FP + TN)
+    review_rate = pi * sensitivity + (1 - pi) * false_positive_rate
+    routing_precision = pi * sensitivity / review_rate
+    silent_error_rate = pi * (1 - sensitivity)
+    """
+    pi = float(prevalence)
+    se = routing.get("recall")
+    fp = int(routing.get("fp", 0))
+    tn = int(routing.get("tn", 0))
+    fpr = safe_div(fp, fp + tn)
+    if se is None or fpr is None:
+        return {
+            "prevalence": pi,
+            "sensitivity": se,
+            "false_positive_rate": fpr,
+            "review_rate": None,
+            "routing_precision": None,
+            "silent_error_rate": None,
+        }
+    review_rate = pi * se + (1.0 - pi) * fpr
+    return {
+        "prevalence": pi,
+        "sensitivity": se,
+        "false_positive_rate": fpr,
+        "review_rate": review_rate,
+        "routing_precision": safe_div(pi * se, review_rate),
+        "silent_error_rate": pi * (1.0 - se),
+    }
+
+
 def determinism_share(resolved_by_rule: int, resolved_by_model: int) -> dict[str, Any]:
     """Percentage of field slots whose primary value came from a promoted rule."""
     total = resolved_by_rule + resolved_by_model

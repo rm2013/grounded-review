@@ -331,13 +331,111 @@ def test_eval_endpoint_uses_benchmark_and_includes_intervals_drift_r6(api_env):
     assert data["r6_effect"]["routing_recall_with_r6"] == pytest.approx(36 / 46)
     assert data["r6_effect"]["false_positive_flags"] == 6
     curves = data["pr_curves"]
-    assert curves["current_threshold"] == pytest.approx(0.8)
+    assert curves["current_threshold"] == pytest.approx(0.9)
+    assert data["baseline_threshold"] == pytest.approx(0.8)
+    assert data["threshold"] == pytest.approx(0.9)
     assert "step-like" in curves["caption"].lower()
     assert "non-R4" in curves["caption"]
     for key in ("baseline", "after"):
         pts = curves[key]["points"]
         thresholds = [p["threshold"] for p in pts]
         assert thresholds == sorted(thresholds)
-        assert 0.0 in thresholds and 0.8 in thresholds and 1.0 in thresholds
+        assert 0.0 in thresholds and 1.0 in thresholds
         assert curves[key]["non_r4_recall_floor"] == pts[0]["recall"]
+    assert 0.8 in [p["threshold"] for p in curves["baseline"]["points"]]
+    assert 0.9 in [p["threshold"] for p in curves["after"]["points"]]
+    assert curves["baseline"]["current_threshold"] == pytest.approx(0.8)
+    assert curves["after"]["current_threshold"] == pytest.approx(0.9)
     assert len(data["learn_report"]["rules"]["candidates"]) == 6
+
+
+def test_eval_report_is_public_safe_and_exposes_threshold_frontier_prevalence(api_env):
+    from app.metrics import prevalence_projection
+
+    data = api_env["client"].get("/api/eval").json()
+    report = data["learn_report"]
+    assert report is not None
+    assert "run_dir" not in report
+    assert report["threshold_selection"]["split"] == "learning"
+    assert report["threshold_selection"]["selected_threshold"] == pytest.approx(0.9)
+
+    assert data["before"]["threshold"] == pytest.approx(0.8)
+    assert data["after"]["threshold"] == pytest.approx(0.9)
+    assert data["threshold"] == pytest.approx(0.9)
+    assert data["baseline_threshold"] == pytest.approx(0.8)
+    assert data["after"]["routing"]["precision"] == pytest.approx(36 / 66)
+    assert data["after"]["routing"]["recall"] == pytest.approx(36 / 46)
+    assert data["after"]["silent_errors"]["count"] == 10
+
+    # Efficient frontier: non-dominated (precision, recall) points with intervals.
+    for key in ("baseline", "after"):
+        frontier = data["pr_curves"][key]["efficient_frontier"]
+        assert frontier
+        for point in frontier:
+            assert point["thresholds"]
+            assert point["precision_ci"] is not None
+            assert point["recall_ci"] is not None
+            assert point["review_rate"] == pytest.approx(point["predicted_positive"] / 110)
+            assert point["review_rate_ci"] is not None
+        for a in frontier:
+            for b in frontier:
+                if a is b:
+                    continue
+                assert not (
+                    b["precision"] >= a["precision"]
+                    and b["recall"] >= a["recall"]
+                    and (b["precision"] > a["precision"] or b["recall"] > a["recall"])
+                )
+
+    # Prevalence metadata and projection reproduce Level 2 at the observed prevalence.
+    pv = data["prevalence_view"]
+    assert pv["min"] == 0.01 and pv["max"] == 0.5
+    assert pv["observed_prevalence"] == pytest.approx(46 / 110)
+    assert "Illustrative only" in pv["note"]
+    routing = data["after"]["routing"]
+    projected = prevalence_projection(routing, pv["observed_prevalence"])
+    assert projected["routing_precision"] == pytest.approx(routing["precision"])
+    assert projected["review_rate"] == pytest.approx(routing["review_rate"])
+    assert projected["silent_error_rate"] == pytest.approx(data["after"]["silent_errors"]["rate"])
+    low = prevalence_projection(routing, 0.05)
+    assert low["review_rate"] < projected["review_rate"]
+    assert low["routing_precision"] < projected["routing_precision"]
+
+    # Learning report carries support/guard/marginal/R6-card evidence.
+    candidates = {c["id"]: c for c in report["rules"]["candidates"]}
+    dr001 = candidates["DR-001"]
+    support_check = next(c for c in dr001["checks"] if c["name"] == "insufficient_support")
+    assert support_check["detail"] == "support met: fires=14 (required >= 10)"
+    assert len(dr001["evidence"]["support_records"]) == 14
+    assert len(dr001["evidence"]["guard_records"]) == 2
+    assert all(g["rule_fired"] is False for g in dr001["evidence"]["guard_records"])
+    dr004 = candidates["DR-004"]
+    assert dr004["evidence"]["marginal"]["micro_f1_delta"] == pytest.approx(0.0)
+    assert "soft_accept_applicable_rate" in dr004["evidence"]["marginal_note"]
+    r6 = candidates["R6"]
+    assert r6["kind"] == "validator"
+    assert "Footnote" in r6["detection_logic"]
+    assert r6["origin"]["cluster_count"] == 0
+
+
+def test_rules_endpoint_exposes_r6_detection_logic_and_guard_evidence(api_env):
+    data = api_env["client"].get("/api/rules").json()
+    by_id = {r["id"]: r for r in data["rules"]}
+    r6 = by_id["R6"]
+    assert r6["detection_logic"]
+    assert "modifier cue" in r6["detection_logic"]
+    assert r6["detection_cues"]
+    assert r6["origin"]["cluster_count"] == 0
+    assert r6["origin"]["threshold"] == 3
+    assert len(r6["evidence"]["guard_records"]) == 6
+    assert all(g["rule_fired"] is True for g in r6["evidence"]["guard_records"])
+
+    dr001 = by_id["DR-001"]
+    check = next(c for c in dr001["checks"] if c["name"] == "insufficient_support")
+    assert check["detail"] == "support met: fires=14 (required >= 10)"
+    assert dr001["evidence"]["guard_records"]
+    assert all(g["rule_fired"] is False for g in dr001["evidence"]["guard_records"])
+
+    dr005 = by_id["DR-005"]
+    assert dr005["decision_reason"].count("insufficient support") == 1
+    assert "fires=5 on held-out (required >= 10)" in dr005["decision_reason"]

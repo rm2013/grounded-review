@@ -48,9 +48,11 @@ def print_report(report: dict) -> None:
         f"{report['min_rule_precision']:.2f} | min support: {report['min_rule_support']} held-out fires"
     )
     print(
-        "Intervals: Wilson 95% for pooled routing precision/recall/accuracy and silent-error rates; "
-        "seeded record-level bootstrap 95% (1,000 resamples, seed 20260214) for micro-F1, field/macro metrics, "
-        "determinism share and rule-resolved accuracy."
+        "Intervals: Wilson 95% (Clopper-Pearson exact fallback) for every proportion - routing "
+        "precision/recall/accuracy, review rate, silent-error rates, per-field precision/recall, "
+        "rule precision/coverage, format-drift coverage, determinism share and rule-resolved accuracy. "
+        "Seeded record-level bootstrap 95% (1,000 resamples, seed 20260214) for F1, F2 and macro "
+        "averages (point-inclusive; exact component fallback if degenerate)."
     )
 
     print("")
@@ -121,6 +123,20 @@ def print_report(report: dict) -> None:
         for check in item.get("checks", []):
             if not check.get("passed"):
                 print(f"     FAILED {check['name']}: {check['detail']}")
+        marginal = ev.get("marginal") or {}
+        print(
+            f"  -> marginal (if applied): micro-F1 delta={marginal.get('micro_f1_delta')}, "
+            f"routing precision delta={marginal.get('routing_precision_delta')}, "
+            f"routing recall delta={marginal.get('routing_recall_delta')}, "
+            f"determinism share delta={marginal.get('determinism_share_delta')}, "
+            f"rule-resolved fields delta={marginal.get('resolved_by_rule_delta')}"
+        )
+        if ev.get("marginal_note"):
+            print(f"     {ev['marginal_note']}")
+        if ev.get("support_records_note"):
+            print(f"  -> {ev['support_records_note']}")
+        if ev.get("guard_records_note"):
+            print(f"  -> {ev['guard_records_note']}")
         if item.get("kind") == "validator":
             new_clean = ev.get("newly_routed_clean") or []
             print(
@@ -129,10 +145,18 @@ def print_report(report: dict) -> None:
             )
 
     print("")
+    selection = report.get("threshold_selection") or {}
+    print(
+        f"R4 confidence threshold selection: selected {float(report.get('selected_r4_threshold', 0.0)):.2f} "
+        f"on the {selection.get('split', 'learning')} split; baseline/default "
+        f"{float(report.get('confidence_threshold', 0.0)):.2f}; criterion: {selection.get('criterion')}"
+    )
+    print(f"  {selection.get('note')}")
+    print("")
     print("=== Part 4 - Determinism share across learning cycles (benchmark held-out) ===")
     h4 = (
         f"{'Cycle':<5} {'Label':<32} {'Rule fields':>11} {'Model fields':>12} "
-        f"{'Determinism share [boot]':>32} {'Rule-resolved accuracy [boot]':>36} "
+        f"{'Determinism share [Wilson]':>32} {'Rule-resolved accuracy [Wilson]':>36} "
         f"{'Micro-F1 [boot]':>27} {'Route recall [Wilson]':>27}"
     )
     print(h4)
@@ -150,6 +174,10 @@ def print_report(report: dict) -> None:
     final = report["final"]
     print("")
     print("=== Final benchmark held-out summary after accepted changes ===")
+    print(
+        f"R4 confidence threshold: {float(final.get('threshold', 0.0)):.2f} "
+        f"(selected on the learning split; baseline {float(report.get('confidence_threshold', 0.0)):.2f})"
+    )
     fm = final["field_metrics"]
     print(
         f"Micro precision / recall / F1: "

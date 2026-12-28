@@ -9,7 +9,7 @@ import {
   RuleChip,
   Time,
 } from '../components/Common.jsx';
-import { EVENT_LABEL, short } from '../format.js';
+import { ABSENT_FIELD_LABEL, EVENT_LABEL, short } from '../format.js';
 
 const FILTERS = [
   { value: 'all', label: 'All events' },
@@ -163,8 +163,8 @@ export default function AuditLogPage() {
                             {Object.keys(entry.after_values || {}).map((field) => (
                               <tr key={field}>
                                 <td><code>{field}</code></td>
-                                <td>{entry.before_values?.[field] === null ? <em>null</em> : short(entry.before_values?.[field], 60)}</td>
-                                <td>{entry.after_values?.[field] === null ? <em>null</em> : short(entry.after_values?.[field], 60)}</td>
+                                <td>{entry.before_values?.[field] === null ? <em>{ABSENT_FIELD_LABEL}</em> : short(entry.before_values?.[field], 60)}</td>
+                                <td>{entry.after_values?.[field] === null ? <em>{ABSENT_FIELD_LABEL}</em> : short(entry.after_values?.[field], 60)}</td>
                               </tr>
                             ))}
                           </tbody>

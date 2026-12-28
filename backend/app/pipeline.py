@@ -48,6 +48,7 @@ class PipelineState(TypedDict, total=False):
     before_values: dict[str, str | None]
     changed_fields: dict[str, Any]
     field_actions: dict[str, Any]
+    requested_source_documents: list[str]
     audit_entry: dict[str, Any] | None
     awaiting_review: bool
     persist: bool
@@ -167,7 +168,8 @@ def _describe_review_action(decision: ReviewDecision, changed: dict[str, Any]) -
             parts.append(f"edited {field} to '{fd.value}'")
         elif fd.action == "not_stated":
             parts.append(f"marked {field} as not stated in document")
-    non_accept = len(parts)
+        elif fd.action == "request_source_document":
+            parts.append(f"requested source document for {field}")
     remaining = len(FIELDS) - sum(
         1
         for f in FIELDS
@@ -197,6 +199,7 @@ def human_review_node(state: PipelineState) -> dict[str, Any]:
     final: dict[str, str | None] = {}
     changed: dict[str, Any] = {}
     field_actions: dict[str, Any] = {}
+    requested_documents: list[str] = []
     for field in FIELDS:
         fd: FieldDecision = decision.field_decisions.get(field) or FieldDecision(action="accept")
         old = before.get(field)
@@ -212,10 +215,20 @@ def human_review_node(state: PipelineState) -> dict[str, Any]:
             new = str(fd.value).strip()
         elif fd.action == "not_stated":
             new = None
+        elif fd.action == "request_source_document":
+            # Keep any extracted value in place, but record that the field is
+            # unresolved until the source document is supplied.
+            new = old
+            requested_documents.append(field)
         else:  # pragma: no cover - Pydantic rejects unknown actions
             raise ReviewDecisionError(f"{field}: unsupported action {fd.action!r}")
         final[field] = new
-        field_actions[field] = {"action": fd.action, "before": old, "after": new}
+        field_actions[field] = {
+            "action": fd.action,
+            "before": old,
+            "after": new,
+            "source_document_requested": fd.action == "request_source_document",
+        }
         if new != old:
             changed[field] = {"before": old, "after": new}
     return {
@@ -224,6 +237,7 @@ def human_review_node(state: PipelineState) -> dict[str, Any]:
         "before_values": before,
         "changed_fields": changed,
         "field_actions": field_actions,
+        "requested_source_documents": requested_documents,
         "reviewer": decision.reviewer,
         "reviewer_action": _describe_review_action(decision, changed),
     }
@@ -251,6 +265,7 @@ def record_decision_node(state: PipelineState) -> dict[str, Any]:
             "after_values": after,
             "changed_fields": state.get("changed_fields") or {},
             "field_actions": state.get("field_actions") or {},
+            "requested_source_documents": state.get("requested_source_documents") or [],
             "final_decision": "auto_accepted" if route == "auto_accept" else "review_completed",
         }
     )

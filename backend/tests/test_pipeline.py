@@ -195,3 +195,35 @@ def test_human_review_continuation_writes_only_decision_event(tmp_path, monkeypa
     assert out["audit_entry"]["before_values"]["facility_amount"] == "USD 150,000,000"
     assert out["audit_entry"]["after_values"]["facility_amount"] == "USD 175,000,000"
     assert out["audit_entry"]["rule_ids_fired"] == ["R3"]
+
+
+def test_human_review_can_request_source_document_and_keeps_value():
+    rec = BY_ID["record_conflicting_amount"]
+    out = run_pipeline(
+        record_id=rec["record_id"],
+        title=rec["title"],
+        document=doc_for("record_conflicting_amount"),
+        rules=[],
+        reviewer_decision={
+            "reviewer": "test-reviewer",
+            "field_decisions": {
+                "facility_amount": {"action": "request_source_document"},
+            },
+        },
+    )
+    assert out["awaiting_review"] is False
+    assert out["requested_source_documents"] == ["facility_amount"]
+    entry = out["audit_entry"]
+    assert entry["event_type"] == "reviewer_decision"
+    assert entry["requested_source_documents"] == ["facility_amount"]
+    assert entry["before_values"]["facility_amount"] == "USD 150,000,000"
+    assert entry["after_values"]["facility_amount"] == "USD 150,000,000"
+    assert "facility_amount" not in entry["changed_fields"]
+    assert entry["field_actions"]["facility_amount"] == {
+        "action": "request_source_document",
+        "before": "USD 150,000,000",
+        "after": "USD 150,000,000",
+        "source_document_requested": True,
+    }
+    assert "requested source document for facility_amount" in entry["reviewer_action"]
+    assert "accepted remaining 6 fields" in entry["reviewer_action"]

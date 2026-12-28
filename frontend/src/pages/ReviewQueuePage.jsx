@@ -10,12 +10,13 @@ import {
   RuleChip,
   StatusBadge,
 } from '../components/Common.jsx';
-import { displayUtcTimestamp, short } from '../format.js';
+import { ABSENT_FIELD_LABEL, displayUtcTimestamp, short } from '../format.js';
 
 const ACTIONS = [
   { value: 'accept', label: 'Accept extracted value' },
   { value: 'edit', label: 'Edit value' },
   { value: 'not_stated', label: 'Not stated in document' },
+  { value: 'request_source_document', label: 'Request source document' },
 ];
 
 export default function ReviewQueuePage() {
@@ -128,6 +129,8 @@ export default function ReviewQueuePage() {
         fieldDecisions[f.field] = { action: 'edit', value: choice.value.trim() };
       } else if (choice.action === 'not_stated') {
         fieldDecisions[f.field] = { action: 'not_stated' };
+      } else if (choice.action === 'request_source_document') {
+        fieldDecisions[f.field] = { action: 'request_source_document' };
       } else {
         fieldDecisions[f.field] = { action: 'accept' };
       }
@@ -139,6 +142,7 @@ export default function ReviewQueuePage() {
       const beforeValues = {};
       const afterValues = {};
       const changedFields = {};
+      const requestedDocuments = [];
       Object.values(detail.fields).forEach((f) => {
         const choice = fieldDecisions[f.field];
         beforeValues[f.field] = f.value;
@@ -146,6 +150,10 @@ export default function ReviewQueuePage() {
         if (choice.action === 'accept') next = f.value;
         else if (choice.action === 'edit') next = choice.value;
         else if (choice.action === 'not_stated') next = null;
+        else if (choice.action === 'request_source_document') {
+          next = f.value;
+          requestedDocuments.push(f.field);
+        }
         afterValues[f.field] = next;
         if (next !== f.value) {
           changedFields[f.field] = { before: f.value, after: next };
@@ -159,6 +167,8 @@ export default function ReviewQueuePage() {
         else if (choice.action === 'edit') actionParts.push(`edited ${f.field} to '${choice.value}'`);
         else if (choice.action === 'not_stated') {
           actionParts.push(`marked ${f.field} as not stated in document`);
+        } else if (choice.action === 'request_source_document') {
+          actionParts.push(`requested source document for ${f.field}`);
         }
       });
       if (actionParts.length === 0) {
@@ -178,6 +188,7 @@ export default function ReviewQueuePage() {
         before_values: beforeValues,
         after_values: afterValues,
         changed_fields: changedFields,
+        requested_source_documents: requestedDocuments,
         system_generated: false,
         origin: 'visitor_sandbox_client_only',
         persisted: false,
@@ -222,8 +233,8 @@ export default function ReviewQueuePage() {
         <h1>Review queue</h1>
         <p className="lede">
           Records with any failed rule wait here. Open a record to see the extracted fields, the exact
-          evidence gap and the source document, then accept, edit, or mark a field “not stated in
-          document”.
+          evidence gap and the source document, then accept, edit, mark a field “not stated in
+          document”, or request the source document.
         </p>
       </div>
 
@@ -344,8 +355,8 @@ export default function ReviewQueuePage() {
                           return (
                             <tr key={field} className={changed ? 'row-changed' : ''}>
                               <td><code>{field}</code></td>
-                              <td>{before === null ? <em>not stated</em> : short(before, 70)}</td>
-                              <td>{after === null ? <em>not stated</em> : short(after, 70)}</td>
+                              <td>{before === null ? <em>{ABSENT_FIELD_LABEL}</em> : short(before, 70)}</td>
+                              <td>{after === null ? <em>{ABSENT_FIELD_LABEL}</em> : short(after, 70)}</td>
                             </tr>
                           );
                         })}
@@ -365,8 +376,9 @@ export default function ReviewQueuePage() {
                   </h3>
                   <p className="muted small">
                     Every field flagged by a rule has <strong>no default action</strong> - you must choose
-                    accept, edit, or “not stated in document”. Non-flagged fields default to accept, and you
-                    may still change them.{' '}
+                    accept, edit, “not stated in document”, or “request source document”. Requesting the
+                    source document keeps the extracted value in place and records the request in the
+                    audit event. Non-flagged fields default to accept, and you may still change them.{' '}
                     {queueData.public_mode
                       ? 'In this public demo the form never calls the API: it builds a preview audit event in your browser only. The shared audit log and rule state stay unchanged.'
                       : 'Submitting writes one reviewer-decision audit event with before/after values; live reviews never feed rule promotion.'}
@@ -412,7 +424,7 @@ export default function ReviewQueuePage() {
                               </td>
                               <td>
                                 <span className={f.value === null ? 'value-missing' : 'value-primary'}>
-                                  {f.value === null ? 'Not extracted' : f.value}
+                                  {f.value === null ? ABSENT_FIELD_LABEL : f.value}
                                 </span>
                                 {f.alternatives.length > 0 ? (
                                   <div className="alternatives">

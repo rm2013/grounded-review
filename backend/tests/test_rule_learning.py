@@ -21,6 +21,7 @@ from app.rule_learning import (
     generate_candidate_rule,
     load_corrections,
     load_soft_proposals,
+    select_r4_threshold,
 )
 from app.rules_engine import (
     apply_rules_to_extraction,
@@ -279,7 +280,7 @@ def test_rule_promotion_gate_checks_are_independent():
         "field_metrics": {"micro": {"f1": 0.8}},
         "routing": {"recall": 0.8, "precision": 0.8, "tp": 2, "fn": 0, "total": 10},
         "n_records": 10,
-        "determinism": {"share": 0.0, "rule_resolved_accuracy": None},
+        "determinism": {"share": 0.0, "resolved_by_rule": 0, "rule_resolved_accuracy": None},
         "records": {
             "r1": {
                 "title": "R1", "record_correct": True, "route": "auto_accept", "needs_review": False,
@@ -318,7 +319,7 @@ def _summary(f1, route_recall, records=None):
     return {
         "field_metrics": {"micro": {"f1": f1, "precision": f1, "recall": f1}},
         "routing": {"recall": route_recall},
-        "determinism": {"share": 0.0, "rule_resolved_accuracy": None},
+        "determinism": {"share": 0.0, "resolved_by_rule": 0, "rule_resolved_accuracy": None},
         "records": records or {},
     }
 
@@ -543,7 +544,7 @@ def test_r6_validator_rejection_checks_fp_budget_and_routing_precision():
     base = {
         "routing": {"precision": 0.5, "recall": 0.5, "tp": 1, "fn": 1, "total": 4},
         "field_metrics": {"micro": {"f1": 0.8}},
-        "determinism": {"share": 0.0, "rule_resolved_accuracy": None},
+        "determinism": {"share": 0.0, "resolved_by_rule": 0, "rule_resolved_accuracy": None},
         "n_records": 4,
         "records": {
             "clean": {"title": "Clean", "route": "auto_accept", "needs_review": False},
@@ -656,3 +657,147 @@ def test_residual_and_r6_format_drift_slices_remain_silent_errors(learned):
     # part of the post-learning silent-error count (4 residual + 6 R6 drift).
     assert final["silent_errors"]["count"] == 10
     assert final["routing"]["fn"] == 10
+
+
+# ---------------------------------------------------------------------------
+# R4 threshold selection, marginal contribution, support/guard evidence
+# ---------------------------------------------------------------------------
+
+
+def test_r4_threshold_selected_on_learning_split_and_applied_to_final_eval(learned):
+    assert learned["confidence_threshold"] == pytest.approx(0.8)
+    assert learned["selected_r4_threshold"] == pytest.approx(0.9)
+    selection = learned["threshold_selection"]
+    assert selection["split"] == "learning"
+    assert selection["selected_threshold"] == pytest.approx(0.9)
+    assert selection["criterion"].startswith("maximize routing F2")
+    assert 0.8 in selection["candidate_thresholds"]
+    assert 1.0 in selection["candidate_thresholds"]
+    assert "held-out split is not used" in selection["note"]
+    assert "0.90 and 0.91" in selection["note"]
+
+    registry = learned["rules"]["registry"]
+    assert registry["selected_r4_threshold"] == pytest.approx(0.9)
+    assert registry["default_r4_threshold"] == pytest.approx(0.8)
+    assert registry["threshold_selection"]["split"] == "learning"
+
+    # Baseline (candidate gates) stays at the configured 0.80; final held-out
+    # report uses the threshold selected on the learning split.
+    assert learned["baseline"]["threshold"] == pytest.approx(0.8)
+    assert learned["final"]["threshold"] == pytest.approx(0.9)
+    assert learned["final"]["routing"]["recall"] == pytest.approx(36 / 46)
+    assert learned["final"]["silent_errors"]["count"] == 10
+
+
+def test_select_r4_threshold_depends_only_on_learning_records(learned):
+    accepted = [
+        PROPOSALS[c["proposal_id"]]
+        for c in learned["soft"]["candidates"]
+        if c["decision"] == "accepted"
+    ]
+    config = apply_soft_proposals(BASE_CONFIG, accepted)
+    promoted = [c for c in learned["rules"]["candidates"] if c["status"] == "promoted"]
+    selection = select_r4_threshold(LEARNING, MockExtractor(config), promoted)
+    assert selection["selected_threshold"] == pytest.approx(0.9)
+    assert selection["split"] == "learning"
+
+    # The held-out split alone would pick a different threshold, showing the
+    # two splits are not being mixed (the selected value comes from learning).
+    heldout_selection = select_r4_threshold(HELDOUT, MockExtractor(config), promoted)
+    assert heldout_selection["selected_threshold"] != pytest.approx(0.9)
+
+
+def test_support_gate_text_and_support_records_are_labelled(learned):
+    by_id = _rules_by_id(learned)
+    for rule_id in ("DR-001", "DR-003", "DR-004"):
+        rule = by_id[rule_id]
+        check = next(c for c in rule["checks"] if c["name"] == "insufficient_support")
+        assert check["passed"] is True
+        assert check["detail"] == "support met: fires=14 (required >= 10)"
+        ev = rule["evidence"]
+        assert len(ev["support_records"]) == 14
+        assert ev["support_records"][0] == "bench_h_support_001"
+        assert ev["support_records"][-1] == "bench_h_support_014"
+        assert "generated specifically to meet min support" in ev["support_records_note"]
+        assert "bench_h_support_001 .. bench_h_support_014" in ev["support_records_note"]
+
+    support_only = by_id["DR-005"]
+    check = next(c for c in support_only["checks"] if c["name"] == "insufficient_support")
+    assert check["passed"] is False
+    assert check["detail"] == "fires=5 on held-out (required >= 10)"
+    # The rejection reason mentions "insufficient support" exactly once.
+    reason = support_only["decision_reason"]
+    assert reason.startswith("REJECTED: insufficient support.")
+    assert reason.count("insufficient support") == 1
+    assert "fires=5 on held-out (required >= 10)" in reason
+    assert support_only["evidence"]["support_records"] == []
+    assert support_only["evidence"]["support_records_note"] == "Not generated from support records."
+
+
+def test_every_promoted_rule_has_guard_records(learned):
+    by_id = _rules_by_id(learned)
+    for rule_id in ("DR-001", "DR-003", "DR-004"):
+        guards = by_id[rule_id]["evidence"]["guard_records"]
+        assert len(guards) == 2
+        assert all(g["guard_for"] == rule_id for g in guards)
+        assert all(g["rule_fired"] is False for g in guards)
+        assert all(g["gold_needs_review"] is False for g in guards)
+        assert "Guard records: 2 (rule fired on 0)" in by_id[rule_id]["evidence"]["guard_records_note"]
+
+    r6_guards = by_id["R6"]["evidence"]["guard_records"]
+    assert len(r6_guards) == 6
+    assert all(g["guard_for"] == "R6" for g in r6_guards)
+    assert all(g["rule_fired"] is True for g in r6_guards)
+    assert all(g["gold_needs_review"] is False for g in r6_guards)
+    assert all(g["record_id"].startswith("bench_h_benign_footnote_") for g in r6_guards)
+    assert "declared false positives" in by_id["R6"]["evidence"]["guard_records_note"]
+
+
+def test_marginal_contribution_is_shown_per_candidate(learned):
+    by_id = _rules_by_id(learned)
+    for candidate in by_id.values():
+        marginal = candidate["evidence"]["marginal"]
+        assert set(marginal) == {
+            "micro_f1_delta",
+            "routing_precision_delta",
+            "routing_recall_delta",
+            "determinism_share_delta",
+            "resolved_by_rule_delta",
+            "rule_resolved_accuracy_delta",
+        }
+
+    dr004 = by_id["DR-004"]
+    assert dr004["evidence"]["marginal"]["micro_f1_delta"] == pytest.approx(0.0)
+    assert dr004["evidence"]["marginal"]["determinism_share_delta"] > 0
+    note = dr004["evidence"]["marginal_note"]
+    assert "soft_accept_applicable_rate" in note
+    assert "already captured interest_rate_margin" in note
+
+    for rule_id in ("DR-001", "DR-003"):
+        assert by_id[rule_id]["evidence"]["marginal"]["micro_f1_delta"] > 0
+        assert by_id[rule_id]["evidence"]["marginal_note"] is None
+
+    r6 = by_id["R6"]
+    assert r6["evidence"]["marginal"]["micro_f1_delta"] == pytest.approx(0.0)
+    assert "routing validator" in r6["evidence"]["marginal_note"]
+
+
+def test_r6_card_exposes_detection_logic_and_safe_learning_examples(learned):
+    for candidate in learned["rules"]["candidates"]:
+        learning_evidence = candidate["evidence"]["learning_split"]["evidence"]
+        for entry in learning_evidence:
+            if entry.get("detected"):
+                assert entry.get("footnotes"), entry
+            else:
+                assert entry.get("normalized") is not None, entry
+
+    r6 = _rules_by_id(learned)["R6"]
+    assert r6["kind"] == "validator"
+    assert "Footnote" in r6["detection_logic"]
+    assert "modifier cue" in r6["detection_logic"]
+    assert r6["detection_cues"]
+    assert r6["origin"]["cluster_count"] == 0
+    assert r6["origin"]["correction_count"] == 0
+    assert r6["origin"]["threshold"] == 3
+    assert "correction cluster" in r6["origin"]["note"]
+    assert r6["evidence"]["learning_split"]["evidence"]

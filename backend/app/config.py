@@ -5,6 +5,7 @@ extractor and is required there.
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -166,8 +167,34 @@ def nightly_reset_schedule() -> str:
     return "0 3 * * *"
 
 
+DEFAULT_CONFIDENCE_THRESHOLD = 0.80
+
+
+def configured_confidence_threshold() -> float:
+    """The baseline/default R4 threshold (0.80 unless explicitly configured)."""
+    return float(os.getenv("CONFIDENCE_THRESHOLD", str(DEFAULT_CONFIDENCE_THRESHOLD)))
+
+
+def selected_r4_threshold() -> float:
+    """Active R4 threshold: explicit env override, else registry selection, else 0.80."""
+    raw = os.getenv("CONFIDENCE_THRESHOLD")
+    if raw is not None and str(raw).strip() != "":
+        return float(raw)
+    path = rules_registry_path()
+    if path.exists():
+        try:
+            registry = json.loads(path.read_text(encoding="utf-8"))
+            value = registry.get("selected_r4_threshold")
+            if value is not None:
+                return float(value)
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            pass
+    return DEFAULT_CONFIDENCE_THRESHOLD
+
+
 def confidence_threshold() -> float:
-    return float(os.getenv("CONFIDENCE_THRESHOLD", "0.80"))
+    """Threshold used by the live pipeline; selected on the learning split."""
+    return selected_r4_threshold()
 
 
 def rule_cluster_threshold() -> int:

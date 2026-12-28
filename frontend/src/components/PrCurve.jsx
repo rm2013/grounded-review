@@ -44,7 +44,7 @@ export default function PrCurve({ baseline, after }) {
       <div className="chart-legend">
         <span className="legend-item"><i className="swatch swatch-baseline" /> Baseline (before learning)</span>
         <span className="legend-item"><i className="swatch swatch-after" /> Live after learning</span>
-        <span className="legend-item"><i className="swatch swatch-current" /> Current threshold {after.current_threshold.toFixed(2)}</span>
+        <span className="legend-item"><i className="swatch swatch-current" /> Selected threshold: baseline {baseline.current_threshold.toFixed(2)} / live {after.current_threshold.toFixed(2)} (chosen on learning split)</span>
         <span className="legend-item"><i className="swatch swatch-floor" /> Non-R4 recall floor ({fmt(floor, 2)})</span>
       </div>
       <svg

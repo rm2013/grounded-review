@@ -18,6 +18,7 @@ from app.config import (
     bootstrap_samples,
     bootstrap_seed,
     confidence_threshold,
+    configured_confidence_threshold,
     golden_path,
 )
 from app.core import FIELDS, NormalizationError, normalize_field
@@ -379,6 +380,7 @@ def evaluate_system(
     return {
         "dataset": dataset,
         "split": split_label,
+        "threshold": threshold,
         "record_ids": [r["record_id"] for r in records],
         "n_records": n_records,
         "field_slots": rule_fields_total,
@@ -433,6 +435,7 @@ def evaluate_baseline(
         records=records if records is not None else load_golden("heldout", dataset=dataset),
         dataset=dataset,
         split_label="held-out",
+        threshold=configured_confidence_threshold(),
         include_intervals=include_intervals,
     )
 
@@ -444,11 +447,13 @@ def evaluate_active(
     include_intervals: bool = True,
 ) -> dict[str, Any]:
     registry = load_registry()
+    threshold = float(registry.get("selected_r4_threshold", configured_confidence_threshold()))
     return evaluate_system(
         MockExtractor.active(),
         rules=enabled_rules(registry),
         records=records if records is not None else load_golden("heldout", dataset=dataset),
         dataset=dataset,
         split_label="held-out",
+        threshold=threshold,
         include_intervals=include_intervals,
     )
