@@ -386,6 +386,36 @@ No broken internal links were found. The navigation is client-side React Router;
 
 ---
 
+## Addendum: audit log display on the read-only Vercel deployment
+
+**Observed after the first fix deployment:** `GET https://grounded-review.ssc-i.com/api/audit` returned `{"entries":[],"count":0}` even though the Audit page rendered correctly.
+
+**Cause:** The seeded audit log is generated at runtime into `data/runtime/audit_log.jsonl`, which is gitignored and therefore not in the Git-based Vercel bundle. Vercel also does not run `scripts/seed_data.py` at startup. The API therefore had no runtime audit entries to return.
+
+**Fix (commit `608e2d0`):**
+
+- `scripts/seed_data.py` now also writes a committed, read-only baseline `data/audit_seed.jsonl` from the real seeded pipeline run.
+- It contains 54 walkthrough-only system-generated entries: 40 `routing` events and 14 `auto_accept_decision` events. Every entry has `system_generated: true`, `origin: seeded_system`, and the fixed seed clock `2026-02-14T09:00:00Z`. It contains no benchmark records.
+- `service.get_audit_log()` returns runtime entries when present; otherwise it falls back to the committed seed and reports `audit_source: "seeded_read_only"`. Reading the fallback does not create or modify any runtime file.
+- Benchmark learning runs still write no audit events, and public-mode visitor actions are still blocked with HTTP 403.
+
+**Live verification after redeploy:**
+
+```text
+GET https://grounded-review.ssc-i.com/api/audit
+{
+  "audit_source": "seeded_read_only",
+  "total_count": 54,
+  "count": 54,
+  "public_mode": true
+}
+entry_types = {"auto_accept_decision", "routing"}
+first = record_clean_09 auto_accept_decision system_generated=True timestamp=2026-02-14T09:00:00Z
+bench_entries = 0
+```
+
+The Audit page now displays the 54 seeded events when the runtime log is absent. A local review or an internal auth reset that adds runtime entries takes precedence over the fallback.
+
 ## Files changed for these fixes
 
 - `frontend/index.html` - canonical, Open Graph, Twitter card, favicon, noscript, preview image metadata
