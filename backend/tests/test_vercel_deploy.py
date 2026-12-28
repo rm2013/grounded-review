@@ -27,7 +27,7 @@ def test_vercel_entrypoint_is_configured_at_project_root():
     assert 'entrypoint = "index:app"' in pyproject
     assert not (ROOT / "api" / "index.py").exists()
     ignore = (ROOT / ".vercelignore").read_text().splitlines()
-    for entry in [".venv", "frontend/node_modules", "data/runtime", "runs"]:
+    for entry in [".venv", "frontend/node_modules", ".vercel", ".env"]:
         assert entry in ignore
 
 
