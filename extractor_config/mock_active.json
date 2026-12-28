@@ -1,0 +1,52 @@
+{
+  "version": "mock-v1+soft(soft_accept_applicable_rate)",
+  "base_confidence": 0.96,
+  "ambiguous_confidence": 0.55,
+  "ambiguous_markers": [
+    "approximately",
+    "about",
+    "up to",
+    "estimated",
+    "as amended"
+  ],
+  "field_phrases": {
+    "borrower_name": [
+      "Borrower Name",
+      "Borrower"
+    ],
+    "facility_amount": [
+      "Facility Amount",
+      "Total Commitments",
+      "principal amount of the Loan"
+    ],
+    "currency": [
+      "Currency"
+    ],
+    "maturity_date": [
+      "Maturity Date",
+      "Stated Maturity"
+    ],
+    "interest_rate_margin": [
+      "Interest Rate Margin",
+      "Applicable Margin"
+    ],
+    "governing_law": [
+      "Governing Law"
+    ],
+    "financial_covenant_leverage_max": [
+      "Financial Covenant Leverage Maximum",
+      "Maximum Total Leverage Ratio",
+      "Maximum Leverage Ratio"
+    ]
+  },
+  "phrase_mappings": [
+    {
+      "field": "interest_rate_margin",
+      "phrase": "Applicable Rate",
+      "source": "soft_accept_applicable_rate"
+    }
+  ],
+  "soft_proposals_applied": [
+    "soft_accept_applicable_rate"
+  ]
+}

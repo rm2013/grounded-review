@@ -23,6 +23,24 @@ make run            # builds the React app and serves it at http://127.0.0.1:800
 
 Open **http://127.0.0.1:8000/** for the walkthrough page. If port 8000 is busy, use `make run PORT=8765` and open `http://127.0.0.1:8765/`.
 
+### Deploying on Vercel
+
+The repository includes `api/index.py` (FastAPI ASGI entrypoint) and `vercel.json` (builds `frontend/dist`, bundles the backend, data and learned state, rewrites `/api/*` to the function, and serves the SPA fallback).
+
+1. Push the repository to GitHub and import it in Vercel (Root Directory: repository root; Framework Preset: Other).
+2. In Vercel Project Settings → Environment Variables, add:
+
+```text
+EXTRACTOR=mock
+AUDIT_LOG_PATH=/tmp/missing-source-demo/audit_log.jsonl
+REVIEWS_PATH=/tmp/missing-source-demo/reviews.json
+```
+
+3. Deploy with `vercel --prod`, or let the GitHub integration deploy `main`.
+4. Verify `https://<your-project>.vercel.app/api/health` and `https://<your-project>.vercel.app/`.
+
+The committed `extractor_config/mock_active.json`, `rules/registry.json` and `reports/learn_latest.json` ship the learned demo state read-only. Vercel functions have an ephemeral filesystem: reviews/audit events under `/tmp` are lost on cold starts, and live rule toggles or `make learn` writes are not persistent. Use Docker or a container host when persistent learning-loop state is required.
+
 ### Docker one-liner
 
 ```bash
