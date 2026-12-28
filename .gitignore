@@ -5,6 +5,7 @@ __pycache__/
 .env
 node_modules/
 frontend/dist/
+public/
 data/runtime/
 reports/
 runs/

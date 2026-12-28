@@ -1,14 +1,11 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build",
-  "outputDirectory": "frontend/dist",
-  "functions": {
-    "api/index.py": {
-      "includeFiles": "{backend,data,extractor_config,rules,prompts,scripts,reports}/**"
-    }
-  },
+  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build && rm -rf public && cp -r frontend/dist public",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/(.*)", "destination": "/" }
+    { "source": "/review", "destination": "/index.html" },
+    { "source": "/rules", "destination": "/index.html" },
+    { "source": "/eval", "destination": "/index.html" },
+    { "source": "/audit", "destination": "/index.html" }
   ]
 }
