@@ -15,6 +15,7 @@ Maturity Date: 09/30/2030
 
 Section 4.01 Interest
 Interest Rate Margin: 3.00% per annum
+Interest Rate Margin: 3.25% per annum, as amended by Amendment No. 2
 
 Section 5.02 Financial Covenants
 Financial Covenant Leverage Maximum: 3.00x

@@ -194,6 +194,9 @@ def render_document(spec: dict, index: int) -> str:
     ]
     interest_label = "Applicable Rate" if spec.get("applicable_rate") else "Interest Rate Margin"
     facility_lines = spec.get("facility_lines") or [f"Facility Amount: {fields['facility_amount_raw']}"]
+    interest_lines = spec.get("interest_lines") or [
+        f"{interest_label}: {fields['interest_rate_margin_raw']} per annum"
+    ]
     leverage_lines = spec.get("leverage_lines") or [
         f"Financial Covenant Leverage Maximum: {fields['leverage_raw']}"
     ]
@@ -235,7 +238,7 @@ def render_document(spec: dict, index: int) -> str:
         lines += ["", "Section 3.01 Maturity"]
         lines.append(f"Maturity Date: {fields['maturity_date_raw']}")
         lines += ["", "Section 4.01 Interest"]
-        lines.append(f"{interest_label}: {fields['interest_rate_margin_raw']} per annum")
+        lines += interest_lines
         lines += ["", "Section 5.02 Financial Covenants"]
         lines += leverage_lines
         lines += ["", "Section 8.01 Governing Law"]
