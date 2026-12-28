@@ -59,3 +59,18 @@ test('prevalence projection reproduces observed held-out rates at observed preva
   assert.ok(Math.abs(low.routingPrecision - (0.1 * (36 / 46)) / low.reviewRate) < 1e-12);
   assert.ok(Math.abs(low.silentErrorRate - 0.1 * (10 / 46)) < 1e-12);
 });
+
+test('at rare prevalence, false positives dominate the review load', () => {
+  const routing = { tp: 36, fp: 30, fn: 10, tn: 34, recall: 36 / 46 };
+  const atOne = prevalenceProjection(routing, 0.01);
+  const expectedFpLoad = 0.99 * (30 / 64);
+  const expectedReview = 0.01 * (36 / 46) + expectedFpLoad;
+  assert.ok(Math.abs(atOne.falsePositiveLoad - expectedFpLoad) < 1e-12);
+  assert.ok(Math.abs(atOne.reviewRate - expectedReview) < 1e-12);
+  assert.ok(Math.abs(atOne.falsePositiveShareOfReview - expectedFpLoad / expectedReview) < 1e-12);
+  assert.ok(atOne.falsePositiveShareOfReview > 0.98);
+  assert.ok(atOne.routingPrecision < 0.02);
+
+  const atObserved = prevalenceProjection(routing, 46 / 110);
+  assert.ok(Math.abs(atObserved.falsePositiveShareOfReview - 30 / 66) < 1e-12);
+});

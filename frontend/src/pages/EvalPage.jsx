@@ -4,6 +4,7 @@ import {
   AboutNumbers,
   BootTag,
   ConfusionMatrix,
+  DatasetChip,
   ErrorBox,
   Loading,
   RuleDecisionList,
@@ -93,9 +94,52 @@ function macroNotes(summary, label) {
   return notes;
 }
 
-function DatasetLine({ label }) {
-  if (!label) return null;
-  return <div className="dataset-line">{label}</div>;
+const BENCHMARK_CHIP = '300-record benchmark';
+
+function FrontierTable({ title, subtitle, points, selectedThreshold }) {
+  return (
+    <div className="frontier-block">
+      <h4>{title}</h4>
+      <p className="muted small">{subtitle}</p>
+      <div className="table-wrap" tabIndex={0}>
+        <table className="data-table compact-table">
+          <thead>
+            <tr>
+              <th>Threshold(s)</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>Review rate</th>
+              <th>F2</th>
+              <th>Selected on learning?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(points || []).map((p) => {
+              const thresholds = p.thresholds || [p.threshold];
+              const isSelected = thresholds.some(
+                (t) => Math.abs(t - selectedThreshold) < 1e-9,
+              );
+              return (
+                <tr key={thresholds.join('-')} className={isSelected ? 'row-current' : ''}>
+                  <td>{thresholds.map((t) => Number(t).toFixed(2)).join(', ')}</td>
+                  <td>{fmtCI(p.precision, p.precision_ci)}</td>
+                  <td>{fmtCI(p.recall, p.recall_ci)}</td>
+                  <td>{pctCI(p.review_rate, p.review_rate_ci)}</td>
+                  <td>{fmt(p.f2)}</td>
+                  <td>{isSelected ? <strong>YES · selected</strong> : ''}</td>
+                </tr>
+              );
+            })}
+            {(points || []).length === 0 ? (
+              <tr>
+                <td colSpan={6} className="muted">No non-dominated points.</td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 function FormatDriftSection({ drift, intervalNote }) {
@@ -210,7 +254,10 @@ export default function EvalPage() {
       <div className="page">
         <div className="page-heading">
           <div className="eyebrow">Evaluation · Benchmark held-out split · Synthetic demo results</div>
-          <h1>Evaluation</h1>
+          <div className="title-row">
+            <h1>Evaluation</h1>
+            <DatasetChip label={BENCHMARK_CHIP} />
+          </div>
         </div>
         <ErrorBox error={error} onRetry={load} />
       </div>
@@ -221,7 +268,10 @@ export default function EvalPage() {
       <div className="page">
         <div className="page-heading">
           <div className="eyebrow">Evaluation · Benchmark held-out split · Synthetic demo results</div>
-          <h1>Evaluation</h1>
+          <div className="title-row">
+            <h1>Evaluation</h1>
+            <DatasetChip label={BENCHMARK_CHIP} />
+          </div>
           <p className="lede">Loading the held-out benchmark evaluation and precision-recall sweep…</p>
         </div>
         <Loading label="Evaluating the 300-record benchmark held-out split and sweeping the confidence threshold…" />
@@ -242,12 +292,37 @@ export default function EvalPage() {
   const observedSliderPct = Math.round(observedPct * 100) / 100;
   const prevalence = prevalencePct === null ? Math.min(50, Math.max(1, observedSliderPct)) : prevalencePct;
   const projection = prevalenceProjection(after.routing, prevalence / 100);
+  const rareProjection = prevalenceProjection(after.routing, prevalenceView.min);
+  const prevalencePresets = [
+    { key: 'observed', label: `Observed (${observedPct.toFixed(2)}%)`, value: observedSliderPct },
+    { key: '10', label: '10%', value: 10 },
+    { key: '5', label: '5%', value: 5 },
+    { key: '1', label: '1%', value: 1 },
+  ];
+  const selection = report?.threshold_selection || data.threshold_selection || null;
+  const criteriaEntries = Object.entries(selection?.criteria || {});
+  const learningCurve = curves.learning || null;
+  const learningSelectedPoint = learningCurve?.points?.find(
+    (p) => Math.abs(p.threshold - data.threshold) < 1e-9,
+  );
+  const heldoutSelectedPoint = curves.after?.points?.find(
+    (p) => Math.abs(p.threshold - data.threshold) < 1e-9,
+  );
+  const learningCount = data.learning_split?.count ?? report?.learning_split?.count ?? null;
+  const learningPositives = learningSelectedPoint
+    ? learningSelectedPoint.tp + learningSelectedPoint.fn
+    : null;
+  const heldoutCount = data.evaluation_split?.count ?? null;
+  const heldoutPositives = after.routing.tp + after.routing.fn;
 
   return (
     <div className="page">
       <div className="page-heading">
         <div className="eyebrow">Evaluation · Benchmark held-out split · Synthetic demo results</div>
-        <h1>Evaluation</h1>
+        <div className="title-row">
+          <h1>Evaluation</h1>
+          <DatasetChip label={data.dataset?.chip_label || BENCHMARK_CHIP} />
+        </div>
         <p className="lede">
           Every number below is a <strong>synthetic demo result</strong> computed on the 300-record
           benchmark held-out split: {data.evaluation_split.count} records,{' '}
@@ -322,7 +397,7 @@ export default function EvalPage() {
           label={<>Determinism share (rule-resolved fields) <WilsonTag /></>}
           before={pctCI(before.determinism.share, before.determinism.share_ci)}
           after={pctCI(after.determinism.share, after.determinism.share_ci)}
-          sub={`Rule-resolved accuracy ${fmtCI(before.determinism.rule_resolved_accuracy, before.determinism.rule_resolved_accuracy_ci)} → ${fmtCI(after.determinism.rule_resolved_accuracy, after.determinism.rule_resolved_accuracy_ci)}`}
+          sub={<>Rule-resolved accuracy <WilsonTag /> {fmtCI(before.determinism.rule_resolved_accuracy, before.determinism.rule_resolved_accuracy_ci)} → {fmtCI(after.determinism.rule_resolved_accuracy, after.determinism.rule_resolved_accuracy_ci)}</>}
           tone="blue"
         />
       </div>
@@ -343,12 +418,12 @@ export default function EvalPage() {
             <thead>
               <tr>
                 <th>Field</th>
-                <th>Before P <BootTag /></th>
-                <th>Before R <BootTag /></th>
+                <th>Before P <WilsonTag /></th>
+                <th>Before R <WilsonTag /></th>
                 <th>Before F1 <BootTag /></th>
                 <th>Before TP / FP / FN / TN</th>
-                <th>After P <BootTag /></th>
-                <th>After R <BootTag /></th>
+                <th>After P <WilsonTag /></th>
+                <th>After R <WilsonTag /></th>
                 <th>After F1 <BootTag /></th>
                 <th>After TP / FP / FN / TN</th>
               </tr>
@@ -375,7 +450,10 @@ export default function EvalPage() {
                 );
               })}
               <tr className="row-total">
-                <td><strong>Micro average (pooled field slots)</strong></td>
+                <td>
+                  <strong>Micro average (pooled field slots)</strong>
+                  <div className="muted small">P/R <WilsonTag /> · F1 <BootTag /></div>
+                </td>
                 <td>{fmtCI(bfm.micro.precision, bfm.micro.precision_ci)}</td>
                 <td>{fmtCI(bfm.micro.recall, bfm.micro.recall_ci)}</td>
                 <td>{fmtCI(bfm.micro.f1, bfm.micro.f1_ci)}</td>
@@ -386,7 +464,11 @@ export default function EvalPage() {
                 <td>{afm.micro.tp} / {afm.micro.fp} / {afm.micro.fn} / {afm.micro.tn}</td>
               </tr>
               <tr className="row-total">
-                <td><strong>Macro average (mean of defined fields)</strong></td>
+                <td>
+                  <strong>Macro average (mean of defined fields)</strong>{' '}
+                  <BootTag />
+                  <div className="muted small">P/R/F1 all bootstrapped over records</div>
+                </td>
                 <td>{fmtCI(bfm.macro.precision, bfm.macro.precision_ci)}</td>
                 <td>{fmtCI(bfm.macro.recall, bfm.macro.recall_ci)}</td>
                 <td>{fmtCI(bfm.macro.f1, bfm.macro.f1_ci)}</td>
@@ -406,6 +488,13 @@ export default function EvalPage() {
           <div><strong>Micro</strong> pools TP/FP/FN across fields before dividing. <strong>Macro</strong> averages each field’s score equally.</div>
           <div><strong>Micro field accuracy (incl. TN):</strong> before {fmtCI(bfm.micro.accuracy, bfm.micro.accuracy_ci)} → after {fmtCI(afm.micro.accuracy, afm.micro.accuracy_ci)}</div>
           <div><strong>Correct field slots:</strong> before {bfm.micro.tp + bfm.micro.tn}/{before.field_slots} → after {afm.micro.tp + afm.micro.tn}/{after.field_slots}</div>
+        </div>
+        <div className="note-box" id="micro-interval-note">
+          <strong>Why pooled micro intervals are approximate.</strong> Per-field and pooled micro precision/recall
+          use Wilson 95% intervals over field slots, but the seven field slots within one record are correlated
+          (they come from the same document and extractor run), so treating them as independent understates
+          uncertainty. F1 and macro intervals use the seeded record-level bootstrap, which resamples whole
+          records and preserves that correlation.
         </div>
         {notes.length > 0 ? (
           <div className="note-box">
@@ -462,8 +551,9 @@ export default function EvalPage() {
             <strong>R6 validator effect on routing (held-out synthetic demo results).</strong> Without R6:
             precision {fmt(r6.routing_precision_without_r6)} · recall {fmt(r6.routing_recall_without_r6)}. With
             R6: precision {fmt(r6.routing_precision_with_r6)} · recall {fmt(r6.routing_recall_with_r6)}. R6
-            flagged {r6.heldout_flags} records ({r6.correct_flags} correct, {r6.false_positive_flags} benign
-            false positives); newly routed clean records: {r6.newly_routed_clean} (budget{' '}
+            flagged {r6.heldout_flags} records ({r6.correct_flags} true catches, {r6.false_positive_flags} benign
+            false positives); <strong>cost per true catch: {fmt(r6.cost_per_true_catch, 2)} flags per true catch</strong>{' '}
+            ({r6.heldout_flags} / {r6.correct_flags}); newly routed clean records: {r6.newly_routed_clean} (budget{' '}
             {data.learn_report?.r6_gate?.false_positive_budget ?? 8}). R6 is a validator and does not change
             determinism share. <strong>R6 targets the synthetic <code>Footnote N - …</code> format.</strong>
           </div>
@@ -512,54 +602,97 @@ export default function EvalPage() {
           curves.
         </p>
         <PrCurve baseline={curves.baseline} after={curves.after} />
-        <div className="note-box">
+        <div className="note-box" id="r4-threshold-selection">
           <strong>R4 threshold selection:</strong> selected at{' '}
           <strong>{Number(data.threshold).toFixed(2)}</strong> on the benchmark learning split, not on held-out.
-          Baseline remains at <strong>{Number(data.baseline_threshold).toFixed(2)}</strong>. Criterion:{' '}
-          {report?.threshold_selection?.criterion ||
+          Baseline remains at <strong>{Number(data.baseline_threshold).toFixed(2)}</strong>. Active criterion:{' '}
+          {selection?.criterion ||
+            report?.threshold_selection?.criterion ||
             'maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold.'}
           <div className="muted small" style={{ marginTop: '4px' }}>
-            {report?.threshold_selection?.note ||
+            {selection?.note ||
+              report?.threshold_selection?.note ||
               'The cliff between 0.90 and 0.91 is an artifact of the mock extractor’s discrete confidence values.'}
           </div>
-        </div>
-        <h3>Efficient frontier (held-out)</h3>
-        <div className="table-wrap" tabIndex={0}>
-          <table className="data-table compact-table">
-            <thead>
-              <tr>
-                <th>Threshold(s)</th>
-                <th>Precision</th>
-                <th>Recall</th>
-                <th>Review rate</th>
-                <th>F2</th>
-                <th>Selected on learning?</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(curves.after.efficient_frontier || []).map((p) => {
-                const isSelected = (p.thresholds || [p.threshold]).some(
-                  (t) => Math.abs(t - curves.after.current_threshold) < 1e-9,
-                );
-                return (
-                  <tr key={p.thresholds?.join('-') || p.threshold} className={isSelected ? 'row-current' : ''}>
-                    <td>{(p.thresholds || [p.threshold]).map((t) => Number(t).toFixed(2)).join(', ')}</td>
-                    <td>{fmtCI(p.precision, p.precision_ci)}</td>
-                    <td>{fmtCI(p.recall, p.recall_ci)}</td>
-                    <td>{pctCI(p.review_rate, p.review_rate_ci)}</td>
-                    <td>{fmt(p.f2)}</td>
-                    <td>{isSelected ? <strong>YES · selected</strong> : ''}</td>
+          {criteriaEntries.length > 0 ? (
+            <div className="table-wrap" tabIndex={0} style={{ marginTop: '8px' }}>
+              <table className="data-table compact-table" id="r4-criteria-table">
+                <thead>
+                  <tr>
+                    <th>Criterion</th>
+                    <th>Selected threshold</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F2</th>
+                    <th>Review rate</th>
+                    <th>Active</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                </thead>
+                <tbody>
+                  {criteriaEntries.map(([key, item], index) => {
+                    const row = item.selected_row || {};
+                    return (
+                      <tr key={key} className={item.selected ? 'row-current' : ''}>
+                        <td>
+                          <strong>{item.label || key}</strong>
+                          <div className="muted small">{item.criterion}</div>
+                        </td>
+                        <td><strong>{Number(item.selected_threshold).toFixed(2)}</strong></td>
+                        <td>{fmt(row.precision)}</td>
+                        <td>{fmt(row.recall)}</td>
+                        <td>{fmt(row.f2)}</td>
+                        <td>{pct(row.review_rate)}</td>
+                        <td>
+                          {item.selected ? (
+                            <span className="badge badge-green">ACTIVE</span>
+                          ) : (
+                            <span className="badge badge-gray">OPTION</span>
+                          )}
+                          {key === 'min_review_rate_recall_090' && item.feasible === false ? (
+                            <div className="muted small">No threshold met recall ≥ 0.90; fell back to max recall.</div>
+                          ) : null}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+          <div className="muted small" style={{ marginTop: '6px' }}>
+            Two selection criteria are evaluated on the same learning-split sweep: <code>max_f2</code> (active
+            by default) and <code>min_review_rate_recall_090</code> (lowest review rate with recall ≥ 0.90).
+            Change the default with <code>make learn THRESHOLD_CRITERION=...</code> or the{' '}
+            <code>R4_THRESHOLD_CRITERION</code> environment variable.
+          </div>
         </div>
-        <p className="muted small">
-          Frontier = non-dominated precision/recall points from the held-out sweep. The threshold marker
-          remains the value selected on the learning split; the table is reporting only and is not used to
-          tune it.
-        </p>
+        <div className="frontier-grid" id="threshold-frontiers">
+          <FrontierTable
+            title="Efficient frontier · learning split (selection input)"
+            subtitle={`${learningCount ?? '190'} benchmark learning records · ${learningPositives ?? 36} problem records. Used to select the R4 threshold; never the held-out split.`}
+            points={learningCurve?.efficient_frontier}
+            selectedThreshold={data.threshold}
+          />
+          <FrontierTable
+            title="Efficient frontier · held-out split (reporting only)"
+            subtitle={`${heldoutCount ?? 110} benchmark held-out records · ${heldoutPositives} problem records. Never used to choose the threshold.`}
+            points={curves.after.efficient_frontier}
+            selectedThreshold={data.threshold}
+          />
+        </div>
+        <div className="note-box" id="frontier-difference-note">
+          <strong>Why the learning and held-out frontiers differ.</strong> They are computed on disjoint
+          samples: the learning split has {learningCount ?? 190} records ({learningPositives ?? 36} problem
+          records) and the held-out split has {heldoutCount ?? 110} records ({heldoutPositives} problem
+          records). The mock extractor’s confidences and the non-R4 rule flags also differ by record, so a
+          threshold can be non-dominated on one split and dominated on the other. On the learning split, the
+          selected threshold {Number(data.threshold).toFixed(2)} gives precision{' '}
+          {fmt(learningSelectedPoint?.precision)} / recall {fmt(learningSelectedPoint?.recall)} / review rate{' '}
+          {pct(learningSelectedPoint?.review_rate)}; on held-out it gives precision{' '}
+          {fmt(heldoutSelectedPoint?.precision)} / recall {fmt(heldoutSelectedPoint?.recall)} / review rate{' '}
+          {pct(heldoutSelectedPoint?.review_rate)}. The learning-split frontier is the selection input; the
+          held-out frontier is reporting only and never tunes the threshold.
+        </div>
       </section>
 
       <section className="card">
@@ -573,7 +706,7 @@ export default function EvalPage() {
         </p>
         <div className="prevalence-control">
           <label htmlFor="prevalence-slider">
-            Assumed problem prevalence: <strong>{prevalence.toFixed(1)}%</strong>
+            Assumed problem prevalence: <strong>{prevalence.toFixed(2)}%</strong>
           </label>
           <input
             id="prevalence-slider"
@@ -582,38 +715,68 @@ export default function EvalPage() {
             max={prevalenceView.max * 100}
             step={prevalenceView.step * 100}
             value={prevalence}
-            aria-valuetext={`${prevalence.toFixed(1)} percent assumed prevalence`}
+            aria-valuetext={`${prevalence.toFixed(2)} percent assumed prevalence`}
             onChange={(e) => setPrevalencePct(Number(e.target.value))}
           />
           <div className="prevalence-ends">
             <span>{Math.round(prevalenceView.min * 100)}%</span>
             <span>{Math.round(prevalenceView.max * 100)}%</span>
           </div>
+          <div className="prevalence-presets" role="group" aria-label="Prevalence presets">
+            {prevalencePresets.map((preset) => {
+              const active = Math.abs(prevalence - preset.value) < 1e-6;
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  id={`prevalence-preset-${preset.key}`}
+                  className={`filter-btn ${active ? 'filter-btn-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => setPrevalencePct(preset.value)}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="note-box" id="prevalence-inputs">
+          <strong>Held-out inputs (fixed):</strong> sensitivity <strong>{fmtCI(after.routing.recall, after.routing.recall_ci)}</strong>{' '}
+          · false-positive rate <strong>{fmt(projection.falsePositiveRate)}</strong> ({after.routing.fp}/
+          {after.routing.fp + after.routing.tn}) · observed held-out prevalence{' '}
+          <strong>{(Number(prevalenceView.observed_prevalence) * 100).toFixed(2)}%</strong>. At the observed
+          prevalence the projection reproduces Level 2: precision {pct(after.routing.precision)}, review rate{' '}
+          {pct(after.routing.review_rate)}, silent-error rate {pct(after.silent_errors.rate)}.
         </div>
         <div className="metric-grid metric-grid-3">
           <div className="metric-card metric-blue">
             <div className="metric-label">Routing precision</div>
-            <div className="metric-values"><span className="metric-after">{pct(projection.routingPrecision)}</span></div>
+            <div className="metric-values"><span className="metric-after" id="prevalence-precision">{pct(projection.routingPrecision)}</span></div>
             <div className="metric-sub">Illustrative · depends on assumed prevalence</div>
           </div>
           <div className="metric-card metric-amber">
             <div className="metric-label">Review rate</div>
-            <div className="metric-values"><span className="metric-after">{pct(projection.reviewRate)}</span></div>
+            <div className="metric-values"><span className="metric-after" id="prevalence-review-rate">{pct(projection.reviewRate)}</span></div>
             <div className="metric-sub">Share of all records routed to human review</div>
           </div>
           <div className="metric-card metric-red">
             <div className="metric-label">Silent-error rate</div>
-            <div className="metric-values"><span className="metric-after">{pct(projection.silentErrorRate)}</span></div>
+            <div className="metric-values"><span className="metric-after" id="prevalence-silent-rate">{pct(projection.silentErrorRate)}</span></div>
             <div className="metric-sub">Problem records not routed (assumes all missed problems are silent)</div>
           </div>
         </div>
-        <div className="note-box">
-          Held-out fixed inputs: sensitivity <strong>{fmtCI(after.routing.recall, after.routing.recall_ci)}</strong>{' '}
-          · false-positive rate <strong>{fmt(projection.falsePositiveRate)}</strong> ({after.routing.fp}/
-          {after.routing.fp + after.routing.tn}) · observed held-out prevalence{' '}
-          <strong>{(Number(prevalenceView.observed_prevalence) * 100).toFixed(1)}%</strong>. At the observed
-          prevalence the projection reproduces Level 2: precision {pct(after.routing.precision)}, review rate{' '}
-          {pct(after.routing.review_rate)}, silent-error rate {pct(after.silent_errors.rate)}.
+        <div className="note-box prevalence-callout" id="prevalence-callout">
+          <strong>Why false positives dominate review load when problems are rare.</strong> At{' '}
+          <strong>{prevalence.toFixed(2)}%</strong> assumed prevalence, expected routed problems are{' '}
+          <strong>{pct(projection.truePositiveLoad)}</strong> of all records while routed clean records (false
+          positives) are <strong>{pct(projection.falsePositiveLoad)}</strong>; so{' '}
+          <strong>{pct(projection.falsePositiveShareOfReview)}</strong> of the{' '}
+          {pct(projection.reviewRate)} review load is false positives. Because the false-positive rate (
+          {fmt(projection.falsePositiveRate)}) applies to the large clean share while sensitivity (
+          {fmt(projection.sensitivity)}) applies only to the rare problem share, at the minimum{' '}
+          {Math.round(prevalenceView.min * 100)}% prevalence{' '}
+          <strong>{pct(rareProjection.falsePositiveShareOfReview)}</strong> of routed records would be false
+          positives (precision {pct(rareProjection.routingPrecision)}).
         </div>
       </section>
 

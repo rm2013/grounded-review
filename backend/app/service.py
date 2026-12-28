@@ -29,6 +29,7 @@ from app.config import (
     nightly_reset_schedule,
     public_mode,
     r6_fp_budget,
+    r6_min_heldout_flags,
     r6_min_routing_precision,
     reports_dir,
     reviews_path,
@@ -61,6 +62,7 @@ SPLIT_NOTE = (
 WALKTHROUGH_DATASET = {
     "name": "walkthrough",
     "label": "Dataset: 40-record walkthrough set",
+    "chip_label": "40-record walkthrough set",
     "records": 40,
     "learning": 28,
     "heldout": 12,
@@ -68,6 +70,7 @@ WALKTHROUGH_DATASET = {
 BENCHMARK_DATASET = {
     "name": "benchmark",
     "label": "Dataset: 300-record benchmark (190 learning + 110 held-out)",
+    "chip_label": "300-record benchmark",
     "records": 300,
     "learning": 190,
     "heldout": 110,
@@ -209,6 +212,43 @@ def build_record_view(
 # ---------------------------------------------------------------------------
 
 
+def r6_summary() -> dict[str, Any]:
+    """Benchmark held-out R6 cost summary shared by Walkthrough and Eval."""
+    report = read_learn_report()
+    candidates = (report or {}).get("rules", {}).get("candidates", [])
+    r6 = next((c for c in candidates if c.get("id") == "R6"), None)
+    if not r6:
+        return {
+            "available": False,
+            "fires": None,
+            "correct": None,
+            "false_positives": None,
+            "cost_per_true_catch": None,
+            "note": "Run `make learn` to compute R6 cost per true catch.",
+        }
+    held = (r6.get("evidence") or {}).get("heldout_split") or {}
+    fires = int(held.get("fires", 0))
+    correct = int(held.get("correct", 0))
+    live_registry = load_registry()
+    live_r6 = next((r for r in live_registry.get("rules", []) if r.get("id") == "R6"), None)
+    enabled_live = bool(live_r6 and live_r6.get("enabled") and live_r6.get("status") == "promoted")
+    return {
+        "available": True,
+        "enabled_live": enabled_live,
+        "fires": fires,
+        "correct": correct,
+        "false_positives": fires - correct,
+        "cost_per_true_catch": (fires / correct) if correct else None,
+        "precision": held.get("precision"),
+        "precision_ci": held.get("precision_ci"),
+        "note": (
+            "Cost per true catch = flags / correct = "
+            f"{fires} / {correct} on the 300-record benchmark held-out split "
+            f"({fires - correct} benign false positives)."
+        ),
+    }
+
+
 def get_walkthrough() -> dict[str, Any]:
     records = golden_by_id()
     views = [
@@ -242,6 +282,7 @@ def get_walkthrough() -> dict[str, Any]:
         "records": views,
         "outcome_caption": caption,
         "rule_catalog": rule_catalog(),
+        "r6_summary": r6_summary(),
     }
 
 
@@ -511,6 +552,7 @@ def get_rules_view() -> dict[str, Any]:
         "cluster_threshold": rule_cluster_threshold(),
         "min_rule_precision": rule_min_precision(),
         "min_rule_support": rule_min_support(),
+        "r6_min_heldout_flags": r6_min_heldout_flags(),
         "r6_min_routing_precision": r6_min_routing_precision(),
         "r6_fp_budget": r6_fp_budget(),
         "live_registry_version": live.get("registry_version", 0),
@@ -555,6 +597,7 @@ def _pr_curve(
     rules: list[dict[str, Any]],
     records: list[dict[str, Any]],
     current_threshold: float,
+    extra_thresholds: list[float] | None = None,
 ) -> dict[str, Any]:
     """Sweep R4 by re-evaluating precomputed extractions (not whole graph runs).
 
@@ -567,6 +610,8 @@ def _pr_curve(
     non_r4_fired: list[bool] = []
     confidences: list[list[float]] = []
     values: set[float] = {0.0, float(current_threshold), 1.0}
+    for value in extra_thresholds or []:
+        values.add(float(value))
     for record in records:
         out = run_pipeline(
             record_id=record["record_id"],
@@ -634,6 +679,7 @@ def _pr_curve(
 
 def get_eval_view() -> dict[str, Any]:
     records = load_golden("heldout")
+    learning_records = load_golden("learning")
     report = read_learn_report()
     before = evaluate_baseline(records)
     after = evaluate_active(records)
@@ -650,6 +696,16 @@ def get_eval_view() -> dict[str, Any]:
     )
     baseline_curve = _pr_curve(base_extractor, [], records, baseline_threshold)
     active_curve = _pr_curve(active_extractor, active_rules, records, selected_threshold)
+    # Learning-split sweep: the only split used to select the R4 threshold.
+    # Include the baseline threshold so both the default (0.80) and the
+    # selected value (0.90) are visible in the learning frontier.
+    learning_curve = _pr_curve(
+        active_extractor,
+        active_rules,
+        learning_records,
+        selected_threshold,
+        extra_thresholds=[baseline_threshold],
+    )
 
     r6_live = any(r.get("id") == "R6" for r in active_rules)
     r6_effect: dict[str, Any] = {"enabled_live": r6_live}
@@ -681,6 +737,9 @@ def get_eval_view() -> dict[str, Any]:
                 "heldout_flags": len(flagged),
                 "correct_flags": len(correct_flags),
                 "false_positive_flags": len(flagged) - len(correct_flags),
+                "cost_per_true_catch": (
+                    len(flagged) / len(correct_flags) if correct_flags else None
+                ),
                 "routing_recall_without_r6": without_r6["routing"]["recall"],
                 "routing_recall_with_r6": after["routing"]["recall"],
                 "routing_precision_without_r6": without_r6["routing"]["precision"],
@@ -702,6 +761,11 @@ def get_eval_view() -> dict[str, Any]:
             "name": "held-out",
             "count": len(records),
             "field_slots": len(records) * len(FIELDS),
+        },
+        "learning_split": {
+            "name": "learning",
+            "count": len(learning_records),
+            "field_slots": len(learning_records) * len(FIELDS),
         },
         "threshold": selected_threshold,
         "baseline_threshold": baseline_threshold,
@@ -734,6 +798,7 @@ def get_eval_view() -> dict[str, Any]:
         "pr_curves": {
             "baseline": baseline_curve,
             "after": active_curve,
+            "learning": learning_curve,
             "current_threshold": selected_threshold,
             "caption": active_curve["caption"],
         },

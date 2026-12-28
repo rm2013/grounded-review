@@ -507,7 +507,7 @@ def make_specs() -> list[dict]:
             notes="Uses 'Applicable Rate' instead of the baseline labels.",
         )
 
-    # --- Held-out clean records that support the good rules ----------------
+    # --- Walkthrough-set examples using alternate phrasing ----------------
     for i, suffix in enumerate(["alpha", "beta", "gamma", "delta", "epsilon"]):
         idx = 31 + i
         ccy = ["USD", "EUR", "GBP", "USD", "USD"][i]
@@ -515,42 +515,42 @@ def make_specs() -> list[dict]:
         law = ["New York", "Delaware", "California", "Texas", "Oregon"][i]
         raw_amount = CURRENCY_AMOUNT_FORMS[ccy][i % len(CURRENCY_AMOUNT_FORMS[ccy])].format(n=money(amount))
         add(
-            f"record_heldout_phrase_{suffix}",
-            f"Held-out clean record using all three alternate phrases ({suffix})",
+            f"record_alt_phrase_{suffix}",
+            f"Phrase example: all three alternate phrases ({suffix})",
             idx,
             "heldout",
             fields_kwargs=dict(amount=amount, currency=ccy, law=law),
             applicable_rate=True,
-            notes="Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+            notes="Uses the alternate facility, governing-law and applicable-rate phrases; not benchmark data.",
             facility_lines=[f"The facility is made available in the principal amount of {raw_amount}."],
             governing_lines=[f"This Agreement is governed by the internal laws of the State of {law}."],
         )
 
     add(
-        "record_heldout_original_alpha",
-        "Held-out original-principal-only amount",
+        "record_original_only_alpha",
+        "Original-principal-only amount example",
         36,
         "heldout",
         fields_kwargs=dict(amount=48_000_000, currency="USD"),
-        notes="Only the 'original principal amount of' wording states the facility amount; the bad rule gets this one right.",
+        notes="Only the 'original principal amount of' wording states the facility amount.",
         facility_lines=["The original principal amount of USD 48,000,000 remains outstanding under this excerpt."],
     )
     add(
-        "record_heldout_original_vs_current",
-        "Held-out original versus increased facility amount",
+        "record_original_vs_current",
+        "Original versus increased amount example",
         37,
         "heldout",
         fields_kwargs=dict(amount=75_000_000, currency="USD", date="2030-12-31", margin=3.50, law="New York", leverage=3.50),
-        notes="Baseline correctly reads the Facility Amount (USD 75,000,000); the bad rule would regress it to USD 50,000,000.",
+        notes="The document states an original amount and an increased Facility Amount; the increased amount is operative.",
         facility_lines=[
             "The original principal amount of USD 50,000,000 was increased to the Facility Amount of USD 75,000,000.",
         ],
     )
 
-    # --- Held-out silent-error records: no R1-R5 rule fires ---------------
+    # --- Walkthrough-set footnote examples: no R1-R5 rule fires ------------
     add(
-        "record_heldout_footnote_leverage",
-        "Held-out silent error: leverage footnote",
+        "record_footnote_leverage",
+        "Footnote example: leverage",
         38,
         "heldout",
         fields_kwargs=dict(amount=70_000_000, currency="USD", date="2032-03-31", margin=3.40, law="New York", leverage=4.00),
@@ -559,7 +559,7 @@ def make_specs() -> list[dict]:
         needs_review=True,
         expected_rule_ids=[],
         failure_mode="silent_footnote",
-        notes="No rule fires: only the table value has the label. The footnote raises the effective maximum to 3.50x, so the auto-accepted 4.00x is a silent error.",
+        notes="No rule fires: only the table value has the label. The footnote raises the effective maximum to 3.50x, so the auto-accepted 4.00x is wrong.",
         table_leverage_rows=["| Maximum Total Leverage Ratio | 4.00x |"],
         table_footnote=(
             "Footnote 1 - For every Test Period after the first Test Period, the applicable ratio is 3.50x; "
@@ -567,8 +567,8 @@ def make_specs() -> list[dict]:
         ),
     )
     add(
-        "record_heldout_footnote_amount",
-        "Held-out silent error: facility amount footnote",
+        "record_footnote_amount",
+        "Footnote example: facility amount",
         39,
         "heldout",
         fields_kwargs=dict(amount=80_000_000, currency="USD", date="2031-06-30", margin=3.20, law="Delaware", leverage=3.25),
@@ -585,8 +585,8 @@ def make_specs() -> list[dict]:
         ),
     )
     add(
-        "record_heldout_footnote_margin",
-        "Held-out silent error: margin footnote",
+        "record_footnote_margin",
+        "Footnote example: margin",
         40,
         "heldout",
         fields_kwargs=dict(amount=65_000_000, currency="USD", date="2031-09-30", margin=3.00, law="California", leverage=3.50),

@@ -169,10 +169,27 @@ def nightly_reset_schedule() -> str:
 
 DEFAULT_CONFIDENCE_THRESHOLD = 0.80
 
+R4_THRESHOLD_CRITERIA = ("max_f2", "min_review_rate_recall_090")
+DEFAULT_R4_THRESHOLD_CRITERION = "max_f2"
+
 
 def configured_confidence_threshold() -> float:
     """The baseline/default R4 threshold (0.80 unless explicitly configured)."""
     return float(os.getenv("CONFIDENCE_THRESHOLD", str(DEFAULT_CONFIDENCE_THRESHOLD)))
+
+
+def r4_threshold_criterion() -> str:
+    """Criterion used to select the R4 threshold on the learning split.
+
+    ``max_f2`` (default) maximises routing F2. ``min_review_rate_recall_090``
+    minimises the review rate subject to learning-split routing recall >= 0.90.
+    """
+    value = (os.getenv("R4_THRESHOLD_CRITERION") or DEFAULT_R4_THRESHOLD_CRITERION).strip()
+    if value not in R4_THRESHOLD_CRITERIA:
+        raise ValueError(
+            f"Unknown R4_THRESHOLD_CRITERION={value!r}; expected one of {R4_THRESHOLD_CRITERIA}"
+        )
+    return value
 
 
 def selected_r4_threshold() -> float:
@@ -207,6 +224,10 @@ def rule_min_precision() -> float:
 
 def rule_min_support() -> int:
     return int(os.getenv("RULE_MIN_SUPPORT", "10"))
+
+
+def r6_min_heldout_flags() -> int:
+    return int(os.getenv("R6_MIN_HELDOUT_FLAGS", "10"))
 
 
 def r6_min_routing_precision() -> float:

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { DatasetChipRow } from '../components/Common.jsx';
 
 const GITHUB_URL = 'https://github.com/rm2013/grounded-review';
 const CASE_NOTE_URL = `${GITHUB_URL}/blob/main/docs/case-note.md`;
@@ -9,7 +10,10 @@ export default function AboutPage() {
     <div className="page">
       <div className="page-heading">
         <div className="eyebrow">About · Synthetic demo results</div>
-        <h1>About grounded-review</h1>
+        <div className="title-row">
+          <h1>About grounded-review</h1>
+          <DatasetChipRow labels={['40-record walkthrough set', '300-record benchmark']} />
+        </div>
         <p className="lede">
           grounded-review asks: <strong>what happens when a financial review is missing a source?</strong>{' '}
           It is a synthetic, offline-first demonstration of deterministic evidence routing for

@@ -44,18 +44,26 @@ export function prevalenceProjection(routing, prevalence) {
       prevalence: pi,
       sensitivity,
       falsePositiveRate: fpr,
+      truePositiveLoad: null,
+      falsePositiveLoad: null,
+      falsePositiveShareOfReview: null,
       reviewRate: null,
       routingPrecision: null,
       silentErrorRate: null,
     };
   }
   const reviewRate = pi * sensitivity + (1 - pi) * fpr;
+  const truePositiveLoad = pi * sensitivity;
+  const falsePositiveLoad = (1 - pi) * fpr;
   return {
     prevalence: pi,
     sensitivity,
     falsePositiveRate: fpr,
+    truePositiveLoad,
+    falsePositiveLoad,
+    falsePositiveShareOfReview: reviewRate > 0 ? falsePositiveLoad / reviewRate : null,
     reviewRate,
-    routingPrecision: reviewRate > 0 ? (pi * sensitivity) / reviewRate : null,
+    routingPrecision: reviewRate > 0 ? truePositiveLoad / reviewRate : null,
     silentErrorRate: pi * (1 - sensitivity),
   };
 }

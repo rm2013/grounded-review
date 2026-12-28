@@ -258,8 +258,8 @@ def metrics_from_counts(tp: int, fp: int, fn: int, tn: int) -> dict[str, Any]:
         "interval_method": {
             "precision": "wilson",
             "recall": "wilson",
-            "f1": "bootstrap",
-            "f2": "bootstrap",
+            "f1": "record_bootstrap",
+            "f2": "record_bootstrap",
             "accuracy": "wilson",
         },
     }

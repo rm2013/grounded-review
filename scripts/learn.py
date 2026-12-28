@@ -20,6 +20,7 @@ from app.learning import run_learning  # noqa: E402
 from app.metrics import (  # noqa: E402
     format_metric,
     format_metric_with_ci,
+    format_percent,
     format_percent_with_ci,
 )
 
@@ -152,6 +153,36 @@ def print_report(report: dict) -> None:
         f"{float(report.get('confidence_threshold', 0.0)):.2f}; criterion: {selection.get('criterion')}"
     )
     print(f"  {selection.get('note')}")
+    criteria = selection.get("criteria") or {}
+    for key in ("max_f2", "min_review_rate_recall_090"):
+        item = criteria.get(key)
+        if not item:
+            continue
+        row = item.get("selected_row") or {}
+        extra = (
+            f"; recall constraint >= {float(item.get('min_recall', 0.9)):.2f}"
+            + ("" if item.get("feasible", True) else " (not feasible; fell back to max recall)")
+            if key == "min_review_rate_recall_090"
+            else ""
+        )
+        print(
+            f"  criterion {key} ({item.get('label')}{extra}): selects {float(item.get('selected_threshold', 0.0)):.2f} "
+            f"- precision={format_metric(row.get('precision'))} recall={format_metric(row.get('recall'))} "
+            f"F2={format_metric(row.get('f2'))} review_rate={format_percent(row.get('review_rate'))}"
+            + (" [active]" if item.get("selected") else "")
+        )
+    frontier = selection.get("learning_frontier") or []
+    if frontier:
+        print("  Learning-split efficient frontier:")
+        for point in frontier:
+            thresholds = ", ".join(f"{float(t):.2f}" for t in point.get("thresholds", [point.get("threshold")]))
+            print(
+                f"    thresholds {thresholds}: precision={format_metric(point.get('precision'))} "
+                f"recall={format_metric(point.get('recall'))} F2={format_metric(point.get('f2'))} "
+                f"review_rate={format_percent(point.get('review_rate'))}"
+            )
+    else:
+        print("  Learning-split efficient frontier: (none)")
     print("")
     print("=== Part 4 - Determinism share across learning cycles (benchmark held-out) ===")
     h4 = (
@@ -244,10 +275,19 @@ def main() -> None:
     parser.add_argument(
         "--reset", action="store_true", help="overwrite live mock_active.json and rules/registry.json"
     )
+    parser.add_argument(
+        "--threshold-criterion",
+        choices=("max_f2", "min_review_rate_recall_090"),
+        default=None,
+        help=(
+            "R4 threshold selection criterion on the learning split (default: "
+            "R4_THRESHOLD_CRITERION env var or max_f2)"
+        ),
+    )
     args = parser.parse_args()
     print(BANNER)
     print(RESULTS_LABEL + " - " + SYNTHETIC_NOTE)
-    report = run_learning(reset=args.reset)
+    report = run_learning(reset=args.reset, threshold_criterion=args.threshold_criterion)
     print_report(report)
 
 

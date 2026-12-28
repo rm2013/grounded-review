@@ -1,7 +1,22 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPost } from '../api.js';
-import { AboutNumbers, BootTag, ErrorBox, Loading } from '../components/Common.jsx';
+import {
+  AboutNumbers,
+  BootTag,
+  DatasetChip,
+  ErrorBox,
+  Loading,
+  WilsonTag,
+} from '../components/Common.jsx';
 import { ABSENT_FIELD_LABEL, FIELD_LABELS, fmt, fmtCI, pct, pctCI } from '../format.js';
+import {
+  costPerTrueCatch,
+  evidenceOutcome,
+  summarizeRules,
+  visibleEvidenceRows,
+} from '../rulesEvidence.js';
+
+const BENCHMARK_CHIP = '300-record benchmark';
 
 function DecisionBadge({ decision }) {
   const promoted = decision === 'promoted' || decision === 'accepted';
@@ -28,62 +43,79 @@ function CheckList({ checks }) {
   );
 }
 
-function EvidenceTable({ evidence }) {
+function EvidenceTable({ evidence, kind }) {
+  const [expanded, setExpanded] = useState(false);
   if (!evidence || evidence.length === 0) {
     return <p className="muted small">No held-out fires.</p>;
   }
+  const rows = visibleEvidenceRows(evidence, expanded);
+  const collapsible = evidence.length > 3;
   return (
-    <div className="table-wrap" tabIndex={0}>
-      <table className="data-table compact-table">
-        <thead>
-          <tr>
-            <th>Record</th>
-            <th>Rule raw value</th>
-            <th>Normalized</th>
-            <th>Gold</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {evidence.map((e) => (
-            <tr key={e.record_id} className={e.correct ? '' : 'row-wrong'}>
-              <td><code>{e.record_id}</code><div className="muted small">{e.split || 'held-out'}</div></td>
-              <td>
-                {e.detected ? (
-                  <em>detected</em>
-                ) : e.raw === null || e.raw === undefined ? (
-                  <em>{ABSENT_FIELD_LABEL}</em>
-                ) : (
-                  e.raw
-                )}
-              </td>
-              <td>
-                {e.detected ? (
-                  <em>{e.footnotes?.join(', ') || `${e.footnote_count} footnote(s)`}</em>
-                ) : e.normalized === null || e.normalized === undefined ? (
-                  <em>{ABSENT_FIELD_LABEL}</em>
-                ) : (
-                  e.normalized
-                )}
-              </td>
-              <td>
-                {e.detected ? (
-                  <em>{e.gold_needs_review ? 'needs review' : 'benign/clean'}</em>
-                ) : e.gold === null || e.gold === undefined ? (
-                  <em>{ABSENT_FIELD_LABEL}</em>
-                ) : (
-                  e.gold
-                )}
-              </td>
-              <td>
-                <span className={`badge ${e.correct ? 'badge-green' : 'badge-red'}`}>
-                  {e.correct ? 'CORRECT' : 'WRONG'}
-                </span>
-              </td>
+    <div className="evidence-table-block" data-kind={kind || 'rule'}>
+      <div className="table-wrap" tabIndex={0}>
+        <table className="data-table compact-table evidence-table">
+          <thead>
+            <tr>
+              <th>Record</th>
+              <th>Rule raw value</th>
+              <th>Normalized</th>
+              <th>Gold</th>
+              <th>Result</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((e) => (
+              <tr key={e.record_id} className={e.correct ? '' : 'row-wrong'}>
+                <td><code>{e.record_id}</code><div className="muted small">{e.split || 'held-out'}</div></td>
+                <td>
+                  {e.detected ? (
+                    <em>detected</em>
+                  ) : e.raw === null || e.raw === undefined ? (
+                    <em>{ABSENT_FIELD_LABEL}</em>
+                  ) : (
+                    e.raw
+                  )}
+                </td>
+                <td>
+                  {e.detected ? (
+                    <em>{e.footnotes?.join(', ') || `${e.footnote_count} footnote(s)`}</em>
+                  ) : e.normalized === null || e.normalized === undefined ? (
+                    <em>{ABSENT_FIELD_LABEL}</em>
+                  ) : (
+                    e.normalized
+                  )}
+                </td>
+                <td>
+                  {e.detected ? (
+                    <em>{e.gold_needs_review ? 'needs review' : 'benign/clean'}</em>
+                  ) : e.gold === null || e.gold === undefined ? (
+                    <em>{ABSENT_FIELD_LABEL}</em>
+                  ) : (
+                    e.gold
+                  )}
+                </td>
+                <td>
+                  <span className={`badge ${e.correct ? 'badge-green' : 'badge-red'}`}>
+                    {evidenceOutcome(e.correct, kind)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {collapsible ? (
+        <button
+          type="button"
+          className="btn btn-small evidence-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? 'Show fewer rows' : `Show all ${evidence.length} rows`}
+        </button>
+      ) : (
+        <div className="muted small evidence-count">{evidence.length} row{evidence.length === 1 ? '' : 's'} shown</div>
+      )}
     </div>
   );
 }
@@ -99,7 +131,7 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
   const isEnabled = promoted && rule.live_present && rule.enabled;
 
   return (
-    <article className={`card rule-card rule-${rule.status}`}>
+    <article id={`rule-${rule.id}`} className={`card rule-card rule-${rule.status}`}>
       <div className="rule-card-head">
         <div>
           <div className="eyebrow">
@@ -164,8 +196,14 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
         <div><span>Learning fires / correct</span><strong>{learn.fires ?? 'undefined'} / {learn.correct ?? 'undefined'}</strong></div>
         <div><span>Learning precision</span><strong>{fmtCI(learn.precision, learn.precision_ci)}</strong></div>
         <div><span>Micro-F1 before → after <BootTag /></span><strong>{fmtCI(ev.before?.micro_f1, ev.before?.micro_f1_ci)} → {fmtCI(ev.after?.micro_f1, ev.after?.micro_f1_ci)}</strong></div>
-        <div><span>Routing recall before → after [Wilson]</span><strong>{fmtCI(ev.before?.routing_recall, ev.before?.routing_recall_ci)} → {fmtCI(ev.after?.routing_recall, ev.after?.routing_recall_ci)}</strong></div>
-        <div><span>Determinism before → after</span><strong>{pctCI(ev.before?.determinism_share, ev.before?.determinism_share_ci)} → {pctCI(ev.after?.determinism_share, ev.after?.determinism_share_ci)}</strong></div>
+        <div><span>Routing recall before → after <WilsonTag /></span><strong>{fmtCI(ev.before?.routing_recall, ev.before?.routing_recall_ci)} → {fmtCI(ev.after?.routing_recall, ev.after?.routing_recall_ci)}</strong></div>
+        <div><span>Determinism before → after <WilsonTag /></span><strong>{pctCI(ev.before?.determinism_share, ev.before?.determinism_share_ci)} → {pctCI(ev.after?.determinism_share, ev.after?.determinism_share_ci)}</strong></div>
+        {rule.kind === 'validator' ? (
+          <div>
+            <span>Cost per true catch (flags / correct)</span>
+            <strong>{costPerTrueCatch(held).text}</strong>
+          </div>
+        ) : null}
       </div>
 
       {ev.marginal ? (
@@ -206,7 +244,7 @@ function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
       <div className="evidence-columns">
         <div>
           <h4>Held-out evidence (promotion gate)</h4>
-          <EvidenceTable evidence={held.evidence} />
+          <EvidenceTable evidence={held.evidence} kind={rule.kind} />
         </div>
         <div>
           <h4>Learning-set evidence (candidate source)</h4>
@@ -277,12 +315,22 @@ function DeterminismChart({ cycles }) {
   const maxShare = Math.max(...cycles.map((c) => c.determinism_share || 0), 0.05);
   const axisMax = Math.max(0.05, Math.ceil(maxShare * 20) / 20); // nearest 5%
   return (
-    <div className="det-chart-wrap" tabIndex={0} aria-label="Scrollable determinism share chart">
-      <div className="det-chart" role="img" aria-label="Determinism share across learning cycles">
+    <div className="det-chart-wrap" tabIndex={0} aria-label="Determinism share chart for all learning cycles">
+      <div className="det-chart-indicator" id="det-chart-indicator">
+        Showing all <strong>{cycles.length}</strong> cycles: Cycle 0 (baseline) through Cycle{' '}
+        <strong>{cycles[cycles.length - 1].cycle}</strong> ({cycles[cycles.length - 1].label}). The chart wraps
+        onto multiple rows on narrow screens so every bar stays visible.
+      </div>
+      <div
+        className="det-chart"
+        role="img"
+        aria-label="Determinism share across learning cycles"
+        data-cycle-count={cycles.length}
+      >
         {cycles.map((c) => {
           const heightPct = Math.max(1.5, ((c.determinism_share || 0) / axisMax) * 100);
           return (
-            <div key={c.cycle} className="det-col">
+            <div key={c.cycle} className="det-col" data-cycle={c.cycle} data-label={c.label}>
               <div className="det-value">{pct(c.determinism_share)}</div>
               <div className="det-bar-track">
                 <div
@@ -350,22 +398,48 @@ export default function RulesPage() {
     };
   }, [data]);
 
-  if (error) return <ErrorBox error={error} onRetry={load} />;
-  if (!data) return <Loading label="Loading promoted and rejected rule candidates…" />;
+  const heading = (
+    <div className="page-heading">
+      <div className="eyebrow">Rule promotion learning loop · Held-out gates · Synthetic demo results</div>
+      <div className="title-row">
+        <h1>Rules</h1>
+        <DatasetChip label={data?.dataset?.chip_label || BENCHMARK_CHIP} />
+      </div>
+      <p className="lede">
+        Repeated scripted synthetic-reviewer corrections become deterministic rule candidates. A candidate
+        is promoted only if it is precise, has enough held-out support, does not lower routing recall and
+        does not regress a previously correct record. Promoted rules shift fields out of the probabilistic
+        extractor; R6 is a promoted routing validator and does not change determinism share.
+      </p>
+    </div>
+  );
+
+  if (error) {
+    return (
+      <div className="page">
+        {heading}
+        <ErrorBox error={error} onRetry={load} />
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="page">
+        {heading}
+        <Loading label="Loading promoted and rejected rule candidates…" />
+      </div>
+    );
+  }
 
   const det = data.live_determinism;
+  const summaryRows = summarizeRules(
+    data.rules,
+    data.min_rule_support,
+    data.r6_min_heldout_flags ?? 10,
+  );
   return (
     <div className="page">
-      <div className="page-heading">
-        <div className="eyebrow">Rule promotion learning loop · Held-out gates · Synthetic demo results</div>
-        <h1>Rules</h1>
-        <p className="lede">
-          Repeated scripted synthetic-reviewer corrections become deterministic rule candidates. A candidate
-          is promoted only if it is precise, has enough held-out support, does not lower routing recall and
-          does not regress a previously correct record. Promoted rules shift fields out of the probabilistic
-          extractor; R6 is a promoted routing validator and does not change determinism share.
-        </p>
-      </div>
+      {heading}
 
       <AboutNumbers
         defaultOpen={data.live_drift.differs}
@@ -403,14 +477,14 @@ export default function RulesPage() {
           <div className="metric-sub">Kept for evidence; never applied. Includes insufficient-support and bad-precision cases.</div>
         </div>
         <div className="metric-card metric-blue">
-          <div className="metric-label">Live determinism share <BootTag /></div>
+          <div className="metric-label">Live determinism share <WilsonTag /></div>
           <div className="metric-values"><span className="metric-after">{pctCI(det.share, det.share_ci)}</span></div>
           <div className="metric-sub">
             {det.resolved_by_rule} of {det.total_fields} fields · model {det.resolved_by_model} · validators do not count
           </div>
         </div>
         <div className="metric-card metric-amber">
-          <div className="metric-label">Rule-resolved accuracy <BootTag /></div>
+          <div className="metric-label">Rule-resolved accuracy <WilsonTag /></div>
           <div className="metric-values"><span className="metric-after">{fmtCI(det.rule_resolved_accuracy, det.rule_resolved_accuracy_ci)}</span></div>
           <div className="metric-sub">
             {det.rule_fields_correct} correct of {det.resolved_by_rule} rule-resolved fields
@@ -418,7 +492,86 @@ export default function RulesPage() {
         </div>
       </div>
 
-      <section className="card">
+      <nav className="jump-links" aria-label="Jump to Rules page sections" id="rules-jump-links">
+        <strong>Jump to:</strong>
+        <a href="#candidate-summary">Candidate summary</a>
+        <a href="#determinism-chart">Determinism chart</a>
+        <a href="#correction-clusters">Correction clusters</a>
+        <a href="#promoted-rules">Promoted rules</a>
+        <a href="#rejected-candidates">Rejected candidates</a>
+        {data.rules.map((rule) => (
+          <a key={rule.id} href={`#rule-${rule.id}`}>{rule.id}</a>
+        ))}
+      </nav>
+
+      <section className="card" id="candidate-summary">
+        <div className="section-heading">
+          <h2>All candidates at a glance</h2>
+          <span className="count-pill">{summaryRows.length} candidates · held-out gates</span>
+        </div>
+        <p className="muted">
+          Every extraction-rule and validator candidate with its held-out precision, support and blocking
+          checks. Select an ID to jump to its full evidence card.
+        </p>
+        <div className="table-wrap" tabIndex={0}>
+          <table className="data-table compact-table summary-table" id="candidate-summary-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Field / validator</th>
+                <th>Status</th>
+                <th>Precision [Wilson]</th>
+                <th>Support (fires / required)</th>
+                <th>Blocked by</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summaryRows.map((row) => (
+                <tr key={row.id} data-rule-id={row.id}>
+                  <td>
+                    <a href={`#rule-${row.id}`}><strong>{row.id}</strong></a>
+                    <div className="muted small">
+                      {row.kind === 'validator' ? 'routing validator' : `${row.kind} rule`}
+                    </div>
+                  </td>
+                  <td>
+                    {row.kind === 'validator' ? (
+                      <code>validator</code>
+                    ) : (
+                      <>
+                        <div>{FIELD_LABELS[row.field] || row.field}</div>
+                        <code className="field-key">{row.field}</code>
+                      </>
+                    )}
+                  </td>
+                  <td>
+                    <DecisionBadge decision={row.status} />
+                    {row.status === 'promoted' ? (
+                      <div className="muted small">{row.enabled ? 'enabled live' : 'disabled live'}</div>
+                    ) : null}
+                  </td>
+                  <td>{fmtCI(row.precision, row.precisionCi)}</td>
+                  <td>
+                    <strong>{row.fires === null ? 'undefined' : row.fires}</strong> / {row.required}{' '}
+                    <span className={`badge ${row.supportMet ? 'badge-green' : 'badge-red'}`}>
+                      {row.supportMet ? 'MET' : 'BELOW'}
+                    </span>
+                  </td>
+                  <td>
+                    {row.blockedBy.length > 0 ? (
+                      <code>{row.blockedBy.join(', ')}</code>
+                    ) : (
+                      <span className="muted">None</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card" id="determinism-chart">
         <div className="section-heading">
           <h2>Determinism share across learning cycles</h2>
           <span className="count-pill">Rule-resolved vs model-resolved fields</span>
@@ -434,7 +587,7 @@ export default function RulesPage() {
         <DeterminismChart cycles={data.cycles} />
       </section>
 
-      <section className="card">
+      <section className="card" id="correction-clusters">
         <div className="section-heading">
           <h2>Learning-set correction clusters</h2>
           <span className="count-pill">Threshold {data.cluster_threshold} corrections</span>
@@ -469,7 +622,7 @@ export default function RulesPage() {
         </div>
       </section>
 
-      <section className="rules-section">
+      <section className="rules-section" id="promoted-rules">
         <div className="section-heading">
           <h2>Promoted rules ({grouped.promoted.length})</h2>
           <span className="count-pill">Live toggles change field provenance</span>
@@ -493,7 +646,7 @@ export default function RulesPage() {
         )}
       </section>
 
-      <section className="rules-section">
+      <section className="rules-section" id="rejected-candidates">
         <div className="section-heading">
           <h2>Rejected candidates ({grouped.rejected.length})</h2>
           <span className="count-pill">Evidence kept; never applied</span>

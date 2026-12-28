@@ -1,7 +1,7 @@
 {
   "registry_version": 1,
   "ruleset_label": "rules-v1",
-  "generated_at": "2026-12-28T16:02:57Z",
+  "generated_at": "2026-12-28T19:31:22Z",
   "cluster_threshold": 3,
   "min_rule_precision": 0.98,
   "min_rule_support": 10,
@@ -12,7 +12,86 @@
   "threshold_selection": {
     "selected_threshold": 0.9,
     "split": "learning",
+    "criterion_key": "max_f2",
     "criterion": "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold",
+    "criteria": {
+      "max_f2": {
+        "key": "max_f2",
+        "label": "Maximize routing F2",
+        "criterion": "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold",
+        "selected_threshold": 0.9,
+        "selected_row": {
+          "threshold": 0.9,
+          "precision": 0.7058823529411765,
+          "recall": 1.0,
+          "f2": 0.9230769230769231,
+          "f1": 0.8275862068965517,
+          "review_rate": 0.26842105263157895,
+          "tp": 36,
+          "fp": 15,
+          "fn": 0,
+          "tn": 139,
+          "predicted_positive": 51
+        },
+        "selected": true
+      },
+      "min_review_rate_recall_090": {
+        "key": "min_review_rate_recall_090",
+        "label": "Lowest review rate with recall >= 0.90",
+        "criterion": "lowest review rate on the learning split subject to routing recall >= 0.90; tie-break higher recall, then higher threshold",
+        "selected_threshold": 0.9,
+        "selected_row": {
+          "threshold": 0.9,
+          "precision": 0.7058823529411765,
+          "recall": 1.0,
+          "f2": 0.9230769230769231,
+          "f1": 0.8275862068965517,
+          "review_rate": 0.26842105263157895,
+          "tp": 36,
+          "fp": 15,
+          "fn": 0,
+          "tn": 139,
+          "predicted_positive": 51
+        },
+        "selected": false,
+        "min_recall": 0.9,
+        "feasible_thresholds": [
+          0.8,
+          0.9,
+          0.91,
+          0.92,
+          0.93,
+          0.94,
+          0.95,
+          0.96,
+          0.97,
+          0.98,
+          0.99,
+          1.0
+        ],
+        "feasible": true
+      }
+    },
+    "learning_frontier": [
+      {
+        "threshold": 0.8,
+        "precision": 0.7058823529411765,
+        "recall": 1.0,
+        "f2": 0.9230769230769231,
+        "f1": 0.8275862068965517,
+        "review_rate": 0.26842105263157895,
+        "tp": 36,
+        "fp": 15,
+        "fn": 0,
+        "tn": 139,
+        "predicted_positive": 51,
+        "thresholds": [
+          0.8,
+          0.9
+        ]
+      }
+    ],
+    "learning_split_count": 190,
     "candidate_thresholds": [
       0.0,
       0.55,
@@ -397,11 +476,11 @@
         ],
         "guard_records_note": "Guard records: 2 (rule fired on 0)."
       },
-      "evaluated_at": "2026-12-28T16:02:57Z",
+      "evaluated_at": "2026-12-28T19:31:22Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T16:02:57Z",
+          "at": "2026-12-28T19:31:22Z",
           "registry_version": 1
         }
       ]
@@ -796,11 +875,11 @@
         ],
         "guard_records_note": "Guard records: 3 (rule fired on 3)."
       },
-      "evaluated_at": "2026-12-28T16:02:57Z",
+      "evaluated_at": "2026-12-28T19:31:22Z",
       "history": [
         {
           "event": "rejected",
-          "at": "2026-12-28T16:02:57Z",
+          "at": "2026-12-28T19:31:22Z",
           "registry_version": 1
         }
       ]
@@ -1172,11 +1251,11 @@
         ],
         "guard_records_note": "Guard records: 2 (rule fired on 0)."
       },
-      "evaluated_at": "2026-12-28T16:02:57Z",
+      "evaluated_at": "2026-12-28T19:31:22Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T16:02:57Z",
+          "at": "2026-12-28T19:31:22Z",
           "registry_version": 1
         }
       ]
@@ -1548,11 +1627,11 @@
         ],
         "guard_records_note": "Guard records: 2 (rule fired on 0)."
       },
-      "evaluated_at": "2026-12-28T16:02:57Z",
+      "evaluated_at": "2026-12-28T19:31:22Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T16:02:57Z",
+          "at": "2026-12-28T19:31:22Z",
           "registry_version": 1
         }
       ]
@@ -1815,11 +1894,11 @@
         "guard_records": [],
         "guard_records_note": "No guard records for this candidate."
       },
-      "evaluated_at": "2026-12-28T16:02:57Z",
+      "evaluated_at": "2026-12-28T19:31:22Z",
       "history": [
         {
           "event": "rejected",
-          "at": "2026-12-28T16:02:57Z",
+          "at": "2026-12-28T19:31:22Z",
           "registry_version": 1
         }
       ]
@@ -1908,6 +1987,8 @@
           "fires": 20,
           "correct": 15,
           "wrong": 5,
+          "false_positives": 5,
+          "cost_per_true_catch": 1.3333333333333333,
           "gold_positives": 36,
           "precision": 0.75,
           "precision_ci": [
@@ -2168,6 +2249,8 @@
           "fires": 21,
           "correct": 15,
           "wrong": 6,
+          "false_positives": 6,
+          "cost_per_true_catch": 1.4,
           "gold_positives": 46,
           "precision": 0.7142857142857143,
           "precision_ci": [
@@ -2580,11 +2663,11 @@
         ],
         "guard_records_note": "Guard records: 6 benign numeric footnotes (R6 fired on 6; these are the declared false positives counted against the FP budget)."
       },
-      "evaluated_at": "2026-12-28T16:02:57Z",
+      "evaluated_at": "2026-12-28T19:31:22Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T16:02:57Z",
+          "at": "2026-12-28T19:31:22Z",
           "registry_version": 1
         }
       ]
@@ -2616,7 +2699,8 @@
       ],
       "determinism_percentage": 0.0,
       "rule_resolved_accuracy": null,
-      "rule_resolved_accuracy_ci": null
+      "rule_resolved_accuracy_ci": null,
+      "interval_method": "wilson"
     },
     {
       "cycle": 1,
@@ -2646,7 +2730,8 @@
       "rule_resolved_accuracy_ci": [
         0.7846891972623643,
         1.0
-      ]
+      ],
+      "interval_method": "wilson"
     },
     {
       "cycle": 2,
@@ -2676,7 +2761,8 @@
       "rule_resolved_accuracy_ci": [
         0.7846891972623643,
         1.0
-      ]
+      ],
+      "interval_method": "wilson"
     },
     {
       "cycle": 3,
@@ -2706,7 +2792,8 @@
       "rule_resolved_accuracy_ci": [
         0.8793566952341542,
         1.0
-      ]
+      ],
+      "interval_method": "wilson"
     },
     {
       "cycle": 4,
@@ -2736,7 +2823,8 @@
       "rule_resolved_accuracy_ci": [
         0.916201209134296,
         1.0
-      ]
+      ],
+      "interval_method": "wilson"
     },
     {
       "cycle": 5,
@@ -2766,7 +2854,8 @@
       "rule_resolved_accuracy_ci": [
         0.916201209134296,
         1.0
-      ]
+      ],
+      "interval_method": "wilson"
     },
     {
       "cycle": 6,
@@ -2797,13 +2886,14 @@
         0.916201209134296,
         1.0
       ],
+      "interval_method": "wilson",
       "selected_r4_threshold": 0.9
     }
   ],
   "history": [
     {
       "event": "learning_run",
-      "at": "2026-12-28T16:02:57Z",
+      "at": "2026-12-28T19:31:22Z",
       "promoted": [
         "DR-001",
         "DR-003",

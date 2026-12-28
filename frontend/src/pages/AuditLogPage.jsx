@@ -3,6 +3,7 @@ import { apiGet } from '../api.js';
 import {
   AboutNumbers,
   AuditChanges,
+  DatasetChip,
   ErrorBox,
   EventTypeBadge,
   Loading,
@@ -10,6 +11,8 @@ import {
   Time,
 } from '../components/Common.jsx';
 import { ABSENT_FIELD_LABEL, EVENT_LABEL, short } from '../format.js';
+
+const WALKTHROUGH_CHIP = '40-record walkthrough set';
 
 const FILTERS = [
   { value: 'all', label: 'All events' },
@@ -42,20 +45,41 @@ export default function AuditLogPage() {
     return result;
   }, [data]);
 
-  if (error) return <ErrorBox error={error} onRetry={load} />;
-  if (!data) return <Loading label="Loading the audit log…" />;
+  const heading = (
+    <div className="page-heading">
+      <div className="eyebrow">Audit trail · Synthetic demo results</div>
+      <div className="title-row">
+        <h1>Audit log</h1>
+        <DatasetChip label={data?.dataset?.chip_label || WALKTHROUGH_CHIP} />
+      </div>
+      <p className="lede">
+        Every entry is append-only JSONL. A <strong>routing</strong> event records the rule IDs that fired
+        at routing time; a separate <strong>decision</strong> event records the reviewer action (or the
+        deterministic auto-accept) with before and after values.
+      </p>
+    </div>
+  );
+
+  if (error) {
+    return (
+      <div className="page">
+        {heading}
+        <ErrorBox error={error} onRetry={load} />
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="page">
+        {heading}
+        <Loading label="Loading the audit log…" />
+      </div>
+    );
+  }
 
   return (
     <div className="page">
-      <div className="page-heading">
-        <div className="eyebrow">Audit trail · Synthetic demo results</div>
-        <h1>Audit log</h1>
-        <p className="lede">
-          Every entry is append-only JSONL. A <strong>routing</strong> event records the rule IDs that fired
-          at routing time; a separate <strong>decision</strong> event records the reviewer action (or the
-          deterministic auto-accept) with before and after values.
-        </p>
-      </div>
+      {heading}
 
       <AboutNumbers
         items={[

@@ -14,6 +14,7 @@ from app.metrics import determinism_share
 from app.models import ExtractedField, ExtractionResult, SourceSpan
 from app.rule_learning import (
     apply_soft_proposals,
+    choose_r4_threshold_row,
     cluster_corrections,
     evaluate_r6_promotion,
     evaluate_rule_promotion,
@@ -675,6 +676,14 @@ def test_r4_threshold_selected_on_learning_split_and_applied_to_final_eval(learn
     assert 1.0 in selection["candidate_thresholds"]
     assert "held-out split is not used" in selection["note"]
     assert "0.90 and 0.91" in selection["note"]
+    assert selection["criterion_key"] == "max_f2"
+    assert selection["criteria"]["max_f2"]["selected_threshold"] == pytest.approx(0.9)
+    constrained = selection["criteria"]["min_review_rate_recall_090"]
+    assert constrained["min_recall"] == pytest.approx(0.90)
+    assert constrained["feasible"] is True
+    assert constrained["selected_threshold"] == pytest.approx(0.9)
+    assert selection["learning_frontier"]
+    assert selection["learning_split_count"] == 190
 
     registry = learned["rules"]["registry"]
     assert registry["selected_r4_threshold"] == pytest.approx(0.9)
@@ -705,6 +714,49 @@ def test_select_r4_threshold_depends_only_on_learning_records(learned):
     # two splits are not being mixed (the selected value comes from learning).
     heldout_selection = select_r4_threshold(HELDOUT, MockExtractor(config), promoted)
     assert heldout_selection["selected_threshold"] != pytest.approx(0.9)
+
+    # The learning-split frontier is exposed on the selection result and is
+    # computed from the learning rows only.
+    assert selection["learning_frontier"][0]["thresholds"] == [0.8, 0.9]
+
+
+def test_threshold_criteria_are_selectable_and_constraint_is_respected(learned):
+    rows = [
+        {"threshold": 0.6, "precision": 0.5, "recall": 0.80, "f2": 0.70, "review_rate": 0.10},
+        {"threshold": 0.7, "precision": 0.9, "recall": 0.95, "f2": 0.94, "review_rate": 0.60},
+        {"threshold": 0.8, "precision": 0.95, "recall": 0.91, "f2": 0.92, "review_rate": 0.40},
+        {"threshold": 0.9, "precision": 0.98, "recall": 0.90, "f2": 0.92, "review_rate": 0.30},
+    ]
+    # F2 picks the highest F2 row.
+    assert choose_r4_threshold_row(rows, "max_f2")["threshold"] == 0.7
+    # Constraint (recall >= 0.90) picks the lowest review rate among feasible rows.
+    assert choose_r4_threshold_row(rows, "min_review_rate_recall_090")["threshold"] == 0.9
+    # If no row is feasible, fall back to the highest recall, then lowest review rate.
+    infeasible = [dict(r, recall=0.5) for r in rows]
+    assert choose_r4_threshold_row(infeasible, "min_review_rate_recall_090")["threshold"] == 0.6
+    higher_recall = [dict(r, recall=0.60) for r in rows]
+    higher_recall[2]["recall"] = 0.70
+    assert choose_r4_threshold_row(higher_recall, "min_review_rate_recall_090")["threshold"] == 0.8
+    with pytest.raises(ValueError):
+        choose_r4_threshold_row(rows, "not_a_criterion")
+
+    accepted = [
+        PROPOSALS[c["proposal_id"]]
+        for c in learned["soft"]["candidates"]
+        if c["decision"] == "accepted"
+    ]
+    config = apply_soft_proposals(BASE_CONFIG, accepted)
+    promoted = [c for c in learned["rules"]["candidates"] if c["status"] == "promoted"]
+    constrained = select_r4_threshold(
+        LEARNING,
+        MockExtractor(config),
+        promoted,
+        criterion="min_review_rate_recall_090",
+    )
+    assert constrained["criterion_key"] == "min_review_rate_recall_090"
+    assert constrained["selected_threshold"] == pytest.approx(0.9)
+    assert constrained["criteria"]["min_review_rate_recall_090"]["selected"] is True
+    assert constrained["criteria"]["max_f2"]["selected"] is False
 
 
 def test_support_gate_text_and_support_records_are_labelled(learned):

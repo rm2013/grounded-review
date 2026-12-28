@@ -31,7 +31,7 @@ run: frontend-build
 
 test:
 	$(PY) -m pytest -q
-	node --test frontend/src/evalSummary.test.js
+	node --test frontend/src/evalSummary.test.js frontend/src/intervalMethods.test.js frontend/src/rulesEvidence.test.js frontend/src/chartLayout.test.js
 
 eval:
 	$(PY) scripts/eval.py
@@ -39,7 +39,7 @@ eval:
 # Writes a timestamped run directory and reports/learn_latest.json.
 # Live state is overwritten only with RESET=1, e.g. `make learn RESET=1`.
 learn:
-	$(PY) scripts/learn.py $(if $(RESET),--reset,)
+	$(PY) scripts/learn.py $(if $(RESET),--reset,) $(if $(THRESHOLD_CRITERION),--threshold-criterion $(THRESHOLD_CRITERION))
 
 rule-rollback:
 	@if [ -z "$(RULE)" ]; then echo "Usage: make rule-rollback RULE=DR-001"; exit 2; fi

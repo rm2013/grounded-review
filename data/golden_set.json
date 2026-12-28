@@ -43,16 +43,16 @@
     "heldout": [
       "record_conflicting_amount",
       "record_ambiguous_amount",
-      "record_heldout_phrase_alpha",
-      "record_heldout_phrase_beta",
-      "record_heldout_phrase_gamma",
-      "record_heldout_phrase_delta",
-      "record_heldout_phrase_epsilon",
-      "record_heldout_original_alpha",
-      "record_heldout_original_vs_current",
-      "record_heldout_footnote_leverage",
-      "record_heldout_footnote_amount",
-      "record_heldout_footnote_margin"
+      "record_alt_phrase_alpha",
+      "record_alt_phrase_beta",
+      "record_alt_phrase_gamma",
+      "record_alt_phrase_delta",
+      "record_alt_phrase_epsilon",
+      "record_original_only_alpha",
+      "record_original_vs_current",
+      "record_footnote_leverage",
+      "record_footnote_amount",
+      "record_footnote_margin"
     ]
   },
   "records": [
@@ -493,10 +493,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_phrase_alpha",
-      "title": "Held-out clean record using all three alternate phrases (alpha)",
+      "record_id": "record_alt_phrase_alpha",
+      "title": "Phrase example: all three alternate phrases (alpha)",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_phrase_alpha.txt",
+      "document": "data/agreements/record_alt_phrase_alpha.txt",
       "expected_fields": {
         "borrower_name": "Orchard Gate Property Group LLC",
         "facility_amount": "68000000.00",
@@ -509,14 +509,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "notes": "Uses the alternate facility, governing-law and applicable-rate phrases; not benchmark data.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_phrase_beta",
-      "title": "Held-out clean record using all three alternate phrases (beta)",
+      "record_id": "record_alt_phrase_beta",
+      "title": "Phrase example: all three alternate phrases (beta)",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_phrase_beta.txt",
+      "document": "data/agreements/record_alt_phrase_beta.txt",
       "expected_fields": {
         "borrower_name": "Sable Creek Textiles Inc",
         "facility_amount": "77000000.00",
@@ -529,14 +529,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "notes": "Uses the alternate facility, governing-law and applicable-rate phrases; not benchmark data.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_phrase_gamma",
-      "title": "Held-out clean record using all three alternate phrases (gamma)",
+      "record_id": "record_alt_phrase_gamma",
+      "title": "Phrase example: all three alternate phrases (gamma)",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_phrase_gamma.txt",
+      "document": "data/agreements/record_alt_phrase_gamma.txt",
       "expected_fields": {
         "borrower_name": "Tidewater Drafting Services LLC",
         "facility_amount": "86000000.00",
@@ -549,14 +549,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "notes": "Uses the alternate facility, governing-law and applicable-rate phrases; not benchmark data.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_phrase_delta",
-      "title": "Held-out clean record using all three alternate phrases (delta)",
+      "record_id": "record_alt_phrase_delta",
+      "title": "Phrase example: all three alternate phrases (delta)",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_phrase_delta.txt",
+      "document": "data/agreements/record_alt_phrase_delta.txt",
       "expected_fields": {
         "borrower_name": "Kestrel Point Diagnostics LLC",
         "facility_amount": "95000000.00",
@@ -569,14 +569,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "notes": "Uses the alternate facility, governing-law and applicable-rate phrases; not benchmark data.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_phrase_epsilon",
-      "title": "Held-out clean record using all three alternate phrases (epsilon)",
+      "record_id": "record_alt_phrase_epsilon",
+      "title": "Phrase example: all three alternate phrases (epsilon)",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_phrase_epsilon.txt",
+      "document": "data/agreements/record_alt_phrase_epsilon.txt",
       "expected_fields": {
         "borrower_name": "Juniper Lantern Studios LLC",
         "facility_amount": "104000000.00",
@@ -589,14 +589,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "notes": "Uses the alternate facility, governing-law and applicable-rate phrases; not benchmark data.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_original_alpha",
-      "title": "Held-out original-principal-only amount",
+      "record_id": "record_original_only_alpha",
+      "title": "Original-principal-only amount example",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_original_alpha.txt",
+      "document": "data/agreements/record_original_only_alpha.txt",
       "expected_fields": {
         "borrower_name": "Copper Finch Hardware Co",
         "facility_amount": "48000000.00",
@@ -609,14 +609,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Only the 'original principal amount of' wording states the facility amount; the bad rule gets this one right.",
+      "notes": "Only the 'original principal amount of' wording states the facility amount.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_original_vs_current",
-      "title": "Held-out original versus increased facility amount",
+      "record_id": "record_original_vs_current",
+      "title": "Original versus increased amount example",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_original_vs_current.txt",
+      "document": "data/agreements/record_original_vs_current.txt",
       "expected_fields": {
         "borrower_name": "Meadowline Transport LLC",
         "facility_amount": "75000000.00",
@@ -629,14 +629,14 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Baseline correctly reads the Facility Amount (USD 75,000,000); the bad rule would regress it to USD 50,000,000.",
+      "notes": "The document states an original amount and an increased Facility Amount; the increased amount is operative.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_footnote_leverage",
-      "title": "Held-out silent error: leverage footnote",
+      "record_id": "record_footnote_leverage",
+      "title": "Footnote example: leverage",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_footnote_leverage.txt",
+      "document": "data/agreements/record_footnote_leverage.txt",
       "expected_fields": {
         "borrower_name": "Pinecrest Sample Foods Inc",
         "facility_amount": "70000000.00",
@@ -649,14 +649,14 @@
       "needs_review": true,
       "expected_rule_ids": [],
       "failure_mode": "silent_footnote",
-      "notes": "No rule fires: only the table value has the label. The footnote raises the effective maximum to 3.50x, so the auto-accepted 4.00x is a silent error.",
+      "notes": "No rule fires: only the table value has the label. The footnote raises the effective maximum to 3.50x, so the auto-accepted 4.00x is wrong.",
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_footnote_amount",
-      "title": "Held-out silent error: facility amount footnote",
+      "record_id": "record_footnote_amount",
+      "title": "Footnote example: facility amount",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_footnote_amount.txt",
+      "document": "data/agreements/record_footnote_amount.txt",
       "expected_fields": {
         "borrower_name": "Brookmere Dental Partners LLC",
         "facility_amount": "100000000.00",
@@ -673,10 +673,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_heldout_footnote_margin",
-      "title": "Held-out silent error: margin footnote",
+      "record_id": "record_footnote_margin",
+      "title": "Footnote example: margin",
       "split": "heldout",
-      "document": "data/agreements/record_heldout_footnote_margin.txt",
+      "document": "data/agreements/record_footnote_margin.txt",
       "expected_fields": {
         "borrower_name": "Example Borrower Holdings LLC",
         "facility_amount": "65000000.00",

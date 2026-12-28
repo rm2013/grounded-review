@@ -287,6 +287,31 @@ def test_bootstrap_encoder_double_counts_wrong_non_null():
     assert m["f1_ci"][0] <= m["f1"] <= m["f1_ci"][1]
 
 
+def test_interval_method_metadata_matches_badge_labels():
+    m = routing_metrics([True, False, True, False], [True, False, False, False])
+    assert m["interval_method"] == {
+        "precision": "wilson",
+        "recall": "wilson",
+        "f1": "record_bootstrap",
+        "f2": "record_bootstrap",
+        "accuracy": "wilson",
+    }
+    assert m["review_rate_interval_method"] == "wilson"
+    fm = compute_field_metrics({"f": ["A", "B"]}, {"f": ["A", "X"]})
+    assert fm["per_field"]["f"]["interval_method"] == {
+        "precision": "wilson",
+        "recall": "wilson",
+        "f1": "record_bootstrap",
+        "accuracy": "wilson",
+    }
+    assert fm["micro"]["interval_method"] == fm["per_field"]["f"]["interval_method"]
+    assert fm["macro"]["interval_method"] == {
+        "precision": "record_bootstrap",
+        "recall": "record_bootstrap",
+        "f1": "record_bootstrap",
+    }
+
+
 def test_degenerate_bootstrap_falls_back_to_nonzero_exact_interval():
     from app.metrics import compute_field_metrics
 

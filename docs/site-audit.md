@@ -469,3 +469,85 @@ Final held-out: 10 of 110 silent errors; routing precision 0.5455; recall 0.7826
   - Walkthrough/review/audit display absent fields as `Not stated`.
   - At `375 x 812` on `/`, `/review`, `/rules`, `/eval`, `/audit` and `/about`: `documentElement.scrollWidth == 375`, no page-level horizontal overflow, and every header badge/link is within the viewport (badge `26..239.4`, GitHub `16..56.8`, Case note `68.8..128.6`, About `140.6..174.8`, SSC-i `186.8..221.1`).
   - Public-mode `POST /api/records/record_missing_source/review` with `request_source_document` and `POST /api/rules/DR-001/toggle` both return 403; the live audit log is unchanged.
+
+---
+
+## Addendum - final polish and eval review fixes (fourth round)
+
+Local verification was run on the built frontend with `http://127.0.0.1:8765`
+(local mode) and `PUBLIC_MODE=1` on `http://127.0.0.1:8766` (public read-only).
+
+```text
+$ make test
+# 128 pytest tests passed (exit 0)
+# 16 frontend Node tests passed across evalSummary, intervalMethods,
+# rulesEvidence and chartLayout (exit 0)
+
+$ make check-data
+Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggregate 7d056bbb4de6c87f038792ee4b7c063c37e6ed96c6937032a1e018f7bc752326).
+
+$ make learn RESET=1
+R4 confidence threshold selection: selected 0.90 on the learning split; baseline/default 0.80; criterion: maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold
+  The cliff between 0.90 and 0.91 is an artifact of the mock extractor's discrete confidence values. The held-out split is not used to choose the threshold.
+  criterion max_f2 (Maximize routing F2): selects 0.90 - precision=0.7059 recall=1.0000 F2=0.9231 review_rate=26.84% [active]
+  criterion min_review_rate_recall_090 (Lowest review rate with recall >= 0.90; recall constraint >= 0.90): selects 0.90 - precision=0.7059 recall=1.0000 F2=0.9231 review_rate=26.84%
+  Learning-split efficient frontier:
+    thresholds 0.80, 0.90: precision=0.7059 recall=1.0000 F2=0.9231 review_rate=26.84%
+SILENT ERRORS (headline): 10 of 110 held-out records (9.09% [0.0501, 0.1593])
+Determinism share: 42 / 770 (5.45% [0.0406, 0.0729]); model-resolved 728; rule-resolved accuracy: 1.0000 [0.9162, 1.0000] (42/42); interval method: wilson
+```
+
+**Headless Chrome verification: 153/153 checks passed** (all six routes -
+`/`, `/review`, `/rules`, `/eval`, `/audit`, `/about` - at `1280`, `1024`
+and `375` px unless noted):
+
+- **Header clipping:** for every route and width, `.app-header` right edge is
+  at `<= innerWidth`, `document.documentElement.scrollWidth <= innerWidth`, and
+  every synthetic banner, brand text and header link is inside the viewport
+  (zero clipped elements). At `1280` px the banner/links are right-aligned
+  with the `32` px gutter; at `1024` px and below they stack left-aligned under
+  the brand. Measured `1280`: actions `997.6..1248`, header right `1280`;
+  `1024`: actions `32..992`, header right `1024`; `375`: actions `16..359`,
+  header right `375`.
+- **Interval badges:** Rules metric labels show `LIVE DETERMINISM SHARE
+  [WILSON]` and `RULE-RESOLVED ACCURACY [WILSON]`; Eval Level 1 headers show
+  `BEFORE/AFTER P [WILSON]`, `BEFORE/AFTER R [WILSON]`, `BEFORE/AFTER F1
+  [BOOT]`; the macro row is marked `[BOOT]`; the micro note states that the
+  seven field slots within a record are correlated. Backend
+  `interval_method` metadata matches the badge mapping.
+- **Determinism chart:** at `1280`, `1024` and `375` px all 7 cycles
+  (0..6, including `R6 promoted (validator)`) are visible inside the viewport,
+  the chart wrap has no hidden horizontal overflow, and the indicator reads
+  `Showing all 7 cycles...`.
+- **Rules page:** all 6 candidates appear in the summary table with status,
+  held-out precision, support and blocked-by; 11 jump links are present and
+  navigate; every evidence table starts collapsed to 3 rows with a `Show all N
+  rows` toggle; R6 rows show `TRUE POSITIVE` and, after expanding, 15 true
+  positives + 6 `FALSE POSITIVE`; R6 cost is `1.40 flags per true catch (21 /
+  15; 6 false positives)`.
+- **Walkthrough:** `Start here` has exactly 3 takeaways and shows R6 cost per
+  true catch `1.40 flags per true catch - 21 flags / 15 true catches, including
+  6 benign false positives`.
+- **Eval:** learning-split and held-out frontiers are side by side, the
+  difference note names 190/110 records and 36/46 problem records, both
+  criteria (`max_f2` active, `min_review_rate_recall_090` option) are shown,
+  prevalence presets set 10%, 5%, 1% and Observed (41.82%), inputs stay
+  visible, and the 1% callout reports 98.34% of review load as false positives
+  (precision 1.66%, review rate 47.19%). PR chart annotations are inside the
+  plot and pairwise non-overlapping at all three widths.
+- **Dataset chips:** every page shows `40-record walkthrough set` or
+  `300-record benchmark` next to its title (About shows both).
+- **Neutral names:** walkthrough record IDs/titles and the 54 audit seed rows
+  contain no `heldout`/`Held-out`; the audit table shows e.g. `Footnote
+  example: margin`, `Footnote example: facility amount`, `Footnote example:
+  leverage`.
+- **Public mode:** `POST /api/records/record_missing_source/review` and `POST
+  /api/rules/DR-001/toggle` return `403`; the audit log is unchanged.
+
+**375px captures of every page** (`docs/screenshots/`): `mobile-walkthrough-375.png`,
+`mobile-review-375.png`, `mobile-rules-375.png`, `mobile-eval-375.png`,
+`mobile-audit-375.png`, `mobile-about-375.png`. All six captured at `375 x
+812` (`isMobile`), full page; each reports `scrollWidth == 375`, header right
+edge `375`, zero clipped header elements and zero page errors. Desktop captures
+were refreshed for all six pages too (`walkthrough.png`, `review-queue.png`,
+`rules.png`, `eval.png`, `audit-log.png`, `about.png`).

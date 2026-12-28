@@ -20,6 +20,7 @@ from app.config import (
     mock_baseline_path,
     prompts_dir,
     r6_fp_budget,
+    r6_min_heldout_flags,
     r6_min_routing_precision,
     reports_dir,
     rule_cluster_threshold,
@@ -129,6 +130,7 @@ def run_learning(
     reset: bool = False,
     now: datetime | None = None,
     run_dir: Path | None = None,
+    threshold_criterion: str | None = None,
 ) -> dict[str, Any]:
     """Run the reproducible learning loop and return the learn report."""
     timestamp = _timestamp(now)
@@ -214,6 +216,7 @@ def run_learning(
             "determinism_percentage": current_summary["determinism"]["percentage"],
             "rule_resolved_accuracy": current_summary["determinism"]["rule_resolved_accuracy"],
             "rule_resolved_accuracy_ci": current_summary["determinism"].get("rule_resolved_accuracy_ci"),
+            "interval_method": "wilson",
         }
     ]
 
@@ -338,6 +341,7 @@ def run_learning(
                 "determinism_percentage": current_summary["determinism"]["percentage"],
                 "rule_resolved_accuracy": current_summary["determinism"]["rule_resolved_accuracy"],
                 "rule_resolved_accuracy_ci": current_summary["determinism"].get("rule_resolved_accuracy_ci"),
+                "interval_method": "wilson",
             }
         )
 
@@ -437,6 +441,7 @@ def run_learning(
             "determinism_percentage": current_summary["determinism"]["percentage"],
             "rule_resolved_accuracy": current_summary["determinism"]["rule_resolved_accuracy"],
             "rule_resolved_accuracy_ci": current_summary["determinism"].get("rule_resolved_accuracy_ci"),
+            "interval_method": "wilson",
         }
     )
 
@@ -446,6 +451,7 @@ def run_learning(
         mock_after_soft,
         promoted_rules,
         default_threshold=learning_threshold,
+        criterion=threshold_criterion,
     )
     selected_threshold = float(threshold_selection["selected_threshold"])
     final_summary = evaluate_system(
@@ -467,6 +473,7 @@ def run_learning(
                 "determinism_percentage": final_summary["determinism"]["percentage"],
                 "rule_resolved_accuracy": final_summary["determinism"]["rule_resolved_accuracy"],
                 "rule_resolved_accuracy_ci": final_summary["determinism"].get("rule_resolved_accuracy_ci"),
+                "interval_method": "wilson",
                 "selected_r4_threshold": selected_threshold,
             }
         )
@@ -521,7 +528,7 @@ def run_learning(
         "min_rule_precision": min_precision,
         "min_rule_support": min_support,
         "r6_gate": {
-            "min_heldout_flags": 10,
+            "min_heldout_flags": r6_min_heldout_flags(),
             "min_routing_precision": r6_min_routing_precision(),
             "false_positive_budget": r6_fp_budget(),
         },

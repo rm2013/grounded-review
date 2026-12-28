@@ -13,19 +13,22 @@ from pathlib import Path
 from typing import Any
 
 from app.config import (
+    DEFAULT_R4_THRESHOLD_CRITERION,
     benchmark_golden_path,
     confidence_threshold,
     configured_confidence_threshold,
     corrections_path,
     proposals_path,
+    r4_threshold_criterion,
     r6_fp_budget,
+    r6_min_heldout_flags,
     r6_min_routing_precision,
     rule_cluster_threshold,
     rule_min_precision,
     rule_min_support,
 )
 from app.core import FIELDS, NormalizationError, normalize_field
-from app.metrics import format_metric, routing_metrics, safe_div
+from app.metrics import efficient_frontier, format_metric, routing_metrics, safe_div
 from app.models import ExtractionResult
 from app.pipeline import run_pipeline
 from app.rules import FOOTNOTE_MODIFIER_CUES, RULE_BY_ID, detect_footnote_values
@@ -472,17 +475,88 @@ def evaluate_rule(
     }
 
 
+R4_THRESHOLD_CRITERIA: dict[str, dict[str, Any]] = {
+    "max_f2": {
+        "label": "Maximize routing F2",
+        "criterion": (
+            "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold"
+        ),
+    },
+    "min_review_rate_recall_090": {
+        "label": "Lowest review rate with recall >= 0.90",
+        "criterion": (
+            "lowest review rate on the learning split subject to routing recall >= 0.90; "
+            "tie-break higher recall, then higher threshold"
+        ),
+        "min_recall": 0.90,
+    },
+}
+
+
+def choose_r4_threshold_row(
+    rows: list[dict[str, Any]], criterion: str = DEFAULT_R4_THRESHOLD_CRITERION
+) -> dict[str, Any] | None:
+    """Pick the threshold row for one selection criterion.
+
+    ``max_f2`` maximises F2, then prefers a lower review rate, then a higher
+    threshold. ``min_review_rate_recall_090`` restricts to rows with recall >=
+    0.90 and minimises review rate, then prefers higher recall and a higher
+    threshold; if no row meets the recall constraint it maximises recall.
+    """
+    if not rows:
+        return None
+    if criterion == "max_f2":
+        return max(
+            rows,
+            key=lambda x: (
+                x["f2"] if x.get("f2") is not None else -1.0,
+                -(x["review_rate"] if x.get("review_rate") is not None else 1.0),
+                x["threshold"],
+            ),
+        )
+    if criterion == "min_review_rate_recall_090":
+        min_recall = float(R4_THRESHOLD_CRITERIA[criterion]["min_recall"])
+        feasible = [
+            x
+            for x in rows
+            if x.get("recall") is not None and x["recall"] >= min_recall - 1e-12
+        ]
+        if feasible:
+            return min(
+                feasible,
+                key=lambda x: (
+                    x["review_rate"] if x.get("review_rate") is not None else 1.0,
+                    -(x["recall"] if x.get("recall") is not None else -1.0),
+                    -x["threshold"],
+                ),
+            )
+        return max(
+            rows,
+            key=lambda x: (
+                x["recall"] if x.get("recall") is not None else -1.0,
+                -(x["review_rate"] if x.get("review_rate") is not None else 1.0),
+                x["threshold"],
+            ),
+        )
+    raise ValueError(
+        f"Unknown R4 threshold criterion {criterion!r}; expected one of {tuple(R4_THRESHOLD_CRITERIA)}"
+    )
+
+
 def select_r4_threshold(
     records: list[dict[str, Any]],
     extractor: Any,
     rules: list[dict[str, Any]] | None = None,
     *,
     default_threshold: float | None = None,
+    criterion: str | None = None,
 ) -> dict[str, Any]:
     """Select the R4 confidence threshold on the learning split only.
 
-    Criterion: maximize routing F2; ties prefer lower review rate, then a
-    higher threshold. The held-out split is never inspected here.
+    Two criteria are always evaluated and reported:
+    ``max_f2`` (default; maximize routing F2, tie-break lower review rate, then
+    higher threshold) and ``min_review_rate_recall_090`` (lowest review rate
+    subject to recall >= 0.90). The held-out split is never inspected here.
     """
     rules = rules or []
     default = (
@@ -490,6 +564,12 @@ def select_r4_threshold(
         if default_threshold is None
         else float(default_threshold)
     )
+    active_criterion = criterion or r4_threshold_criterion()
+    if active_criterion not in R4_THRESHOLD_CRITERIA:
+        raise ValueError(
+            f"Unknown R4 threshold criterion {active_criterion!r}; "
+            f"expected one of {tuple(R4_THRESHOLD_CRITERIA)}"
+        )
     root = Path(__file__).resolve().parents[2]
     expected: list[bool] = []
     non_r4: list[bool] = []
@@ -534,20 +614,38 @@ def select_r4_threshold(
                 "fp": m["fp"],
                 "fn": m["fn"],
                 "tn": m["tn"],
+                "predicted_positive": m["tp"] + m["fp"],
             }
         )
-    best = max(
-        rows,
-        key=lambda x: (
-            x["f2"] if x["f2"] is not None else -1.0,
-            -(x["review_rate"] if x["review_rate"] is not None else 1.0),
-            x["threshold"],
-        ),
-    )
+    criteria: dict[str, dict[str, Any]] = {}
+    for key, meta in R4_THRESHOLD_CRITERIA.items():
+        chosen = choose_r4_threshold_row(rows, key)
+        entry: dict[str, Any] = {
+            "key": key,
+            "label": meta["label"],
+            "criterion": meta["criterion"],
+            "selected_threshold": chosen["threshold"] if chosen else None,
+            "selected_row": chosen,
+            "selected": key == active_criterion,
+        }
+        if key == "min_review_rate_recall_090":
+            entry["min_recall"] = meta["min_recall"]
+            entry["feasible_thresholds"] = [
+                r["threshold"]
+                for r in rows
+                if r["recall"] is not None and r["recall"] >= meta["min_recall"] - 1e-12
+            ]
+            entry["feasible"] = bool(entry["feasible_thresholds"])
+        criteria[key] = entry
+    active = criteria[active_criterion]
     return {
-        "selected_threshold": best["threshold"],
+        "selected_threshold": active["selected_threshold"],
         "split": "learning",
-        "criterion": "maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold",
+        "criterion_key": active_criterion,
+        "criterion": active["criterion"],
+        "criteria": criteria,
+        "learning_frontier": efficient_frontier(rows),
+        "learning_split_count": len(records),
         "candidate_thresholds": sorted(values),
         "note": (
             "The cliff between 0.90 and 0.91 is an artifact of the mock extractor's discrete confidence "
@@ -775,6 +873,10 @@ def evaluate_r6_detection(records: list[dict[str, Any]]) -> dict[str, Any]:
         "fires": fires,
         "correct": correct,
         "wrong": fires - correct,
+        "false_positives": fires - correct,
+        # Flags per true catch: a validator that flags 21 records for 15 true
+        # catches costs 1.40 flags per true catch (6 benign false positives).
+        "cost_per_true_catch": safe_div(fires, correct),
         "gold_positives": gold_positives,
         "precision": safe_div(correct, fires),
         "precision_ci": wilson_interval(correct, fires),
@@ -802,6 +904,7 @@ def evaluate_r6_promotion(
         r6_min_routing_precision() if min_routing_precision is None else float(min_routing_precision)
     )
     fp_budget = r6_fp_budget() if fp_budget is None else int(fp_budget)
+    min_flags = r6_min_heldout_flags()
     fires = int(detection.get("fires", 0))
     base_recall = base_summary["routing"]["recall"]
     cand_recall = cand_summary["routing"]["recall"]
@@ -827,12 +930,12 @@ def evaluate_r6_promotion(
     checks = [
         {
             "name": "at_least_10_heldout_flags",
-            "label": "At least 10 held-out flags",
-            "passed": fires >= 10,
+            "label": f"At least {min_flags} held-out flags",
+            "passed": fires >= min_flags,
             "value": fires,
-            "required": 10,
+            "required": min_flags,
             "sample_size": fires,
-            "detail": f"flags={fires} on held-out (required >= 10); correct={detection.get('correct', 0)}, false positives={detection.get('wrong', 0)}",
+            "detail": f"flags={fires} on held-out (required >= {min_flags}); correct={detection.get('correct', 0)}, false positives={detection.get('wrong', 0)}",
         },
         {
             "name": "routing_recall_rises_or_holds",

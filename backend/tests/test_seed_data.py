@@ -99,6 +99,33 @@ def test_benchmark_checksums_detect_generator_drift():
     assert (ROOT / "data" / "benchmark" / "CHECKSUM").exists()
 
 
+def test_walkthrough_record_names_are_neutral_and_audit_matches():
+    golden = json.loads((ROOT / "data" / "golden_set.json").read_text())
+    records = {r["record_id"]: r for r in golden["records"]}
+    for record_id, record in records.items():
+        assert "heldout" not in record_id.lower(), record_id
+        assert "held-out" not in record["title"].lower(), record["title"]
+        assert "heldout" not in record["title"].lower(), record["title"]
+    assert records["record_footnote_leverage"]["title"] == "Footnote example: leverage"
+    assert records["record_footnote_amount"]["title"] == "Footnote example: facility amount"
+    assert records["record_footnote_margin"]["title"] == "Footnote example: margin"
+    assert records["record_alt_phrase_alpha"]["title"] == "Phrase example: all three alternate phrases (alpha)"
+    assert records["record_original_only_alpha"]["title"] == "Original-principal-only amount example"
+    assert records["record_original_vs_current"]["title"] == "Original versus increased amount example"
+
+    audit = [
+        json.loads(line)
+        for line in (ROOT / "data" / "audit_seed.jsonl").read_text().splitlines()
+        if line.strip()
+    ]
+    assert len(audit) == 54
+    for entry in audit:
+        assert "held-out" not in (entry.get("title") or "").lower()
+        assert "heldout" not in (entry.get("record_id") or "").lower()
+        assert entry["record_id"] in records
+        assert entry["title"] == records[entry["record_id"]]["title"]
+
+
 def test_committed_audit_seed_is_system_generated_fixed_clock_and_walkthrough_only():
     seed_path = ROOT / "data" / "audit_seed.jsonl"
     assert seed_path.exists()

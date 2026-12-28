@@ -56,10 +56,11 @@ Then open **http://127.0.0.1:8765/**. The container entrypoint reseeds the synth
 
 ```bash
 make check-data                  # verify committed benchmark files against generator + SHA256SUMS
-make test                        # pytest suite + frontend eval-summary Node tests
+make test                        # pytest suite + frontend Node tests (interval labels, evidence, chart layout, eval summary)
 make eval                        # held-out metrics before and after learning
 make learn                       # evaluate; writes runs/<id>/ + reports/learn_latest.json; live state unchanged
 make learn RESET=1              # same, and apply accepted config/rules to live state
+make learn THRESHOLD_CRITERION=min_review_rate_recall_090  # select R4 by lowest review rate at recall >= 0.90
 make rule-rollback RULE=DR-001  # disable a promoted rule
 make rule-rollback RULE=R6      # disable the R6 validator
 make dev-frontend               # Vite dev server (proxies /api to 127.0.0.1:8000)
@@ -80,16 +81,34 @@ All screenshots show the synthetic demo with the learn report applied.
 ### Rules - promoted/rejected candidates, R6 detection logic, support/guards, marginal contribution, determinism share
 ![Rules page](docs/screenshots/rules.png)
 
-### Eval - field P/R/F1, routing confusion matrix, drift, PR curve, efficient frontier, prevalence view
+### Eval - field P/R/F1, routing confusion matrix, drift, PR curve, learning/held-out frontiers, prevalence view
 ![Eval page](docs/screenshots/eval.png)
 
 ### Audit log - separate routing and decision events
 ![Audit log page](docs/screenshots/audit-log.png)
 
-### Mobile at 375px (header badge and links fully visible, no horizontal overflow)
+### About - what is on the site and the two datasets
+![About page](docs/screenshots/about.png)
+
+### 375px captures of every page (all content and links visible, no horizontal overflow)
+
+Walkthrough:
 ![Walkthrough at 375px](docs/screenshots/mobile-walkthrough-375.png)
 
+Review queue:
+![Review queue at 375px](docs/screenshots/mobile-review-375.png)
+
+Rules:
+![Rules at 375px](docs/screenshots/mobile-rules-375.png)
+
+Eval:
 ![Eval at 375px](docs/screenshots/mobile-eval-375.png)
+
+Audit log:
+![Audit log at 375px](docs/screenshots/mobile-audit-375.png)
+
+About:
+![About at 375px](docs/screenshots/mobile-about-375.png)
 
 ---
 
@@ -173,6 +192,8 @@ Seven extracted fields: `borrower_name`, `facility_amount`, `currency`, `maturit
 
 The two sets are disjoint by record ID and document path. Live corrections on the 40-record set go to the audit log only and never feed clustering or promotion.
 
+Every page shows an always-visible **dataset chip** next to its title (`40-record walkthrough set` or `300-record benchmark`); the split details stay inside the collapsible *About these numbers* panel. Walkthrough-set record IDs and titles are neutral (for example `record_footnote_margin` / `Footnote example: margin`) so they are never confused with the benchmark held-out split.
+
 ### Named walkthrough records
 
 | Record | What it is | Outcome |
@@ -187,7 +208,8 @@ The two sets are disjoint by record ID and document path. Live corrections on th
 - Missing field: `record_missing_source`, `record_missing_governing_law`, benchmark variants.
 - Conflicting duplicate: `record_conflicting_amount`, `record_conflicting_margin`, `record_table_footnote`.
 - Ambiguous phrase: `approximately` (`record_ambiguous_amount`) and `as amended` (`record_as_amended`).
-- Table value changed by a footnote: visible conflict (`record_table_footnote`) and silent held-out footnote cases in the benchmark.
+- Table value changed by a footnote: visible conflict (`record_table_footnote`), walkthrough-set footnote examples (`record_footnote_leverage`, `record_footnote_amount`, `record_footnote_margin`, titled `Footnote example: ...`), and silent held-out footnote cases in the benchmark.
+- Alternate phrasing / original-principal examples in the walkthrough set: `record_alt_phrase_*`, `record_original_only_alpha`, `record_original_vs_current` (all neutral names; `split: heldout` only marks the 12 walkthrough-set records outside its learning split).
 - Currency/date variations: `US$`, `$`, `€`, `£`, `USD`, `EUR`, `GBP`; `September 30, 2030`, `30 September 2031`, `2030-12-31`, `09/30/2030`; ambiguous `30/09/2030` rejected by R5.
 - Benchmark held-out slices include 20 `format_drift` records with unseen phrasing, 6 `r6_format_drift` records using `Note 1 - ...` instead of `Footnote 1 - ...`, and 4 `residual_unruleable` records (prose leverage step-downs) that no current rule can catch.
 - Benchmark held-out includes 6 benign numeric footnotes so R6 has false positives.
@@ -214,14 +236,39 @@ Full definitions are in [`docs/metrics.md`](docs/metrics.md). The live deploymen
 - **Field extraction:** strict matching. A wrong non-null value is both FP and FN; a guessed value for a missing field is an FP; abstaining when a value exists is an FN; both null is TN. Zero denominators display `undefined`, never 0. Per-field, micro and macro precision/recall/F1 are reported.
 - **Routing:** positive gold = fixed golden `needs_review`; predicted positive = sent to `human_review`. Confusion matrix, precision, recall, F1, F2 (recall-weighted), plain accuracy, and a never-route baseline (accuracy paradox).
 - **Silent errors:** headline is **N of M held-out records** with the rate over all 110 held-out records. The rate among auto-accepted records is secondary and explicitly noted as able to fall merely because its denominator grew.
-- **Intervals:** Wilson 95% (with Clopper-Pearson exact fallback) for every proportion: routing precision/recall/accuracy, review rate, silent-error rates, per-field precision/recall, rule precision/coverage, format-drift coverage, determinism share and rule-resolved accuracy. Seeded record-level bootstrap 95% (1,000 resamples, seed `20260214`) is reserved for F1, F2 and macro averages; bootstrap intervals are point-inclusive and degenerate bootstraps fall back to the exact Clopper-Pearson component interval.
+- **Intervals and badges:** Wilson 95% (with Clopper-Pearson exact fallback) for every proportion: routing precision/recall/accuracy, review rate, silent-error rates, per-field precision/recall, rule precision/coverage, format-drift coverage, determinism share and rule-resolved accuracy. Seeded record-level bootstrap 95% (1,000 resamples, seed `20260214`) is reserved for F1, F2 and macro averages; bootstrap intervals are point-inclusive and degenerate bootstraps fall back to the exact Clopper-Pearson component interval. Badges match the code: `[WILSON]` on proportions (including determinism share and rule-resolved accuracy), `[BOOT]` only on F1, F2 and macro averages. The Level 1 table labels per-field and micro P/R as `[WILSON]`, F1 as `[BOOT]`, and the macro row as `[BOOT]`.
+- **Pooled micro intervals are approximate:** the seven field slots within one record are correlated (same document and extractor run), so pooled micro Wilson intervals treat correlated slots as independent and understate uncertainty. F1 and macro intervals use the record-level bootstrap, which resamples whole records and preserves that correlation.
 - **Format drift:** held-out `format_drift` slice with unseen phrasing, plus **rule coverage under drift** (correct rule fires ÷ gold-positive drift slots targeted by promoted extraction rules). The `r6_format_drift` slice shows nonstandard footnote labels that R6 misses; the `residual_unruleable` slice shows errors no current rule catches.
 - **Determinism share:** fields resolved by enabled promoted extraction rules ÷ all 770 held-out field slots. **Rule-resolved accuracy** is reported next to it; both use Wilson intervals, and validators (R6) do not change either.
 
-- **R4 threshold selection:** chosen on the **benchmark learning split only** by maximizing routing F2 (tie-break: lower review rate, then higher threshold). The baseline curve stays at `0.80`; the active curve and live pipeline use the selected threshold (`0.90`). The Eval page shows the held-out **efficient frontier** (non-dominated precision/recall points) for reporting only, and notes that the `0.90`/`0.91` cliff is an artifact of the mock extractor's discrete confidence values.
-- **Prevalence view (illustrative):** the Eval page slider (1%-50% assumed prevalence) recomputes routing precision, review rate and silent-error rate from the fixed held-out sensitivity and false-positive rate. At the observed held-out prevalence (`46/110`) it reproduces Level 2. It never changes the reported held-out metrics.
-- **Support, guards and marginal contribution:** the 14 held-out support records are labelled as generated specifically to meet the min-support gate for `DR-001`/`DR-003`/`DR-004`. Every promoted extraction rule has held-out guard records that must not fire (R6's guards are the 6 benign footnotes it deliberately routes). Each candidate reports its marginal micro-F1, routing precision/recall, determinism-share and rule-resolved-field change; `DR-004`'s marginal F1 gain is 0 because the accepted soft mapping `soft_accept_applicable_rate` already captured `interest_rate_margin`.
+- **R4 threshold selection:** chosen on the **benchmark learning split only** by maximizing routing F2 (tie-break: lower review rate, then higher threshold), with a second constraint-based option (lowest review rate subject to recall ≥ `0.90`). The baseline curve stays at `0.80`; the active curve and live pipeline use the selected threshold (`0.90`). The Eval page shows the **learning-split frontier** next to the **held-out efficient frontier**, explains why they differ, and notes that the `0.90`/`0.91` cliff is an artifact of the mock extractor's discrete confidence values. See [How the R4 threshold (0.90) was chosen](#how-the-r4-threshold-090-was-chosen).
+- **Prevalence view (illustrative):** the Eval page slider (1%-50% assumed prevalence) and preset buttons (Observed, 10%, 5%, 1%) recompute routing precision, review rate and silent-error rate from the fixed held-out sensitivity and false-positive rate. A callout explains why false positives dominate review load when problems are rare. At the observed held-out prevalence (`46/110`) it reproduces Level 2. It never changes the reported held-out metrics.
+- **Rules page:** every candidate is summarised in one table (status, held-out precision, support, blocking checks) with jump links. Each rule card's evidence table starts collapsed to 3 rows with a *Show all N rows* toggle; validator evidence (R6) labels rows `TRUE POSITIVE` / `FALSE POSITIVE` rather than `CORRECT` / `WRONG`. The determinism chart wraps onto multiple rows so every cycle, including R6, stays visible.
+- **Walkthrough page:** a **Start here** panel gives 3 takeaways, followed by the R6 cost per true catch (`flags / correct` = `21 / 15` = `1.40` flags per true catch, including 6 benign false positives on the 300-record benchmark held-out split).
+- **Support, guards and marginal contribution:** the 14 held-out support records are labelled as generated specifically to meet the min-support gate for `DR-001`/`DR-003`/`DR-004`. Every promoted extraction rule has held-out guard records that must not fire (R6's guards are the 6 benign footnotes it deliberately routes). Each candidate reports its marginal micro-F1, routing precision/recall, determinism-share and rule-resolved-field change; `DR-004`'s marginal F1 gain is 0 because the accepted soft mapping `soft_accept_applicable_rate` already captured `interest_rate_margin`. R6's cost per true catch is `fires / correct = 21 / 15 = 1.40` flags per true catch.
 - **Absent fields:** every page (Walkthrough, Review queue, Audit log and the sandbox preview) displays an absent field value as `Not stated`.
+
+### How the R4 threshold (0.90) was chosen
+
+R4 routes a record when any extracted field's confidence is below the confidence threshold. The threshold is selected by `select_r4_threshold` in `backend/app/rule_learning.py` on the **300-record benchmark learning split only** (190 records, 36 problem records). The held-out split (110 records, 46 problem records) is never inspected while choosing it, so the held-out numbers stay an honest check.
+
+**Candidate thresholds:** `0.00`, the observed mock confidence values on the learning split, the baseline default `0.80`, and `1.00`.
+
+**Criterion (`max_f2`, default):** maximize routing F2 on the learning split; ties prefer lower review rate, then the higher threshold. F2 is recall-weighted because a missed problem is a silent error while an extra review is visible in the queue.
+
+**Why `0.90` rather than `0.80`:** on the learning split the two thresholds tie, and `0.91` is much worse because of the mock's discrete confidence bands:
+
+| Threshold | Precision | Recall | F2 | Review rate | Outcome |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| `0.80` | 0.7059 | 1.0000 | 0.9231 | 26.84% | Ties 0.90; loses the higher-threshold tie-break |
+| `0.90` | 0.7059 | 1.0000 | 0.9231 | 26.84% | **Selected** (highest F2, lower review rate tie-break, higher threshold) |
+| `0.91` | 0.4615 | 1.0000 | 0.8108 | 41.05% | Routes many clean records; F2 drops |
+
+The baseline curve remains at `0.80`; the active curve and live pipeline use the selected `0.90`.
+
+**Constraint-based option (`min_review_rate_recall_090`):** the lowest review rate subject to learning-split routing recall ≥ `0.90` (tie-break higher recall, then higher threshold; if infeasible, fall back to max recall). On the seeded learning split it selects the same `0.90`: `0.80` and `0.90` both meet recall 1.0000 at 26.84% review rate, and the higher threshold wins the tie. Select it with `make learn THRESHOLD_CRITERION=min_review_rate_recall_090` or `R4_THRESHOLD_CRITERION=min_review_rate_recall_090`; both criteria are always shown on the Eval page and in `make learn` output.
+
+**Why the learning and held-out frontiers differ:** they are computed on disjoint samples with different confidences and non-R4 flags. On the learning split the non-dominated frontier collapses to `{0.80, 0.90}` (precision 0.7059, recall 1.0000, review rate 26.84%). On the held-out split the frontier has three points (`0.90`, `0.91`, `0.92`) because more records are routed at higher thresholds and recall rises to 1.0000 at `0.92`. The selected threshold `0.90` gives learning precision 0.7059 / recall 1.0000 / review rate 26.84%, and held-out precision 0.5455 / recall 0.7826 / review rate 60.00%. The held-out frontier is shown for reporting only and never tunes the threshold.
 
 ### Learning and held-out split
 
@@ -279,37 +326,115 @@ Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggrega
 
 ```text
 .venv/bin/python -m pytest -q
-........................................................................ [ 58%]
-...................................................                      [100%]
-node --test frontend/src/evalSummary.test.js
+........................................................................ [ 56%]
+........................................................                 [100%]
+node --test frontend/src/evalSummary.test.js frontend/src/intervalMethods.test.js frontend/src/rulesEvidence.test.js frontend/src/chartLayout.test.js
 TAP version 13
-# Subtest: silent-error card and Level 2 headline are the same value
-ok 1 - silent-error card and Level 2 headline are the same value
+# Subtest: annotation near recall 1.0 flips left and stays inside the plot
+ok 1 - annotation near recall 1.0 flips left and stays inside the plot
   ---
-  duration_ms: 2.908013
+  duration_ms: 5.118745
+  type: 'test'
+  ...
+# Subtest: two annotations near recall 1.0 do not overlap each other
+ok 2 - two annotations near recall 1.0 do not overlap each other
+  ---
+  duration_ms: 1.025827
+  type: 'test'
+  ...
+# Subtest: annotations near the top-left stay within the plot
+ok 3 - annotations near the top-left stay within the plot
+  ---
+  duration_ms: 0.388612
+  type: 'test'
+  ...
+# Subtest: silent-error card and Level 2 headline are the same value
+ok 4 - silent-error card and Level 2 headline are the same value
+  ---
+  duration_ms: 4.848165
   type: 'test'
   ...
 # Subtest: silent-error headline uses all held-out records, not auto-accepted count
-ok 2 - silent-error headline uses all held-out records, not auto-accepted count
+ok 5 - silent-error headline uses all held-out records, not auto-accepted count
   ---
-  duration_ms: 0.304421
+  duration_ms: 0.607886
   type: 'test'
   ...
 # Subtest: prevalence projection reproduces observed held-out rates at observed prevalence
-ok 3 - prevalence projection reproduces observed held-out rates at observed prevalence
+ok 6 - prevalence projection reproduces observed held-out rates at observed prevalence
   ---
-  duration_ms: 0.449879
+  duration_ms: 0.832671
   type: 'test'
   ...
-1..3
-# tests 3
+# Subtest: at rare prevalence, false positives dominate the review load
+ok 7 - at rare prevalence, false positives dominate the review load
+  ---
+  duration_ms: 0.466707
+  type: 'test'
+  ...
+# Subtest: badge labels map exactly to the interval methods returned by the backend
+ok 8 - badge labels map exactly to the interval methods returned by the backend
+  ---
+  duration_ms: 3.210809
+  type: 'test'
+  ...
+# Subtest: determinism share and rule-resolved accuracy use Wilson, not bootstrap
+ok 9 - determinism share and rule-resolved accuracy use Wilson, not bootstrap
+  ---
+  duration_ms: 0.290936
+  type: 'test'
+  ...
+# Subtest: field P/R and routing proportion intervals use Wilson; F1/F2 and macro use bootstrap
+ok 10 - field P/R and routing proportion intervals use Wilson; F1/F2 and macro use bootstrap
+  ---
+  duration_ms: 0.605235
+  type: 'test'
+  ...
+# Subtest: Rules page badges match backend interval methods
+ok 11 - Rules page badges match backend interval methods
+  ---
+  duration_ms: 1.119087
+  type: 'test'
+  ...
+# Subtest: Eval Level 1 table labels per-field and micro P/R as WILSON and F1 as BOOT
+ok 12 - Eval Level 1 table labels per-field and micro P/R as WILSON and F1 as BOOT
+  ---
+  duration_ms: 1.012299
+  type: 'test'
+  ...
+# Subtest: evidence tables show 3 rows by default and all rows when expanded
+ok 13 - evidence tables show 3 rows by default and all rows when expanded
+  ---
+  duration_ms: 4.012734
+  type: 'test'
+  ...
+# Subtest: validator evidence rows are labelled TRUE POSITIVE / FALSE POSITIVE
+ok 14 - validator evidence rows are labelled TRUE POSITIVE / FALSE POSITIVE
+  ---
+  duration_ms: 0.206688
+  type: 'test'
+  ...
+# Subtest: candidate summary carries status, precision, support and blocking checks
+ok 15 - candidate summary carries status, precision, support and blocking checks
+  ---
+  duration_ms: 0.571977
+  type: 'test'
+  ...
+# Subtest: R6 cost per true catch is flags / correct
+ok 16 - R6 cost per true catch is flags / correct
+  ---
+  duration_ms: 0.545125
+  type: 'test'
+  ...
+1..16
+# tests 16
 # suites 0
-# pass 3
+# pass 16
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 213.134112
+# duration_ms 468.658513
 ```
 
 ### `make learn RESET=1`
@@ -396,6 +521,10 @@ R6      footnote_modified_value                     21      15    0.7143 [0.5004
 
 R4 confidence threshold selection: selected 0.90 on the learning split; baseline/default 0.80; criterion: maximize routing F2 on the learning split; tie-break lower review rate, then higher threshold
   The cliff between 0.90 and 0.91 is an artifact of the mock extractor's discrete confidence values. The held-out split is not used to choose the threshold.
+  criterion max_f2 (Maximize routing F2): selects 0.90 - precision=0.7059 recall=1.0000 F2=0.9231 review_rate=26.84% [active]
+  criterion min_review_rate_recall_090 (Lowest review rate with recall >= 0.90; recall constraint >= 0.90): selects 0.90 - precision=0.7059 recall=1.0000 F2=0.9231 review_rate=26.84%
+  Learning-split efficient frontier:
+    thresholds 0.80, 0.90: precision=0.7059 recall=1.0000 F2=0.9231 review_rate=26.84%
 
 === Part 4 - Determinism share across learning cycles (benchmark held-out) ===
 Cycle Label                            Rule fields Model fields       Determinism share [Wilson]      Rule-resolved accuracy [Wilson]             Micro-F1 [boot]       Route recall [Wilson]
@@ -419,7 +548,7 @@ SILENT ERRORS (headline): 10 of 110 held-out records (9.09% [0.0501, 0.1593])
 Determinism share: 42 / 770 (5.45% [0.0406, 0.0729]); model-resolved 728; rule-resolved accuracy: 1.0000 [0.9162, 1.0000] (42/42); interval method: wilson
 Format drift: rule coverage under drift = 0/60 (0.00% [0.0000, 0.0602]); routed to review=10; fell back to model=20
 
-Run directory: runs/learn-20261228T160317Z
+Run directory: runs/learn-20261228T193137Z
 Learn report for the UI: reports/learn_latest.json
 Live state WAS overwritten (--reset): extractor_config/mock_active.json and rules/registry.json now match this run.
 ```
@@ -530,7 +659,7 @@ R6 validator effect on routing (held-out; synthetic demo results). R6 targets th
   Without R6: precision=0.4667 recall=0.4565 TP=21 FP=24 FN=25
   With R6:    precision=0.5455 recall=0.7826 TP=36 FP=30 FN=10
 
-Latest learn report: /home/rashid/workspace/grounded-review/reports/learn_latest.json (generated 2026-12-28T16:02:57Z; live state was applied with --reset).
+Latest learn report: /home/rashid/workspace/grounded-review/reports/learn_latest.json (generated 2026-12-28T19:31:22Z; live state was applied with --reset).
 ```
 
 ---

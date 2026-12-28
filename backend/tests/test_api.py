@@ -79,6 +79,7 @@ def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
     assert data["banner"] == "SYNTHETIC DEMO - NOT REAL DATA"
     assert data["dataset"]["name"] == "walkthrough"
     assert data["dataset"]["label"] == "Dataset: 40-record walkthrough set"
+    assert data["dataset"]["chip_label"] == "40-record walkthrough set"
     assert "28 learning" not in data["dataset"]["label"]
     assert "12 held-out" not in data["dataset"]["label"]
     assert data["question"] == "What happens when a financial review is missing a source?"
@@ -95,6 +96,13 @@ def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
     assert missing["fields"]["financial_covenant_leverage_max"]["source_span"] is None
     assert "R1" in data["outcome_caption"]
     assert "record_complete" in data["outcome_caption"]
+    # R6 cost per true catch (flags / correct) is shared with the Walkthrough panel.
+    r6 = data["r6_summary"]
+    assert r6["available"] is True
+    assert r6["fires"] == 21
+    assert r6["correct"] == 15
+    assert r6["false_positives"] == 6
+    assert r6["cost_per_true_catch"] == pytest.approx(21 / 15)
     # Doubled punctuation fix: the rule description's own period is stripped
     # before it is embedded in the callout sentence.
     assert ".)." not in data["outcome_caption"]
@@ -215,10 +223,12 @@ def test_rules_endpoint_lists_promoted_rejected_and_support_only_candidates(api_
     data = api_env["client"].get("/api/rules").json()
     assert data["banner"] == "SYNTHETIC DEMO - NOT REAL DATA"
     assert data["dataset"]["name"] == "benchmark"
+    assert data["dataset"]["chip_label"] == "300-record benchmark"
     assert "300-record benchmark" in data["dataset_label"]
     assert data["cluster_threshold"] == 3
     assert data["min_rule_precision"] == 0.98
     assert data["min_rule_support"] == 10
+    assert data["r6_min_heldout_flags"] == 10
     assert data["r6_min_routing_precision"] == 0.50
     assert data["r6_fp_budget"] == 8
     assert data["benchmark_checksum"]
@@ -234,6 +244,9 @@ def test_rules_endpoint_lists_promoted_rejected_and_support_only_candidates(api_
     assert data["live_drift"]["differs"] is False
     assert [c["resolved_by_rule"] for c in data["cycles"]] == [0, 14, 14, 28, 42, 42, 42]
     assert data["live_determinism"]["resolved_by_rule"] == 42
+    assert data["live_determinism"]["interval_method"] == "wilson"
+    assert all(c["interval_method"] == "wilson" for c in data["cycles"])
+    assert data["cycles"][-1]["label"].startswith("R6")
 
 
 def test_rule_toggles_update_determinism_drift_and_r6_without_changing_determinism(api_env):
@@ -330,6 +343,9 @@ def test_eval_endpoint_uses_benchmark_and_includes_intervals_drift_r6(api_env):
     assert data["r6_effect"]["routing_recall_without_r6"] == pytest.approx(21 / 46)
     assert data["r6_effect"]["routing_recall_with_r6"] == pytest.approx(36 / 46)
     assert data["r6_effect"]["false_positive_flags"] == 6
+    assert data["r6_effect"]["cost_per_true_catch"] == pytest.approx(21 / 15)
+    assert data["dataset"]["chip_label"] == "300-record benchmark"
+    assert data["learning_split"]["count"] == 190
     curves = data["pr_curves"]
     assert curves["current_threshold"] == pytest.approx(0.9)
     assert data["baseline_threshold"] == pytest.approx(0.8)
@@ -347,6 +363,17 @@ def test_eval_endpoint_uses_benchmark_and_includes_intervals_drift_r6(api_env):
     assert curves["baseline"]["current_threshold"] == pytest.approx(0.8)
     assert curves["after"]["current_threshold"] == pytest.approx(0.9)
     assert len(data["learn_report"]["rules"]["candidates"]) == 6
+
+    # Learning-split sweep is exposed for the side-by-side frontier.
+    learning_curve = curves["learning"]
+    assert learning_curve["current_threshold"] == pytest.approx(0.9)
+    assert 0.8 in [p["threshold"] for p in learning_curve["points"]]
+    assert 0.9 in [p["threshold"] for p in learning_curve["points"]]
+    assert learning_curve["efficient_frontier"]
+    for point in learning_curve["efficient_frontier"]:
+        assert point["precision_ci"] is not None
+        assert point["recall_ci"] is not None
+        assert point["review_rate"] == pytest.approx(point["predicted_positive"] / 190)
 
 
 def test_eval_report_is_public_safe_and_exposes_threshold_frontier_prevalence(api_env):
@@ -439,3 +466,53 @@ def test_rules_endpoint_exposes_r6_detection_logic_and_guard_evidence(api_env):
     dr005 = by_id["DR-005"]
     assert dr005["decision_reason"].count("insufficient support") == 1
     assert "fires=5 on held-out (required >= 10)" in dr005["decision_reason"]
+    assert by_id["R6"]["evidence"]["heldout_split"]["cost_per_true_catch"] == pytest.approx(21 / 15)
+    assert by_id["R6"]["evidence"]["heldout_split"]["false_positives"] == 6
+
+
+def test_interval_method_metadata_matches_frontend_badges(api_env):
+    """Every UI badge is backed by the method metadata the API reports."""
+    eval_data = api_env["client"].get("/api/eval").json()
+    expected_field = {
+        "precision": "wilson",
+        "recall": "wilson",
+        "f1": "record_bootstrap",
+        "accuracy": "wilson",
+    }
+    for section in ("before", "after"):
+        summary = eval_data[section]
+        for metric in summary["field_metrics"]["per_field"].values():
+            assert metric["interval_method"] == expected_field
+        assert summary["field_metrics"]["micro"]["interval_method"] == expected_field
+        assert summary["field_metrics"]["macro"]["interval_method"] == {
+            "precision": "record_bootstrap",
+            "recall": "record_bootstrap",
+            "f1": "record_bootstrap",
+        }
+        assert summary["routing"]["interval_method"] == {
+            "precision": "wilson",
+            "recall": "wilson",
+            "f1": "record_bootstrap",
+            "f2": "record_bootstrap",
+            "accuracy": "wilson",
+        }
+        assert summary["routing"]["review_rate_interval_method"] == "wilson"
+        assert summary["determinism"]["interval_method"] == "wilson"
+
+    rules_data = api_env["client"].get("/api/rules").json()
+    assert rules_data["live_determinism"]["interval_method"] == "wilson"
+    assert all(c["interval_method"] == "wilson" for c in rules_data["cycles"])
+
+
+def test_eval_threshold_selection_reports_both_criteria_and_learning_frontier(api_env):
+    data = api_env["client"].get("/api/eval").json()
+    selection = data["learn_report"]["threshold_selection"]
+    assert selection["criterion_key"] == "max_f2"
+    assert selection["criteria"]["max_f2"]["selected_threshold"] == pytest.approx(0.9)
+    constrained = selection["criteria"]["min_review_rate_recall_090"]
+    assert constrained["min_recall"] == pytest.approx(0.90)
+    assert constrained["feasible"] is True
+    assert constrained["selected_threshold"] == pytest.approx(0.9)
+    assert constrained["selected_row"]["review_rate"] == pytest.approx(51 / 190)
+    assert selection["learning_frontier"]
+    assert all("thresholds" in point for point in selection["learning_frontier"])

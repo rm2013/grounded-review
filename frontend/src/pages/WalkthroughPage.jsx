@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiGet } from '../api.js';
 import {
   AboutNumbers,
+  DatasetChip,
   DocumentPanel,
   ErrorBox,
   FieldTable,
@@ -9,6 +10,8 @@ import {
   RouteBadge,
   RuleChip,
 } from '../components/Common.jsx';
+
+const WALKTHROUGH_CHIP = '40-record walkthrough set';
 
 export default function WalkthroughPage() {
   const [data, setData] = useState(null);
@@ -21,14 +24,20 @@ export default function WalkthroughPage() {
 
   useEffect(load, []);
 
-  if (error) return <ErrorBox error={error} onRetry={load} />;
-  if (!data) return <Loading label="Running the deterministic pipeline for the two walkthrough records…" />;
+  const r6 = data?.r6_summary || {};
+  const r6Cost =
+    r6.cost_per_true_catch === null || r6.cost_per_true_catch === undefined
+      ? null
+      : Number(r6.cost_per_true_catch);
 
   return (
     <div className="page">
       <div className="page-heading">
         <div className="eyebrow">Side-by-side walkthrough · Synthetic demo results</div>
-        <h1>{data.question}</h1>
+        <div className="title-row">
+          <h1>{data?.question || 'What happens when a financial review is missing a source?'}</h1>
+          <DatasetChip label={data?.dataset?.chip_label || WALKTHROUGH_CHIP} />
+        </div>
         <p className="lede">
           Two synthetic credit-agreement excerpts run through the same deterministic rules. The extractor
           supplies values, confidence and source quotes; the rule router alone decides whether a record is
@@ -37,6 +46,12 @@ export default function WalkthroughPage() {
         </p>
       </div>
 
+      {error ? <ErrorBox error={error} onRetry={load} /> : null}
+      {!data && !error ? (
+        <Loading label="Running the deterministic pipeline for the two walkthrough records…" />
+      ) : null}
+      {data ? (
+        <>
       <AboutNumbers
         items={[
           data.dataset?.label,
@@ -45,6 +60,46 @@ export default function WalkthroughPage() {
           'Every field shows its extracted value, confidence, literal source span and provenance (Model or promoted Rule).',
         ]}
       />
+
+      <section className="card start-here" id="start-here" aria-labelledby="start-here-title">
+        <div className="section-heading">
+          <h2 id="start-here-title">Start here</h2>
+          <span className="count-pill">3 takeaways</span>
+        </div>
+        <ol className="start-here-takeaways">
+          <li>
+            <strong>The model only proposes; deterministic rules route.</strong> The extractor supplies
+            values, confidence and literal source quotes, but it never chooses a route. Below,{' '}
+            <code>record_complete</code> passes R1–R5 and is auto-accepted, while{' '}
+            <code>record_missing_source</code> has no leverage-covenant source, so R1 fires and sends it to
+            human review.
+          </li>
+          <li>
+            <strong>Evidence is explicit and reviewable.</strong> Every field shows its source span,
+            confidence and provenance; absent fields display <em>Not stated</em>. Flagged fields demand an
+            explicit reviewer action (accept, edit, not stated, or request source document), and live
+            reviews only append to the audit log.
+          </li>
+          <li>
+            <strong>The learning loop is guarded and never free.</strong> Promotion is gated on the
+            separate 300-record benchmark held-out split, not this 40-record walkthrough set. Rejected
+            candidates never change live rules, and even the promoted R6 validator pays for true catches
+            with false positives.
+          </li>
+        </ol>
+        <div className="r6-cost" id="r6-cost">
+          <strong>R6 cost per true catch (flags / correct):</strong>{' '}
+          {r6Cost === null ? (
+            <span>not available yet</span>
+          ) : (
+            <>
+              <strong>{r6Cost.toFixed(2)} flags per true catch</strong> — {r6.fires} flags / {r6.correct}{' '}
+              true catches, including {r6.false_positives} benign false positives on the 300-record benchmark
+              held-out split.
+            </>
+          )}
+        </div>
+      </section>
 
       <div className="rule-caption" role="note">
         <div className="rule-caption-icon">!</div>
@@ -139,6 +194,8 @@ export default function WalkthroughPage() {
           </table>
         </div>
       </section>
+        </>
+      ) : null}
     </div>
   );
 }

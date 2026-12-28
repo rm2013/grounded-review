@@ -7,10 +7,10 @@ import {
   ruleShort,
   short,
 } from '../format.js';
+import { intervalLabel, intervalTip } from '../intervalMethods.js';
 
-export const BOOT_TIP =
-  '95% interval from seeded record-level bootstrap (1,000 resamples, seed 20260214).';
-export const WILSON_TIP = '95% Wilson score interval for a pooled proportion.';
+export const BOOT_TIP = intervalTip('record_bootstrap');
+export const WILSON_TIP = intervalTip('wilson');
 
 export function BootTag() {
   return (
@@ -25,6 +25,37 @@ export function WilsonTag() {
     <abbr className="ci-tag" title={WILSON_TIP}>
       [WILSON]
     </abbr>
+  );
+}
+
+export function IntervalTag({ method }) {
+  if (method === 'wilson') return <WilsonTag />;
+  if (method === 'record_bootstrap') return <BootTag />;
+  return (
+    <abbr className="ci-tag" title={intervalTip(method)}>
+      [{intervalLabel(method)}]
+    </abbr>
+  );
+}
+
+export function DatasetChip({ label }) {
+  if (!label) return null;
+  return (
+    <span className="dataset-chip" title="Dataset used on this page">
+      {label}
+    </span>
+  );
+}
+
+export function DatasetChipRow({ labels }) {
+  const clean = (labels || []).filter(Boolean);
+  if (clean.length === 0) return null;
+  return (
+    <span className="dataset-chip-row">
+      {clean.map((label) => (
+        <DatasetChip key={label} label={label} />
+      ))}
+    </span>
   );
 }
 

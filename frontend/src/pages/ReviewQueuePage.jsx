@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPost } from '../api.js';
 import {
   AboutNumbers,
+  DatasetChip,
   DocumentPanel,
   ErrorBox,
   FieldTable,
@@ -11,6 +12,8 @@ import {
   StatusBadge,
 } from '../components/Common.jsx';
 import { ABSENT_FIELD_LABEL, displayUtcTimestamp, short } from '../format.js';
+
+const WALKTHROUGH_CHIP = '40-record walkthrough set';
 
 const ACTIONS = [
   { value: 'accept', label: 'Accept extracted value' },
@@ -219,8 +222,37 @@ export default function ReviewQueuePage() {
     }
   };
 
-  if (queueError) return <ErrorBox error={queueError} onRetry={() => setReloadTick((n) => n + 1)} />;
-  if (!queueData) return <Loading label="Loading the review queue…" />;
+  const heading = (
+    <div className="page-heading">
+      <div className="eyebrow">Human review · Synthetic demo results</div>
+      <div className="title-row">
+        <h1>Review queue</h1>
+        <DatasetChip label={queueData?.dataset?.chip_label || WALKTHROUGH_CHIP} />
+      </div>
+      <p className="lede">
+        Records with any failed rule wait here. Open a record to see the extracted fields, the exact
+        evidence gap and the source document, then accept, edit, mark a field “not stated in
+        document”, or request the source document.
+      </p>
+    </div>
+  );
+
+  if (queueError) {
+    return (
+      <div className="page">
+        {heading}
+        <ErrorBox error={queueError} onRetry={() => setReloadTick((n) => n + 1)} />
+      </div>
+    );
+  }
+  if (!queueData) {
+    return (
+      <div className="page">
+        {heading}
+        <Loading label="Loading the review queue…" />
+      </div>
+    );
+  }
 
   const queue = queueData.queue;
   const rejectedSubmission = submission && (!detail || submission.record_id !== detail.record_id);
@@ -228,15 +260,7 @@ export default function ReviewQueuePage() {
 
   return (
     <div className="page">
-      <div className="page-heading">
-        <div className="eyebrow">Human review · Synthetic demo results</div>
-        <h1>Review queue</h1>
-        <p className="lede">
-          Records with any failed rule wait here. Open a record to see the extracted fields, the exact
-          evidence gap and the source document, then accept, edit, mark a field “not stated in
-          document”, or request the source document.
-        </p>
-      </div>
+      {heading}
 
       <AboutNumbers
         items={[

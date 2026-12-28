@@ -1,9 +1,10 @@
 import React from 'react';
 import { fmt } from '../format.js';
+import { PR_CHART, placePrAnnotations } from '../chartLayout.js';
 
-const W = 720;
-const H = 400;
-const M = { left: 62, right: 28, top: 26, bottom: 62 };
+const W = PR_CHART.W;
+const H = PR_CHART.H;
+const M = { left: PR_CHART.left, right: PR_CHART.right, top: PR_CHART.top, bottom: PR_CHART.bottom };
 const PW = W - M.left - M.right;
 const PH = H - M.top - M.bottom;
 
@@ -38,6 +39,30 @@ export default function PrCurve({ baseline, after }) {
   const baseCurrent = currentPoint(baseline);
   const afterCurrent = currentPoint(after);
   const floor = after.non_r4_recall_floor;
+  const annotations = placePrAnnotations(
+    [
+      baseCurrent
+        ? {
+            id: 'baseline',
+            text: `baseline @ ${baseline.current_threshold.toFixed(2)}`,
+            recall: baseCurrent.recall,
+            precision: baseCurrent.precision,
+            prefer: 'above',
+          }
+        : null,
+      afterCurrent
+        ? {
+            id: 'current',
+            text: `live @ ${after.current_threshold.toFixed(2)}: P ${fmt(afterCurrent.precision, 2)}, R ${fmt(afterCurrent.recall, 2)}`,
+            recall: afterCurrent.recall,
+            precision: afterCurrent.precision,
+            prefer: 'above',
+          }
+        : null,
+    ].filter(Boolean),
+  );
+  const annotationById = Object.fromEntries(annotations.map((a) => [a.id, a]));
+  const floorNearRight = floor !== null && floor !== undefined && floor > 0.7;
 
   return (
     <div className="pr-curve-card">
@@ -80,7 +105,12 @@ export default function PrCurve({ baseline, after }) {
               x1={sx(floor)} x2={sx(floor)} y1={M.top} y2={M.top + PH}
               className="chart-floor-line"
             />
-            <text x={sx(floor) + 6} y={M.top + 16} className="chart-annotation">
+            <text
+              x={sx(floor) + (floorNearRight ? -6 : 6)}
+              y={M.top + 16}
+              textAnchor={floorNearRight ? 'end' : 'start'}
+              className="chart-annotation"
+            >
               non-R4 recall floor {fmt(floor, 2)}
             </text>
           </g>
@@ -103,16 +133,26 @@ export default function PrCurve({ baseline, after }) {
         {baseCurrent ? (
           <g>
             <circle cx={sx(baseCurrent.recall)} cy={sy(baseCurrent.precision)} r="9" className="chart-current-ring chart-current-baseline" />
-            <text x={sx(baseCurrent.recall) + 10} y={sy(baseCurrent.precision) - 12} className="chart-annotation chart-annotation-baseline">
-              baseline @ {baseline.current_threshold.toFixed(2)}
+            <text
+              x={annotationById.baseline?.x}
+              y={annotationById.baseline?.y}
+              textAnchor={annotationById.baseline?.textAnchor}
+              className="chart-annotation chart-annotation-baseline"
+            >
+              {`baseline @ ${baseline.current_threshold.toFixed(2)}`}
             </text>
           </g>
         ) : null}
         {afterCurrent ? (
           <g>
             <circle cx={sx(afterCurrent.recall)} cy={sy(afterCurrent.precision)} r="9" className="chart-current-ring chart-current-after" />
-            <text x={sx(afterCurrent.recall) + 10} y={sy(afterCurrent.precision) + 20} className="chart-annotation chart-annotation-after">
-              current @ {after.current_threshold.toFixed(2)}: P {fmt(afterCurrent.precision, 2)}, R {fmt(afterCurrent.recall, 2)}
+            <text
+              x={annotationById.current?.x}
+              y={annotationById.current?.y}
+              textAnchor={annotationById.current?.textAnchor}
+              className="chart-annotation chart-annotation-after"
+            >
+              {`live @ ${after.current_threshold.toFixed(2)}: P ${fmt(afterCurrent.precision, 2)}, R ${fmt(afterCurrent.recall, 2)}`}
             </text>
           </g>
         ) : null}
