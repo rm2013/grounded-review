@@ -61,8 +61,11 @@ export default function ReviewQueuePage() {
         if (!submission || submission.record_id !== data.record_id) {
           const nextForm = {};
           Object.values(data.fields).forEach((f) => {
+            const flagged = f.rule_ids && f.rule_ids.length > 0;
             nextForm[f.field] = {
-              action: f.value === null ? 'not_stated' : 'accept',
+              // Flagged fields deliberately have no default action: the reviewer
+              // must make an explicit choice for each one.
+              action: flagged ? '' : 'accept',
               value: f.value ?? '',
             };
           });
@@ -101,7 +104,11 @@ export default function ReviewQueuePage() {
     }
     for (const f of Object.values(detail.fields)) {
       const choice = form[f.field];
-      if (choice?.action === 'edit' && !choice.value?.trim()) {
+      if (!choice?.action) {
+        setSubmitError(`${f.label}: choose an explicit action (this field is flagged by a rule).`);
+        return;
+      }
+      if (choice.action === 'edit' && !choice.value?.trim()) {
         setSubmitError(`${f.label}: enter a value when the decision is "Edit value".`);
         return;
       }
@@ -109,6 +116,10 @@ export default function ReviewQueuePage() {
     const fieldDecisions = {};
     for (const f of Object.values(detail.fields)) {
       const choice = form[f.field] || { action: 'accept', value: '' };
+      if (!choice.action) {
+        setSubmitError(`${f.label}: choose an explicit action.`);
+        return;
+      }
       if (choice.action === 'edit') {
         fieldDecisions[f.field] = { action: 'edit', value: choice.value.trim() };
       } else if (choice.action === 'not_stated') {
@@ -155,6 +166,11 @@ export default function ReviewQueuePage() {
           evidence gap and the source document, then accept, edit, or mark a field “not stated in
           document”.
         </p>
+        {queueData.dataset ? <div className="dataset-line">{queueData.dataset.label}</div> : null}
+        <div className="dataset-line dataset-note">
+          Live reviews on this set write to the audit log only. They never feed corrections, clustering or
+          rule promotion; those come from the scripted synthetic reviewer on the benchmark learning split.
+        </div>
       </div>
 
       {rejectedSubmission ? (
@@ -276,8 +292,10 @@ export default function ReviewQueuePage() {
                 <form className="review-form" onSubmit={submit}>
                   <h3>Reviewer decision</h3>
                   <p className="muted small">
-                    Choose an action for every field. The extracted value is accepted by default; change
-                    any field that needs an edit or should be marked not stated.
+                    Every field flagged by a rule has <strong>no default action</strong> - you must choose
+                    accept, edit, or “not stated in document”. Non-flagged fields default to accept, and you
+                    may still change them. Submitting writes a reviewer-decision audit event; this live review
+                    never feeds rule promotion.
                   </p>
                   <div className="reviewer-row">
                     <label htmlFor="reviewer-name">Reviewer</label>
@@ -354,6 +372,11 @@ export default function ReviewQueuePage() {
                                     })
                                   }
                                 >
+                                  {choice.action === '' ? (
+                                    <option value="" disabled>
+                                      Choose an action…
+                                    </option>
+                                  ) : null}
                                   {ACTIONS.map((a) => (
                                     <option key={a.value} value={a.value}>
                                       {a.label}

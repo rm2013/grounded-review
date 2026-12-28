@@ -1,9 +1,13 @@
 import json
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
 
+import app.extractors.mock as mock_module
+import app.learning as learning_module
 from app import service
 from app.main import app
 from app.rules_engine import save_registry
@@ -20,27 +24,51 @@ FIELDS = [
 ]
 
 
+@pytest.fixture(scope="module")
+def base_report(tmp_path_factory):
+    base = tmp_path_factory.mktemp("api-learn")
+    prompts = base / "prompts"
+    prompts.mkdir()
+    (prompts / "llm_extract_v1.md").write_text(
+        (ROOT / "prompts" / "llm_extract_v1.md").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    mp = pytest.MonkeyPatch()
+    mp.setattr(learning_module, "reports_dir", lambda: base / "reports")
+    mp.setattr(learning_module, "prompts_dir", lambda: prompts)
+    report = learning_module.run_learning(
+        reset=False,
+        run_dir=base / "run",
+        now=datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc),
+    )
+    mp.undo()
+    return report
+
+
 @pytest.fixture()
-def api_env(tmp_path, monkeypatch):
+def api_env(tmp_path, monkeypatch, base_report):
     monkeypatch.setenv("AUDIT_LOG_PATH", str(tmp_path / "audit.jsonl"))
     monkeypatch.setenv("REVIEWS_PATH", str(tmp_path / "reviews.json"))
     monkeypatch.setenv("CORRECTIONS_RUNTIME_PATH", str(tmp_path / "corrections_runtime.json"))
+    monkeypatch.setattr(mock_module, "mock_active_path", lambda: tmp_path / "no_active.json")
 
-    import app.learning as learning_module
-
-    monkeypatch.setattr(learning_module, "runs_dir", lambda: tmp_path / "runs")
-    monkeypatch.setattr(learning_module, "reports_dir", lambda: tmp_path / "reports")
-    monkeypatch.setattr(learning_module, "mock_active_path", lambda: tmp_path / "unused_active.json")
-    monkeypatch.setattr(learning_module, "rules_registry_path", lambda: tmp_path / "unused_registry.json")
-    report = learning_module.run_learning(reset=False)
-    monkeypatch.setattr(service, "reports_dir", lambda: tmp_path / "reports")
+    report_dir = tmp_path / "reports"
+    report_dir.mkdir()
+    (report_dir / "learn_latest.json").write_text(
+        json.dumps(base_report, indent=2), encoding="utf-8"
+    )
+    monkeypatch.setattr(service, "reports_dir", lambda: report_dir)
 
     registry_path = tmp_path / "live_registry.json"
-    save_registry(report["rules"]["registry"], registry_path)
+    save_registry(base_report["rules"]["registry"], registry_path)
     monkeypatch.setenv("RULES_REGISTRY_PATH", str(registry_path))
 
     with TestClient(app) as client:
-        yield {"client": client, "tmp": tmp_path, "report": report, "registry_path": registry_path}
+        yield {
+            "client": client,
+            "tmp": tmp_path,
+            "report": base_report,
+            "registry_path": registry_path,
+        }
 
 
 def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
@@ -49,6 +77,8 @@ def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
     assert response.status_code == 200
     data = response.json()
     assert data["banner"] == "SYNTHETIC DEMO - NOT REAL DATA"
+    assert data["dataset"]["name"] == "walkthrough"
+    assert "40-record walkthrough set" in data["dataset"]["label"]
     assert data["question"] == "What happens when a financial review is missing a source?"
     by_id = {r["record_id"]: r for r in data["records"]}
     complete = by_id["record_complete"]
@@ -63,48 +93,59 @@ def test_walkthrough_page_data_shows_two_outcomes_and_changing_rule(api_env):
     assert missing["fields"]["financial_covenant_leverage_max"]["source_span"] is None
     assert "R1" in data["outcome_caption"]
     assert "record_complete" in data["outcome_caption"]
-    # Every field records its provenance.
     for view in data["records"]:
         for field in FIELDS:
             assert view["fields"][field]["provenance"]["origin"] in {"model", "rule"}
 
 
-def test_queue_lists_only_human_review_records(api_env):
+def test_queue_lists_only_human_review_records_from_40_record_set(api_env):
     client = api_env["client"]
     data = client.get("/api/queue").json()
+    assert data["dataset"]["name"] == "walkthrough"
+    assert "40-record walkthrough set" in data["dataset"]["label"]
     assert data["total_records"] == 40
     assert data["pending_count"] == len(data["queue"])
     assert data["pending_count"] >= 1
     for item in data["queue"]:
         assert item["route"] == "human_review"
+        assert not item["record_id"].startswith("bench_")
         assert item["rule_ids_fired"]
         assert item["evidence_gaps"]
-        assert all(
-            g["rule_id"] in {"R1", "R2", "R3", "R4", "R5"} for g in item["evidence_gaps"]
-        )
 
 
-def test_review_submission_records_before_after_and_an_audit_event(api_env):
+def test_review_requires_explicit_decision_for_flagged_field(api_env):
     client = api_env["client"]
     record_id = "record_conflicting_amount"
     detail = client.get(f"/api/records/{record_id}").json()
-    assert detail["route"] == "human_review"
-    assert detail["awaiting_review"] is True
-    alt = detail["fields"]["facility_amount"]["alternatives"][0]["value"]
-    assert alt == "USD 175,000,000"
-
-    decisions = {}
-    for field in FIELDS:
-        fv = detail["fields"][field]
-        if field == "facility_amount":
-            decisions[field] = {"action": "edit", "value": alt}
-        elif fv["value"] is None:
-            decisions[field] = {"action": "not_stated"}
-        else:
-            decisions[field] = {"action": "accept"}
+    flagged = [f for f in FIELDS if detail["fields"][f]["rule_ids"]]
+    assert flagged == ["facility_amount"]
+    # Omit the flagged field: 422 even though every other field is supplied.
+    decisions = {
+        f: {"action": "not_stated" if detail["fields"][f]["value"] is None else "accept"}
+        for f in FIELDS
+        if f not in flagged
+    }
     response = client.post(
         f"/api/records/{record_id}/review",
         json={"reviewer": "api-test-reviewer", "field_decisions": decisions},
+    )
+    assert response.status_code == 422
+    assert "facility_amount" in response.json()["detail"]
+
+
+def test_review_submission_can_edit_flagged_and_omit_non_flagged(api_env):
+    client = api_env["client"]
+    record_id = "record_conflicting_amount"
+    detail = client.get(f"/api/records/{record_id}").json()
+    alt = detail["fields"]["facility_amount"]["alternatives"][0]["value"]
+    assert alt == "USD 175,000,000"
+    # Non-flagged fields are omitted on purpose: they default to accept.
+    response = client.post(
+        f"/api/records/{record_id}/review",
+        json={
+            "reviewer": "api-test-reviewer",
+            "field_decisions": {"facility_amount": {"action": "edit", "value": alt}},
+        },
     )
     assert response.status_code == 200, response.text
     body = response.json()
@@ -116,22 +157,29 @@ def test_review_submission_records_before_after_and_an_audit_event(api_env):
     assert entry["before_values"]["facility_amount"] == "USD 150,000,000"
     assert entry["after_values"]["facility_amount"] == "USD 175,000,000"
     assert entry["changed_fields"]["facility_amount"] == {
-        "before": "USD 150,000,000",
-        "after": "USD 175,000,000",
+        "before": "USD 150,000,000", "after": "USD 175,000,000",
     }
-    assert body["review"]["status"] == "completed"
+    assert entry["after_values"]["borrower_name"] == detail["fields"]["borrower_name"]["value"]
 
     audit = client.get("/api/audit").json()
+    assert audit["dataset"]["name"] == "walkthrough"
     assert audit["entries"][0]["event_type"] == "reviewer_decision"
     assert audit["entries"][0]["record_id"] == record_id
 
-    # Completed records leave the queue and cannot be reviewed twice.
+    # Live corrections go to the audit log only: no runtime corrections file,
+    # and the scripted benchmark correction history is unchanged.
+    assert not (api_env["tmp"] / "corrections_runtime.json").exists()
+    from app.rule_learning import load_corrections
+
+    assert len(load_corrections()) == 28
+    assert all(not e["record_id"].startswith("bench_") for e in audit["entries"])
+
     queue = client.get("/api/queue").json()
     assert record_id not in {q["record_id"] for q in queue["queue"]}
     assert queue["completed_count"] == 1
     second = client.post(
         f"/api/records/{record_id}/review",
-        json={"reviewer": "api-test-reviewer", "field_decisions": decisions},
+        json={"reviewer": "api-test-reviewer", "field_decisions": {"facility_amount": {"action": "accept"}}},
     )
     assert second.status_code == 409
 
@@ -142,9 +190,7 @@ def test_cannot_review_auto_accepted_record(api_env):
         "/api/records/record_complete/review",
         json={
             "reviewer": "api-test-reviewer",
-            "field_decisions": {
-                field: {"action": "not_stated"} for field in FIELDS
-            },
+            "field_decisions": {field: {"action": "not_stated"} for field in FIELDS},
         },
     )
     assert response.status_code == 422
@@ -155,33 +201,37 @@ def test_unknown_record_is_404(api_env):
     assert api_env["client"].get("/api/records/nope").status_code == 404
 
 
-def test_rules_endpoint_lists_promoted_and_rejected_evidence(api_env):
+def test_rules_endpoint_lists_promoted_rejected_and_support_only_candidates(api_env):
     data = api_env["client"].get("/api/rules").json()
     assert data["banner"] == "SYNTHETIC DEMO - NOT REAL DATA"
+    assert data["dataset"]["name"] == "benchmark"
+    assert "300-record benchmark" in data["dataset_label"]
     assert data["cluster_threshold"] == 3
     assert data["min_rule_precision"] == 0.98
-    assert data["min_rule_support"] == 5
+    assert data["min_rule_support"] == 10
+    assert data["r6_min_routing_precision"] == 0.50
+    assert data["r6_fp_budget"] == 8
+    assert data["benchmark_checksum"]
     by_id = {r["id"]: r for r in data["rules"]}
     assert by_id["DR-001"]["status"] == "promoted"
     assert by_id["DR-002"]["status"] == "rejected"
-    assert by_id["DR-002"]["evidence"]["learning_split"]["correct"] == 3
-    assert by_id["DR-002"]["evidence"]["heldout_split"]["precision"] == pytest.approx(0.5)
+    assert by_id["DR-002"]["evidence"]["learning_split"]["correct"] == 5
+    assert by_id["DR-002"]["evidence"]["heldout_split"]["precision"] == pytest.approx(0.75)
+    assert by_id["DR-005"]["blocking_checks"] == ["insufficient_support"]
+    assert by_id["R6"]["status"] == "promoted"
+    assert by_id["R6"]["kind"] == "validator"
     assert by_id["DR-001"]["rollback_command"] == "make rule-rollback RULE=DR-001"
     assert data["live_drift"]["differs"] is False
-    # Determinism-share chart cycles include the rejected flat step.
-    states = [c["resolved_by_rule"] for c in data["cycles"]]
-    assert states[0] == 0
-    assert states[1] == states[2]  # rejected DR-002 does not change the share
-    assert states[-1] > states[1]
+    assert [c["resolved_by_rule"] for c in data["cycles"]] == [0, 14, 14, 28, 42, 42, 42]
+    assert data["live_determinism"]["resolved_by_rule"] == 42
 
 
-def test_rule_toggle_disables_rule_and_shows_live_drift_banner(api_env):
+def test_rule_toggles_update_determinism_drift_and_r6_without_changing_determinism(api_env):
     client = api_env["client"]
     before = client.get("/api/rules").json()
     start_version = before["live_registry_version"]
     target = next(r for r in before["rules"] if r["id"] == "DR-001")
-    assert target["enabled"] is True
-    assert target["live_present"] is True
+    assert target["enabled"] is True and target["live_present"] is True
     before_det = before["live_determinism"]["resolved_by_rule"]
 
     off = client.post("/api/rules/DR-001/toggle", json={"enabled": False})
@@ -190,37 +240,63 @@ def test_rule_toggle_disables_rule_and_shows_live_drift_banner(api_env):
     after_rule = next(r for r in off_data["rules"] if r["id"] == "DR-001")
     assert after_rule["enabled"] is False
     assert off_data["registry_version"] == start_version + 1
-    assert off_data["live_determinism"]["resolved_by_rule"] == before_det - 5
+    assert off_data["live_determinism"]["resolved_by_rule"] == before_det - 14
     assert off_data["live_drift"]["differs"] is True
     assert "DR-001" in off_data["live_drift"]["banner"]
-    assert "make learn RESET=1" in off_data["live_drift"]["banner"]
 
     on = client.post("/api/rules/DR-001/toggle", json={"enabled": True})
     on_data = on.json()
     assert next(r for r in on_data["rules"] if r["id"] == "DR-001")["enabled"] is True
     assert on_data["live_drift"]["differs"] is False
 
-    rejected = client.post("/api/rules/DR-002/toggle", json={"enabled": True})
+    # R6 is a validator: disabling it is visible in drift, but determinism share is unchanged.
+    r6_off = client.post("/api/rules/R6/toggle", json={"enabled": False})
+    assert r6_off.status_code == 200
+    r6_data = r6_off.json()
+    assert r6_data["live_determinism"]["resolved_by_rule"] == before_det
+    assert r6_data["live_drift"]["differs"] is True
+    assert "R6" in r6_data["live_drift"]["banner"]
+    assert client.get("/api/eval").json()["after"]["routing"]["recall"] == pytest.approx(21 / 36)
+
+    rejected = client.post("/api/rules/DR-005/toggle", json={"enabled": True})
     assert rejected.status_code == 409
     unknown = client.post("/api/rules/DR-999/toggle", json={"enabled": True})
     assert unknown.status_code == 404
 
 
-def test_eval_endpoint_includes_field_metrics_routing_silent_errors_and_curves(api_env):
+def test_eval_endpoint_uses_benchmark_and_includes_intervals_drift_r6(api_env):
     data = api_env["client"].get("/api/eval").json()
     assert data["banner"] == "SYNTHETIC DEMO - NOT REAL DATA"
     assert data["results_label"] == "Synthetic demo results"
-    assert data["evaluation_split"] == {"name": "held-out", "count": 12, "field_slots": 84}
+    assert data["dataset"]["name"] == "benchmark"
+    assert data["evaluation_split"] == {"name": "held-out", "count": 110, "field_slots": 770}
     for section in ("before", "after"):
         summary = data[section]
         assert set(summary["field_metrics"]["per_field"]) == set(FIELDS)
-        assert "micro" in summary["field_metrics"] and "macro" in summary["field_metrics"]
-        assert summary["routing"]["total"] == 12
-        assert "f2" in summary["routing"]
-        assert "accuracy" in summary["routing"]
-        assert "silent_errors" in summary
-        assert "rule_resolved_accuracy" in summary["determinism"]
-        assert summary["determinism"]["resolved_by_rule"] + summary["determinism"]["resolved_by_model"] == 84
+        for metric in ("precision", "recall", "f1", "accuracy"):
+            assert summary["field_metrics"]["micro"][f"{metric}_ci"] is not None
+        for metric in ("precision", "recall", "f1"):
+            assert summary["field_metrics"]["macro"][f"{metric}_ci"] is not None
+        assert summary["routing"]["total"] == 110
+        for key in ("precision_ci", "recall_ci", "f1_ci", "f2_ci", "accuracy_ci"):
+            assert summary["routing"][key] is not None
+        assert summary["silent_errors"]["heldout_records"] == 110
+        assert summary["silent_errors"]["rate"] == pytest.approx(
+            summary["silent_errors"]["count"] / 110
+        )
+        assert "denominator grew" in summary["silent_errors"]["rate_among_auto_accepted_note"]
+        assert summary["determinism"]["resolved_by_rule"] + summary["determinism"]["resolved_by_model"] == 770
+    assert data["before"]["silent_errors"]["count"] == 15
+    assert data["after"]["silent_errors"]["count"] == 0
+    assert data["before"]["routing"]["recall"] == pytest.approx(21 / 36)
+    assert data["after"]["routing"]["recall"] == pytest.approx(1.0)
+    assert data["after"]["format_drift"]["record_count"] == 20
+    assert data["after"]["format_drift"]["rule_coverage_under_drift"] == pytest.approx(0.0)
+    assert data["before"]["format_drift"]["targeted_slots"] == 0
+    assert data["r6_effect"]["enabled_live"] is True
+    assert data["r6_effect"]["routing_recall_without_r6"] == pytest.approx(21 / 36)
+    assert data["r6_effect"]["routing_recall_with_r6"] == pytest.approx(1.0)
+    assert data["r6_effect"]["false_positive_flags"] == 6
     curves = data["pr_curves"]
     assert curves["current_threshold"] == pytest.approx(0.8)
     assert "step-like" in curves["caption"].lower()
@@ -231,5 +307,4 @@ def test_eval_endpoint_includes_field_metrics_routing_silent_errors_and_curves(a
         assert thresholds == sorted(thresholds)
         assert 0.0 in thresholds and 0.8 in thresholds and 1.0 in thresholds
         assert curves[key]["non_r4_recall_floor"] == pts[0]["recall"]
-    assert data["learn_report"]["synthetic"] is True
-    assert len(data["learn_report"]["rules"]["candidates"]) == 4
+    assert len(data["learn_report"]["rules"]["candidates"]) == 6

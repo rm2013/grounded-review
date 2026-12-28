@@ -85,6 +85,7 @@ def money(n: int) -> str:
 def field_values(
     index: int,
     *,
+    seed_offset: int = 0,
     amount: int | None = None,
     currency: str | None = None,
     date: str | None = None,
@@ -92,7 +93,7 @@ def field_values(
     law: str | None = None,
     leverage: float | None = None,
 ) -> dict:
-    rng = random.Random(SEED + index * 97)
+    rng = random.Random(SEED + seed_offset + index * 97)
     ccy = currency or rng.choice(["USD", "USD", "USD", "EUR", "GBP"])
     borrower = BORROWERS[index % len(BORROWERS)]
     amount = amount if amount is not None else rng.choice(
@@ -226,6 +227,9 @@ def render_document(spec: dict, index: int) -> str:
     leverage_lines = spec.get("leverage_lines") or [
         f"Financial Covenant Leverage Maximum: {fields['leverage_raw']}"
     ]
+    maturity_lines = spec.get("maturity_lines") or [
+        f"Maturity Date: {fields['maturity_date_raw']}"
+    ]
     governing_lines = spec.get("governing_lines") or [
         f"Governing Law: {fields['governing_law_raw']}"
     ]
@@ -265,7 +269,7 @@ def render_document(spec: dict, index: int) -> str:
         lines += facility_lines
         lines.append(f"Currency: {fields['currency_raw']}")
         lines += ["", "Section 3.01 Maturity"]
-        lines.append(f"Maturity Date: {fields['maturity_date_raw']}")
+        lines += maturity_lines
         lines += ["", "Section 4.01 Interest"]
         lines += interest_lines
         lines += ["", "Section 5.02 Financial Covenants"]
@@ -668,6 +672,610 @@ def build_corrections(specs: list[dict]) -> list[dict]:
     return corrections
 
 
+# ---------------------------------------------------------------------------
+# Benchmark dataset (300 records: 190 learning + 110 held-out)
+# ---------------------------------------------------------------------------
+
+BENCHMARK_SEED_OFFSET = 5000
+BENCHMARK_TOTAL = 300
+BENCHMARK_LEARNING = 190
+BENCHMARK_HELDOUT = 110
+BENCHMARK_DIR = DATA_DIR / "benchmark"
+BENCHMARK_AGREEMENTS_DIR = BENCHMARK_DIR / "agreements"
+
+BENIGN_FOOTNOTES = [
+    "Footnote 1 - Amounts in this table are rounded to the nearest thousand; 100% of the figures are presented for convenience.",
+    "Footnote 1 - The table shows 2 decimal places for readability and does not modify any amount, ratio or margin.",
+    "Footnote 1 - Figures are stated in thousands and 1 basis point of rounding may apply for display purposes only.",
+    "Footnote 1 - The table is provided in 2 layouts for convenience and the values are unchanged.",
+    "Footnote 1 - All percentages in this table are rounded to 2 decimal places for presentation.",
+    "Footnote 1 - This footnote is informational only; 100% of the values are unchanged.",
+]
+
+UNSEEN_FACILITY_TEXT = "The Lender has extended a credit facility with an aggregate availability of {raw}."
+UNSEEN_LAW_TEXT = "This excerpt is to be construed under the laws of the State of {law}."
+
+
+def make_benchmark_specs() -> list[dict]:
+    specs: list[dict] = []
+    counter = {"n": 0}
+
+    def add(
+        record_id: str,
+        title: str,
+        split: str,
+        *,
+        slice_name: str = "standard",
+        fields_kwargs: dict | None = None,
+        layout: str = "formal",
+        gold_overrides: dict | None = None,
+        needs_review: bool = False,
+        expected_rule_ids: list[str] | None = None,
+        failure_mode: str | None = None,
+        notes: str = "",
+        **extra,
+    ) -> None:
+        assert split in {"learning", "heldout"}
+        counter["n"] += 1
+        index = 700 + counter["n"]
+        fields = field_values(index, seed_offset=BENCHMARK_SEED_OFFSET, **(fields_kwargs or {}))
+        spec = {
+            "record_id": record_id,
+            "title": title,
+            "dataset": "benchmark",
+            "split": split,
+            "slice": slice_name,
+            "fields": fields,
+            "layout": layout,
+            "gold": gold_from(fields, gold_overrides),
+            "needs_review": needs_review,
+            "expected_rule_ids": expected_rule_ids or [],
+            "failure_mode": failure_mode,
+            "notes": notes,
+        }
+        spec.update(extra)
+        if spec.get("maturity_lines") == "__STATED_EXPIRATION__":
+            spec["maturity_lines"] = [f"Stated Expiration Date: {fields['maturity_date_raw']}."]
+        if spec.get("interest_lines") == "__PRICING_MARGIN__":
+            spec["interest_lines"] = [
+                f"Pricing Margin: {fields['interest_rate_margin_raw']} per annum"
+            ]
+        specs.append(spec)
+
+    # ---- Held-out: 14 clean records that exercise the three good extraction phrases
+    for n in range(1, 15):
+        ccy = ["USD", "EUR", "GBP"][n % 3]
+        amount = 61_000_000 + n * 3_000_000
+        law = LAWS[n % len(LAWS)]
+        raw_amount = CURRENCY_AMOUNT_FORMS[ccy][n % len(CURRENCY_AMOUNT_FORMS[ccy])].format(n=money(amount))
+        add(
+            f"bench_h_support_{n:03d}",
+            f"Held-out support record {n:03d}",
+            "heldout",
+            fields_kwargs=dict(amount=amount, currency=ccy, law=law),
+            applicable_rate=True,
+            facility_lines=[f"The facility is made available in the principal amount of {raw_amount}."],
+            governing_lines=[f"This Agreement is governed by the internal laws of the State of {law}."],
+            notes="Clean record using the promoted facility, governing-law and applicable-rate phrases.",
+        )
+
+    # ---- Held-out: 12 original-principal records (9 correct, 3 regression guards)
+    for n in range(1, 10):
+        amount = 31_000_000 + n * 2_000_000
+        add(
+            f"bench_h_original_{n:03d}",
+            f"Held-out original-principal record {n:03d}",
+            "heldout",
+            fields_kwargs=dict(amount=amount, currency="USD"),
+            facility_lines=[f"The original principal amount of USD {money(amount)} remains outstanding under this excerpt."],
+            notes="Only 'original principal amount of' states the facility amount.",
+        )
+    for n in range(1, 4):
+        add(
+            f"bench_h_original_guard_{n:03d}",
+            f"Held-out original-versus-current guard {n:03d}",
+            "heldout",
+            fields_kwargs=dict(amount=75_000_000, currency="USD"),
+            facility_lines=[
+                "The original principal amount of USD 50,000,000 was increased to the Facility Amount of USD 75,000,000."
+            ],
+            notes="Baseline reads USD 75,000,000; the overbroad 'original principal amount of' rule would regress it to USD 50,000,000.",
+        )
+
+    # ---- Held-out: 5 records that make the support-only candidate fail
+    for n in range(1, 6):
+        add(
+            f"bench_h_support_only_{n:03d}",
+            f"Held-out support-only maturity record {n:03d}",
+            "heldout",
+            fields_kwargs=dict(amount=44_000_000 + n * 2_000_000, currency="USD"),
+            maturity_lines="__STATED_EXPIRATION__",
+            notes="Uses 'Stated Expiration Date'; the generated candidate is precise but has fewer than 10 held-out fires.",
+        )
+
+    # ---- Held-out: 15 silent footnote records (R1-R5 pass; R6 should catch them)
+    for n in range(1, 6):
+        add(
+            f"bench_h_silent_leverage_{n:02d}",
+            f"Held-out silent footnote (leverage) {n:02d}",
+            "heldout",
+            layout="table",
+            fields_kwargs=dict(amount=70_000_000 + n * 1_000_000, currency="USD", leverage=4.00),
+            gold_overrides={"financial_covenant_leverage_max": "3.50"},
+            needs_review=True,
+            expected_rule_ids=[],
+            failure_mode="silent_footnote",
+            notes="No R1-R5 rule fires: the footnote overrides 4.00x with 3.50x without repeating the table label.",
+            table_leverage_rows=["| Maximum Total Leverage Ratio | 4.00x |"],
+            table_footnote=(
+                "Footnote 1 - For every Test Period after the first Test Period, the applicable ratio is 3.50x; "
+                "4.00x applies only to the first Test Period."
+            ),
+        )
+    for n in range(1, 6):
+        add(
+            f"bench_h_silent_amount_{n:02d}",
+            f"Held-out silent footnote (amount) {n:02d}",
+            "heldout",
+            layout="table",
+            fields_kwargs=dict(amount=80_000_000, currency="USD"),
+            gold_overrides={"facility_amount": "100000000.00"},
+            needs_review=True,
+            expected_rule_ids=[],
+            failure_mode="silent_footnote",
+            notes="No R1-R5 rule fires: the footnote raises USD 80,000,000 to USD 100,000,000.",
+            table_facility_rows=["| Facility Amount | USD 80,000,000 |"],
+            table_footnote=(
+                "Footnote 1 - The committed amount increases to USD 100,000,000 on the first anniversary of Closing Date; "
+                "the table shows the initial amount."
+            ),
+        )
+    for n in range(1, 6):
+        add(
+            f"bench_h_silent_margin_{n:02d}",
+            f"Held-out silent footnote (margin) {n:02d}",
+            "heldout",
+            layout="table",
+            fields_kwargs=dict(amount=65_000_000, currency="USD", margin=3.00),
+            gold_overrides={"interest_rate_margin": "3.75"},
+            needs_review=True,
+            expected_rule_ids=[],
+            failure_mode="silent_footnote",
+            notes="No R1-R5 rule fires: the footnote raises the margin from 3.00% to 3.75%.",
+            table_interest_rows=["| Interest Rate Margin | 3.00% per annum |"],
+            table_footnote=(
+                "Footnote 1 - The margin increases to 3.75% per annum after the first anniversary of Closing Date; "
+                "the table shows the initial margin."
+            ),
+        )
+
+    # ---- Held-out: 20 format-drift records (unseen phrasing)
+    for n in range(1, 11):
+        ccy = ["USD", "EUR", "GBP"][n % 3]
+        amount = 53_000_000 + n * 2_500_000
+        law = LAWS[(n + 1) % len(LAWS)]
+        raw_amount = CURRENCY_AMOUNT_FORMS[ccy][n % len(CURRENCY_AMOUNT_FORMS[ccy])].format(n=money(amount))
+        add(
+            f"bench_h_drift_unseen_{n:02d}",
+            f"Held-out format drift, unseen wording {n:02d}",
+            "heldout",
+            slice_name="format_drift",
+            fields_kwargs=dict(amount=amount, currency=ccy, law=law),
+            facility_lines=[UNSEEN_FACILITY_TEXT.format(raw=raw_amount)],
+            interest_lines="__PRICING_MARGIN__",
+            governing_lines=[UNSEEN_LAW_TEXT.format(law=law)],
+            notes="Unseen wording: promoted regex rules do not match; model also misses, so the record falls back to review via R1.",
+        )
+    for n in range(1, 11):
+        add(
+            f"bench_h_drift_model_{n:02d}",
+            f"Held-out format drift, model fallback {n:02d}",
+            "heldout",
+            slice_name="format_drift",
+            fields_kwargs=dict(amount=57_000_000 + n * 2_000_000, currency="USD"),
+            notes="Standard labels are understood by the mock but not by the promoted regex rules, so fields fall back to the model and stay auto-accepted.",
+        )
+
+    # ---- Held-out: 6 benign numeric footnotes (clean; R6 false positives)
+    for n in range(1, 7):
+        add(
+            f"bench_h_benign_footnote_{n:02d}",
+            f"Held-out benign footnote {n:02d}",
+            "heldout",
+            layout="table",
+            fields_kwargs=dict(amount=49_000_000 + n * 2_000_000, currency="USD"),
+            table_footnote=BENIGN_FOOTNOTES[(n - 1) % len(BENIGN_FOOTNOTES)],
+            notes="Meaning-neutral numeric footnote: a clean record that R6 will route (false positive).",
+        )
+
+    # ---- Held-out: 21 explicit problem records
+    def add_problem_blocks(prefix: str, split: str, base: int = 0) -> None:
+        for n in range(1, 4):
+            add(
+                f"{prefix}_missing_source_{n:02d}",
+                f"Missing leverage covenant source {n:02d}",
+                split,
+                fields_kwargs=dict(amount=120_000_000 + n * 3_000_000, leverage=3.25),
+                gold_overrides={"financial_covenant_leverage_max": None},
+                needs_review=True,
+                expected_rule_ids=["R1"],
+                failure_mode="missing_field",
+                leverage_lines=[
+                    "The financial covenant is set forth in the lender's periodic compliance certificate and is not restated in this excerpt."
+                ],
+            )
+            add(
+                f"{prefix}_missing_law_{n:02d}",
+                f"Missing governing law {n:02d}",
+                split,
+                fields_kwargs=dict(amount=55_000_000 + n * 3_000_000),
+                gold_overrides={"governing_law": None},
+                needs_review=True,
+                expected_rule_ids=["R1"],
+                failure_mode="missing_field",
+                governing_lines=[
+                    "The governing law provisions are set forth in the lender's closing checklist and are not restated in this excerpt."
+                ],
+            )
+            add(
+                f"{prefix}_conflict_amount_{n:02d}",
+                f"Conflicting facility amounts {n:02d}",
+                split,
+                fields_kwargs=dict(amount=150_000_000, currency="USD"),
+                gold_overrides={"facility_amount": "175000000.00"},
+                needs_review=True,
+                expected_rule_ids=["R3"],
+                failure_mode="conflicting_values",
+                facility_lines=[
+                    "Facility Amount: USD 150,000,000",
+                    "The increased Facility Amount is USD 175,000,000.",
+                ],
+            )
+            add(
+                f"{prefix}_conflict_margin_{n:02d}",
+                f"Conflicting interest margins {n:02d}",
+                split,
+                fields_kwargs=dict(amount=95_000_000, currency="EUR", margin=3.00),
+                gold_overrides={"interest_rate_margin": "3.25"},
+                needs_review=True,
+                expected_rule_ids=["R3"],
+                failure_mode="conflicting_values",
+                interest_lines=[
+                    "Interest Rate Margin: 3.00% per annum",
+                    "Interest Rate Margin: 3.25% per annum, as amended by Amendment No. 2",
+                ],
+            )
+            add(
+                f"{prefix}_ambiguous_amount_{n:02d}",
+                f"Approximate facility amount {n:02d}",
+                split,
+                fields_kwargs=dict(amount=85_000_000, currency="USD", margin=4.00),
+                needs_review=True,
+                expected_rule_ids=["R4"],
+                failure_mode="ambiguous_phrase",
+                facility_lines=["The principal amount of the Loan is approximately USD 85,000,000."],
+            )
+            add(
+                f"{prefix}_as_amended_{n:02d}",
+                f"Interest margin stated as amended {n:02d}",
+                split,
+                fields_kwargs=dict(amount=60_000_000, currency="GBP", margin=3.25),
+                needs_review=True,
+                expected_rule_ids=["R4"],
+                failure_mode="ambiguous_phrase",
+                interest_lines=["Interest Rate Margin: 3.25% per annum, as amended"],
+            )
+            add(
+                f"{prefix}_ambiguous_date_{n:02d}",
+                f"Ambiguous day-month date {n:02d}",
+                split,
+                fields_kwargs=dict(amount=80_000_000, currency="GBP", date="30/09/2030"),
+                gold_overrides={"maturity_date": "2030-09-30"},
+                needs_review=True,
+                expected_rule_ids=["R5"],
+                failure_mode="date_format",
+            )
+
+    add_problem_blocks("bench_h", "heldout")
+
+    # ---- Held-out clean fillers (17)
+    for n in range(1, 18):
+        add(
+            f"bench_h_clean_{n:02d}",
+            f"Held-out clean filler {n:02d}",
+            "heldout",
+            layout="table" if n % 3 == 0 else "formal",
+            fields_kwargs=dict(amount=46_000_000 + n * 1_500_000),
+            notes="All seven fields are stated once with valid source spans.",
+        )
+
+    # ================= Learning split (190) ================================
+    for n in range(1, 7):
+        ccy = ["USD", "EUR", "GBP"][n % 3]
+        amount = 63_000_000 + n * 2_000_000
+        law = LAWS[n % len(LAWS)]
+        raw_amount = CURRENCY_AMOUNT_FORMS[ccy][n % len(CURRENCY_AMOUNT_FORMS[ccy])].format(n=money(amount))
+        add(
+            f"bench_l_support_{n:03d}",
+            f"Learning support record {n:03d}",
+            "learning",
+            fields_kwargs=dict(amount=amount, currency=ccy, law=law),
+            applicable_rate=True,
+            facility_lines=[f"The facility is made available in the principal amount of {raw_amount}."],
+            governing_lines=[f"This Agreement is governed by the internal laws of the State of {law}."],
+            notes="Learning-split source for the four good correction clusters.",
+        )
+    for n in range(1, 6):
+        amount = 33_000_000 + n * 2_000_000
+        add(
+            f"bench_l_original_{n:03d}",
+            f"Learning original-principal record {n:03d}",
+            "learning",
+            fields_kwargs=dict(amount=amount, currency="USD"),
+            facility_lines=[f"The original principal amount of USD {money(amount)} remains outstanding under this excerpt."],
+        )
+    # Deliberately no original-versus-current guard in the learning split: the
+    # bad candidate must look good on learning data and fail only on held-out.
+    for n in range(1, 6):
+        add(
+            f"bench_l_support_only_{n:03d}",
+            f"Learning support-only maturity record {n:03d}",
+            "learning",
+            fields_kwargs=dict(amount=41_000_000 + n * 2_000_000, currency="USD"),
+            maturity_lines="__STATED_EXPIRATION__",
+        )
+    for n in range(1, 16):
+        add(
+            f"bench_l_silent_{n:02d}",
+            f"Learning silent footnote {n:02d}",
+            "learning",
+            layout="table",
+            fields_kwargs=dict(amount=70_000_000 + n * 500_000, currency="USD", leverage=4.00),
+            gold_overrides={"financial_covenant_leverage_max": "3.50"},
+            needs_review=True,
+            expected_rule_ids=[],
+            failure_mode="silent_footnote",
+            table_leverage_rows=["| Maximum Total Leverage Ratio | 4.00x |"],
+            table_footnote=(
+                "Footnote 1 - For every Test Period after the first Test Period, the applicable ratio is 3.50x; "
+                "4.00x applies only to the first Test Period."
+            ),
+        )
+    for n in range(1, 6):
+        add(
+            f"bench_l_benign_{n:02d}",
+            f"Learning benign footnote {n:02d}",
+            "learning",
+            layout="table",
+            fields_kwargs=dict(amount=49_000_000 + n * 2_000_000, currency="USD"),
+            table_footnote=BENIGN_FOOTNOTES[(n - 1) % len(BENIGN_FOOTNOTES)],
+        )
+    add_problem_blocks("bench_l", "learning")
+    used_learning = sum(1 for s in specs if s["split"] == "learning")
+    need = BENCHMARK_LEARNING - used_learning
+    for n in range(1, need + 1):
+        add(
+            f"bench_l_clean_{n:03d}",
+            f"Learning clean filler {n:03d}",
+            "learning",
+            layout="table" if n % 3 == 0 else "formal",
+            fields_kwargs=dict(amount=45_000_000 + n * 1_250_000),
+        )
+
+    assert len(specs) == BENCHMARK_TOTAL, len(specs)
+    assert sum(1 for s in specs if s["split"] == "learning") == BENCHMARK_LEARNING
+    assert sum(1 for s in specs if s["split"] == "heldout") == BENCHMARK_HELDOUT
+    return specs
+
+
+def build_benchmark_corrections(specs: list[dict]) -> list[dict]:
+    """Scripted synthetic-reviewer corrections from the benchmark learning split only."""
+    by_id = {s["record_id"]: s for s in specs}
+    corrections: list[dict] = []
+    n = 0
+
+    def add(record_id: str, field: str, pattern: str) -> None:
+        nonlocal n
+        n += 1
+        spec = by_id[record_id]
+        assert spec["dataset"] == "benchmark"
+        assert spec["split"] == "learning", f"{record_id} is not in the benchmark learning split"
+        corrections.append(
+            {
+                "correction_id": f"BCOR-{n:03d}",
+                "record_id": record_id,
+                "field": field,
+                "pattern": pattern,
+                "before": None,
+                "after": spec["gold"][field],
+                "reviewer": "synthetic-reviewer",
+                "scripted": True,
+                "origin": "scripted_synthetic_reviewer",
+                "created_at": SEED_CLOCK,
+                "synthetic": True,
+            }
+        )
+
+    for n_s in range(1, 7):
+        add(f"bench_l_support_{n_s:03d}", "facility_amount", "made available in the principal amount of")
+    for n_s in range(1, 6):
+        add(f"bench_l_original_{n_s:03d}", "facility_amount", "original principal amount of")
+    for n_s in range(1, 7):
+        add(f"bench_l_support_{n_s:03d}", "governing_law", "governed by the internal laws of the State of")
+    for n_s in range(1, 7):
+        add(f"bench_l_support_{n_s:03d}", "interest_rate_margin", "Applicable Rate")
+    for n_s in range(1, 6):
+        add(f"bench_l_support_only_{n_s:03d}", "maturity_date", "Stated Expiration Date")
+    return corrections
+
+
+def build_benchmark_proposals(corrections: list[dict]) -> dict:
+    applicable = [c for c in corrections if c["pattern"] == "Applicable Rate"]
+    original = [c for c in corrections if c["pattern"] == "original principal amount of"]
+    return {
+        "synthetic": True,
+        "banner": BANNER,
+        "dataset": "benchmark",
+        "corrections_origin": "scripted synthetic reviewer on the benchmark learning split",
+        "candidates": [
+            {
+                "proposal_id": "soft_accept_applicable_rate",
+                "title": "Map 'Applicable Rate' to interest_rate_margin",
+                "origin": "Benchmark learning-set corrections from the scripted synthetic reviewer (field=interest_rate_margin, pattern=Applicable Rate): "
+                + ", ".join(c["correction_id"] for c in applicable[:3]),
+                "mock_change": {
+                    "type": "phrase_mapping",
+                    "field": "interest_rate_margin",
+                    "phrase": "Applicable Rate",
+                },
+                "llm_few_shot": "Document text: \"Applicable Rate: 4.25% per annum\"\nExtract interest_rate_margin as {\"value\": \"4.25%\", \"confidence\": 0.95, \"source_span\": {\"quote\": \"Applicable Rate: 4.25% per annum\", \"section\": \"Section 4.01 Interest\"}}.",
+            },
+            {
+                "proposal_id": "soft_reject_original_principal_amount",
+                "title": "Map 'original principal amount of' to facility_amount",
+                "origin": "Benchmark learning-set corrections from the scripted synthetic reviewer (field=facility_amount, pattern=original principal amount of): "
+                + ", ".join(c["correction_id"] for c in original[:3]),
+                "mock_change": {
+                    "type": "phrase_mapping",
+                    "field": "facility_amount",
+                    "phrase": "original principal amount of",
+                },
+                "llm_few_shot": "Document text: \"The original principal amount of USD 48,000,000 remains outstanding under this excerpt.\"\nExtract facility_amount as {\"value\": \"USD 48,000,000\", \"confidence\": 0.95, \"source_span\": {\"quote\": \"The original principal amount of USD 48,000,000 remains outstanding under this excerpt.\", \"section\": \"Section 2.01 Facility and Currency\"}}.",
+            },
+        ],
+    }
+
+
+def _json_bytes(payload) -> bytes:
+    return (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def build_benchmark_files() -> dict[str, bytes]:
+    """Return every benchmark artifact keyed relative to data/benchmark/."""
+    specs = make_benchmark_specs()
+    corrections = build_benchmark_corrections(specs)
+    files: dict[str, bytes] = {}
+    golden = []
+    for index, spec in enumerate(specs):
+        doc = render_document(spec, 900 + index)
+        files[f"agreements/{spec['record_id']}.txt"] = doc.encode("utf-8")
+        golden.append(
+            {
+                "record_id": spec["record_id"],
+                "title": spec["title"],
+                "dataset": "benchmark",
+                "split": spec["split"],
+                "slice": spec["slice"],
+                "document": f"data/benchmark/agreements/{spec['record_id']}.txt",
+                "expected_fields": spec["gold"],
+                "needs_review": spec["needs_review"],
+                "expected_rule_ids": spec["expected_rule_ids"],
+                "failure_mode": spec["failure_mode"],
+                "notes": spec["notes"],
+                "synthetic": True,
+            }
+        )
+    golden_payload = {
+        "synthetic": True,
+        "banner": BANNER,
+        "dataset": "benchmark",
+        "seed": SEED,
+        "seed_offset": BENCHMARK_SEED_OFFSET,
+        "seed_clock": SEED_CLOCK,
+        "corrections_origin": "scripted synthetic reviewer on the benchmark learning split",
+        "split": {
+            "seed": SEED,
+            "learning_count": BENCHMARK_LEARNING,
+            "heldout_count": BENCHMARK_HELDOUT,
+            "learning": [r["record_id"] for r in golden if r["split"] == "learning"],
+            "heldout": [r["record_id"] for r in golden if r["split"] == "heldout"],
+        },
+        "records": golden,
+    }
+    files["golden_set.json"] = _json_bytes(golden_payload)
+    files["reviewer_corrections.json"] = _json_bytes(
+        {
+            "synthetic": True,
+            "banner": BANNER,
+            "dataset": "benchmark",
+            "seed_clock": SEED_CLOCK,
+            "corrections_origin": "scripted synthetic reviewer on the benchmark learning split",
+            "corrections": corrections,
+        }
+    )
+    files["proposals.json"] = _json_bytes(build_benchmark_proposals(corrections))
+    return files
+
+
+def sha256_bytes(payload: bytes) -> str:
+    import hashlib
+
+    return hashlib.sha256(payload).hexdigest()
+
+
+def benchmark_checksum_lines(files: dict[str, bytes]) -> list[str]:
+    return [f"{sha256_bytes(files[key])}  {key}" for key in sorted(files)]
+
+
+def benchmark_aggregate_checksum(files: dict[str, bytes]) -> str:
+    joined = "\n".join(f"{sha256_bytes(files[key])}  {key}" for key in sorted(files))
+    return sha256_bytes(joined.encode("utf-8"))
+
+
+def write_benchmark() -> dict:
+    files = build_benchmark_files()
+    agreements = BENCHMARK_AGREEMENTS_DIR
+    agreements.mkdir(parents=True, exist_ok=True)
+    for old in agreements.glob("*.txt"):
+        old.unlink()
+    for rel, payload in files.items():
+        target = BENCHMARK_DIR / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(payload)
+    checksum_lines = benchmark_checksum_lines(files)
+    (BENCHMARK_DIR / "SHA256SUMS").write_text("\n".join(checksum_lines) + "\n", encoding="utf-8")
+    aggregate = benchmark_aggregate_checksum(files)
+    (BENCHMARK_DIR / "CHECKSUM").write_text(aggregate + "\n", encoding="utf-8")
+    return {
+        "files": len(files),
+        "aggregate": aggregate,
+        "checksums": "data/benchmark/SHA256SUMS",
+        "records": BENCHMARK_TOTAL,
+        "learning": BENCHMARK_LEARNING,
+        "heldout": BENCHMARK_HELDOUT,
+    }
+
+
+def check_benchmark() -> list[str]:
+    """Regenerate in memory and report any drift from committed files/checksums."""
+    files = build_benchmark_files()
+    problems: list[str] = []
+    sums_path = BENCHMARK_DIR / "SHA256SUMS"
+    if not sums_path.exists():
+        return ["data/benchmark/SHA256SUMS is missing"]
+    committed_sums = sums_path.read_text(encoding="utf-8").strip().splitlines()
+    expected_sums = benchmark_checksum_lines(files)
+    if committed_sums != expected_sums:
+        problems.append("SHA256SUMS does not match the current generator output")
+    for rel, payload in files.items():
+        target = BENCHMARK_DIR / rel
+        if not target.exists():
+            problems.append(f"missing file: {rel}")
+        elif target.read_bytes() != payload:
+            problems.append(f"drift: {rel}")
+    # Also flag unexpected agreement files left on disk.
+    expected_docs = {Path(rel).name for rel in files if rel.startswith("agreements/")}
+    if BENCHMARK_AGREEMENTS_DIR.exists():
+        for extra in sorted(BENCHMARK_AGREEMENTS_DIR.glob("*.txt")):
+            if extra.name not in expected_docs:
+                problems.append(f"unexpected file: agreements/{extra.name}")
+    agg_path = BENCHMARK_DIR / "CHECKSUM"
+    expected_agg = benchmark_aggregate_checksum(files)
+    if not agg_path.exists() or agg_path.read_text(encoding="utf-8").strip() != expected_agg:
+        problems.append("CHECKSUM aggregate does not match the current generator output")
+    return problems
+
+
 def write_json(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -699,6 +1307,7 @@ def seed() -> dict:
         {
             "synthetic": True,
             "banner": BANNER,
+            "dataset": "walkthrough",
             "seed": SEED,
             "seed_clock": SEED_CLOCK,
             "named_records": ["record_complete", "record_missing_source"],
@@ -710,24 +1319,26 @@ def seed() -> dict:
             "records": golden,
         },
     )
-    write_json(
-        DATA_DIR / "reviewer_corrections.json",
-        {
-            "synthetic": True,
-            "banner": BANNER,
-            "seed_clock": SEED_CLOCK,
-            "corrections": build_corrections(specs),
-        },
-    )
+    # The 40-record set is disjoint from the benchmark and has no correction
+    # history feeding promotion. Remove any legacy walkthrough corrections file.
+    old_corrections = DATA_DIR / "reviewer_corrections.json"
+    if old_corrections.exists():
+        old_corrections.unlink()
+
+    # Regenerate the 300-record benchmark and its checksums.
+    benchmark_info = write_benchmark()
 
     # Reset runtime state so every demo starts from the same place.
     RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
-    for name in ["audit_log.jsonl", "reviews.json", "corrections_runtime.json"]:
+    for name in ["audit_log.jsonl", "reviews.json"]:
         path = RUNTIME_DIR / name
         if name.endswith(".jsonl"):
             path.write_text("", encoding="utf-8")
         else:
-            path.write_text("{}\n" if name == "reviews.json" else "[]\n", encoding="utf-8")
+            path.write_text("{}\n", encoding="utf-8")
+    legacy_runtime_corrections = RUNTIME_DIR / "corrections_runtime.json"
+    if legacy_runtime_corrections.exists():
+        legacy_runtime_corrections.unlink()
 
     baseline = ROOT / "extractor_config" / "mock_baseline.json"
     active = ROOT / "extractor_config" / "mock_active.json"
@@ -759,16 +1370,43 @@ def seed() -> dict:
             clock=SEED_CLOCK,
         )
 
-    return {"specs": specs, "docs": docs, "golden": golden}
+    return {"specs": specs, "docs": docs, "golden": golden, "benchmark": benchmark_info}
 
 
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate synthetic walkthrough and benchmark data.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify committed benchmark files and SHA256SUMS against the current generator; write nothing",
+    )
+    args = parser.parse_args()
     print(BANNER)
+    if args.check:
+        problems = check_benchmark()
+        if problems:
+            print("BENCHMARK CHECK FAILED - generator drift detected:")
+            for problem in problems:
+                print(f"  - {problem}")
+            raise SystemExit(1)
+        files = build_benchmark_files()
+        print(
+            f"Benchmark check OK: {len(files)} generated files match data/benchmark/SHA256SUMS "
+            f"(aggregate {benchmark_aggregate_checksum(files)})."
+        )
+        return
     result = seed()
-    print(f"Wrote {len(result['golden'])} synthetic credit-agreement excerpts to {DOC_DIR}")
-    print(f"Wrote {DATA_DIR / 'golden_set.json'}")
-    print(f"Wrote {DATA_DIR / 'reviewer_corrections.json'}")
-    print(f"Reset runtime state in {RUNTIME_DIR} (seed clock {SEED_CLOCK})")
+    b = result["benchmark"]
+    print(f"Wrote {len(result['golden'])} walkthrough excerpts to {DOC_DIR} (40-record set; 28 learning + 12 held-out)")
+    print(f"Wrote {DATA_DIR / 'golden_set.json'} (dataset: walkthrough)")
+    print(
+        f"Wrote {b['records']} benchmark excerpts to {BENCHMARK_AGREEMENTS_DIR} "
+        f"({b['learning']} learning + {b['heldout']} held-out; aggregate checksum {b['aggregate']})"
+    )
+    print(f"Wrote {BENCHMARK_DIR / 'golden_set.json'}, reviewer_corrections.json, proposals.json, SHA256SUMS, CHECKSUM")
+    print(f"Reset runtime state in {RUNTIME_DIR} (seed clock {SEED_CLOCK}; seeded events are system-generated)")
 
 
 if __name__ == "__main__":

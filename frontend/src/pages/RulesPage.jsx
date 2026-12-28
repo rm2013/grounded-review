@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiGet, apiPost } from '../api.js';
 import { ErrorBox, Loading } from '../components/Common.jsx';
-import { FIELD_LABELS, fmt, pct } from '../format.js';
+import { FIELD_LABELS, fmt, fmtCI, pct, pctCI } from '../format.js';
 
 function DecisionBadge({ decision }) {
   const promoted = decision === 'promoted' || decision === 'accepted';
@@ -48,9 +48,9 @@ function EvidenceTable({ evidence }) {
           {evidence.map((e) => (
             <tr key={e.record_id} className={e.correct ? '' : 'row-wrong'}>
               <td><code>{e.record_id}</code><div className="muted small">{e.split}</div></td>
-              <td>{e.raw === null ? <em>null</em> : e.raw}</td>
-              <td>{e.normalized === null ? <em>null</em> : e.normalized}</td>
-              <td>{e.gold === null ? <em>null</em> : e.gold}</td>
+              <td>{e.raw === null || e.raw === undefined ? <em>n/a</em> : e.raw}</td>
+              <td>{e.normalized === null || e.normalized === undefined ? <em>{e.detected ? `detected ${e.footnote_count} footnote(s)` : 'null'}</em> : e.normalized}</td>
+              <td>{e.gold === null || e.gold === undefined ? <em>needs_review={String(e.gold_needs_review)}</em> : e.gold}</td>
               <td>
                 <span className={`badge ${e.correct ? 'badge-green' : 'badge-red'}`}>
                   {e.correct ? 'CORRECT' : 'WRONG'}
@@ -125,14 +125,14 @@ function RuleCard({ rule, onToggle, busy, minSupport }) {
       <div className="rule-metrics-grid">
         <div><span>Held-out fires</span><strong>{held.fires ?? 'undefined'}</strong></div>
         <div><span>Held-out correct</span><strong>{held.correct ?? 'undefined'}</strong></div>
-        <div><span>Rule precision</span><strong>{fmt(held.precision)}</strong></div>
-        <div><span>Coverage (gold-positive)</span><strong>{fmt(held.coverage)}</strong></div>
+        <div><span>Rule precision [Wilson]</span><strong>{fmtCI(held.precision, held.precision_ci)}</strong></div>
+        <div><span>Coverage [Wilson]</span><strong>{fmtCI(held.coverage, held.coverage_ci)}</strong></div>
         <div><span>Support (fires / required)</span><strong>{held.fires ?? 'undefined'} / {minSupport}</strong></div>
         <div><span>Learning fires / correct</span><strong>{learn.fires ?? 'undefined'} / {learn.correct ?? 'undefined'}</strong></div>
-        <div><span>Learning precision</span><strong>{fmt(learn.precision)}</strong></div>
-        <div><span>Micro-F1 before → after</span><strong>{fmt(ev.before?.micro_f1)} → {fmt(ev.after?.micro_f1)}</strong></div>
-        <div><span>Routing recall before → after</span><strong>{fmt(ev.before?.routing_recall)} → {fmt(ev.after?.routing_recall)}</strong></div>
-        <div><span>Determinism before → after</span><strong>{fmt(ev.before?.determinism_share)} → {fmt(ev.after?.determinism_share)}</strong></div>
+        <div><span>Learning precision</span><strong>{fmtCI(learn.precision, learn.precision_ci)}</strong></div>
+        <div><span>Micro-F1 before → after [boot]</span><strong>{fmtCI(ev.before?.micro_f1, ev.before?.micro_f1_ci)} → {fmtCI(ev.after?.micro_f1, ev.after?.micro_f1_ci)}</strong></div>
+        <div><span>Routing recall before → after [Wilson]</span><strong>{fmtCI(ev.before?.routing_recall, ev.before?.routing_recall_ci)} → {fmtCI(ev.after?.routing_recall, ev.after?.routing_recall_ci)}</strong></div>
+        <div><span>Determinism before → after</span><strong>{pctCI(ev.before?.determinism_share, ev.before?.determinism_share_ci)} → {pctCI(ev.after?.determinism_share, ev.after?.determinism_share_ci)}</strong></div>
       </div>
 
       <div className="decision-block">
@@ -212,18 +212,21 @@ function DeterminismChart({ cycles }) {
               <div className="det-detail">
                 {c.resolved_by_rule} / {c.total_fields} fields
                 <br />
+                95% boot: {fmtCI(c.determinism_share, c.determinism_share_ci, 3)}
+                <br />
                 model: {c.resolved_by_model}
                 <br />
-                rule-resolved accuracy: {fmt(c.rule_resolved_accuracy)}
+                rule-resolved accuracy: {fmtCI(c.rule_resolved_accuracy, c.rule_resolved_accuracy_ci)}
               </div>
             </div>
           );
         })}
       </div>
       <p className="chart-caption">
-        Determinism share = fields resolved by enabled promoted rules ÷ all held-out field slots (12 × 7 =
-        84). Axis top: {pct(axisMax, 0)}. A rejected candidate leaves the bar flat. All values are synthetic
-        demo results.
+        Determinism share = fields resolved by enabled promoted rules ÷ all benchmark held-out field
+        slots (110 × 7 = 770). Axis top: {pct(axisMax, 0)}. A rejected candidate leaves the bar flat; R6
+        is a routing validator and does not change this share. Intervals are seeded record-level bootstrap
+        95%. All values are synthetic demo results.
       </p>
     </div>
   );
@@ -274,17 +277,28 @@ export default function RulesPage() {
         <div className="eyebrow">Rule promotion learning loop · Held-out gates · Synthetic demo results</div>
         <h1>Rules</h1>
         <p className="lede">
-          Repeated reviewer corrections become deterministic rule candidates. A candidate is promoted only if
-          it is precise, has enough held-out support, does not lower routing recall, and does not regress a
-          previously correct record. Promoted rules shift fields out of the probabilistic extractor.
+          Repeated scripted synthetic-reviewer corrections become deterministic rule candidates. A candidate
+          is promoted only if it is precise, has enough held-out support, does not lower routing recall and
+          does not regress a previously correct record. Promoted rules shift fields out of the probabilistic
+          extractor; R6 is a promoted routing validator and does not change determinism share.
         </p>
+        {data.dataset_label ? <div className="dataset-line">{data.dataset_label}</div> : null}
+        <div className="dataset-line dataset-note">
+          Corrections come only from the benchmark learning split via the scripted synthetic reviewer.
+          Live reviews on the 40-record walkthrough set write to the audit log only and never affect
+          promotion. Benchmark checksum: <code>{data.benchmark_checksum || 'not generated'}</code>
+        </div>
       </div>
 
       <div className="notice-strip">
-        <strong>Synthetic demo results.</strong> Corrections and candidate rules come only from the 28-record
-        learning split. Rule precision, coverage, support, micro-F1 and routing recall below are measured on
-        the 12-record held-out split. Gate: precision ≥ {data.min_rule_precision.toFixed(2)} · support ≥{' '}
-        {data.min_rule_support} fires · cluster threshold {data.cluster_threshold}.
+        <strong>Synthetic demo results.</strong> Corrections and candidate rules come only from the
+        300-record benchmark learning split (190 records). Rule precision, coverage, support, micro-F1 and
+        routing recall below are measured on the 110-record benchmark held-out split. Extraction-rule gates:
+        precision ≥ {data.min_rule_precision.toFixed(2)} · support ≥ {data.min_rule_support} fires · cluster
+        threshold {data.cluster_threshold}. R6 validator gate: ≥ 10 held-out flags · routing recall rises or
+        holds · routing precision ≥ {data.r6_min_routing_precision.toFixed(2)} · newly routed clean records ≤{' '}
+        {data.r6_fp_budget}. Intervals: Wilson 95% for pooled proportions; seeded record-level bootstrap 95%
+        for F1, F2, macro averages and determinism share.
       </div>
 
       {data.live_drift.differs ? (
@@ -305,23 +319,23 @@ export default function RulesPage() {
         <div className="metric-card metric-teal">
           <div className="metric-label">Promoted rules</div>
           <div className="metric-values"><span className="metric-after">{grouped.promoted.length}</span></div>
-          <div className="metric-sub">Versioned, with IDs, descriptions and rollback commands</div>
+          <div className="metric-sub">Versioned, with IDs, descriptions and rollback commands (includes R6 validator)</div>
         </div>
         <div className="metric-card metric-red">
           <div className="metric-label">Rejected candidates</div>
           <div className="metric-values"><span className="metric-after">{grouped.rejected.length}</span></div>
-          <div className="metric-sub">Kept for evidence; never applied</div>
+          <div className="metric-sub">Kept for evidence; never applied. Includes insufficient-support and bad-precision cases.</div>
         </div>
         <div className="metric-card metric-blue">
-          <div className="metric-label">Live determinism share</div>
-          <div className="metric-values"><span className="metric-after">{pct(det.share)}</span></div>
+          <div className="metric-label">Live determinism share [boot]</div>
+          <div className="metric-values"><span className="metric-after">{pctCI(det.share, det.share_ci)}</span></div>
           <div className="metric-sub">
-            {det.resolved_by_rule} of {det.total_fields} fields · model {det.resolved_by_model}
+            {det.resolved_by_rule} of {det.total_fields} fields · model {det.resolved_by_model} · validators do not count
           </div>
         </div>
         <div className="metric-card metric-amber">
-          <div className="metric-label">Rule-resolved accuracy</div>
-          <div className="metric-values"><span className="metric-after">{fmt(det.rule_resolved_accuracy)}</span></div>
+          <div className="metric-label">Rule-resolved accuracy [boot]</div>
+          <div className="metric-values"><span className="metric-after">{fmtCI(det.rule_resolved_accuracy, det.rule_resolved_accuracy_ci)}</span></div>
           <div className="metric-sub">
             {det.rule_fields_correct} correct of {det.resolved_by_rule} rule-resolved fields
           </div>
@@ -335,9 +349,11 @@ export default function RulesPage() {
         </div>
         <p className="muted">
           The goal is to shrink the share of fields that depend on the probabilistic extractor. Soft phrase
-          mappings still carry model provenance; only enabled promoted deterministic rules count here. The
-          current live share is <strong>{pct(det.share)}</strong> ({det.resolved_by_rule}/{det.total_fields}{' '}
-          fields), with rule-resolved accuracy <strong>{fmt(det.rule_resolved_accuracy)}</strong>.
+          mappings still carry model provenance; only enabled promoted extraction rules count here, and
+          validators such as R6 do not. The current live share is{' '}
+          <strong>{pctCI(det.share, det.share_ci)}</strong> ({det.resolved_by_rule}/{det.total_fields}{' '}
+          fields), with rule-resolved accuracy{' '}
+          <strong>{fmtCI(det.rule_resolved_accuracy, det.rule_resolved_accuracy_ci)}</strong>.
         </p>
         <DeterminismChart cycles={data.cycles} />
       </section>

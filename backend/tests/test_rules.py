@@ -11,13 +11,47 @@ from app.rules import RULES, validate_extraction
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = json.loads((ROOT / "data" / "golden_set.json").read_text())["records"]
 BY_ID = {r["record_id"]: r for r in GOLDEN}
+BENCH_GOLDEN = json.loads(
+    (ROOT / "data" / "benchmark" / "golden_set.json").read_text()
+)["records"]
+BENCH_BY_ID = {r["record_id"]: r for r in BENCH_GOLDEN}
 
 
 def test_rule_catalog_has_ids_and_plain_english_descriptions():
-    assert [r.rule_id for r in RULES] == ["R1", "R2", "R3", "R4", "R5"]
+    assert [r.rule_id for r in RULES] == ["R1", "R2", "R3", "R4", "R5", "R6"]
     for rule in RULES:
         assert rule.name
         assert len(rule.description) > 20
+
+
+def _record(record_id):
+    rec = BY_ID.get(record_id) or BENCH_BY_ID[record_id]
+    doc = (ROOT / rec["document"]).read_text()
+    return doc, MockExtractor.baseline().extract(doc)
+
+
+def test_r6_is_off_by_default_and_fires_on_silent_footnote():
+    doc, result = _record("bench_h_silent_leverage_01")
+    assert validate_extraction(doc, result).rule_ids_fired == []
+    validation = validate_extraction(doc, result, include_r6=True)
+    assert validation.rule_ids_fired == ["R6"]
+    check = next(c for c in validation.checks if c.rule_id == "R6")
+    assert check.passed is False
+    assert "Footnote 1" in check.details
+    assert check.affected_fields == []
+
+
+def test_r6_fires_on_benign_numeric_footnote_false_positive():
+    doc, result = _record("bench_h_benign_footnote_01")
+    assert validate_extraction(doc, result).rule_ids_fired == []
+    assert validate_extraction(doc, result, include_r6=True).rule_ids_fired == ["R6"]
+
+
+def test_r6_does_not_fire_on_clean_document():
+    doc, result = _good_result()
+    validation = validate_extraction(doc, result, include_r6=True)
+    assert validation.rule_ids_fired == []
+    assert next(c for c in validation.checks if c.rule_id == "R6").passed is True
 
 
 def test_normalization_variants():

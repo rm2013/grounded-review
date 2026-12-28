@@ -54,6 +54,11 @@ export default function AuditLogPage() {
           at routing time; a separate <strong>decision</strong> event records the reviewer action (or the
           deterministic auto-accept) with before and after values.
         </p>
+        {data.dataset ? <div className="dataset-line">{data.dataset.label}</div> : null}
+        <div className="dataset-line dataset-note">
+          Benchmark records are never written to this audit log; benchmark evaluation runs do not create
+          runtime audit events.
+        </div>
       </div>
 
       <div className="notice-strip">

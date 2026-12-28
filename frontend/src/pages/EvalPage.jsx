@@ -7,7 +7,7 @@ import {
   RuleDecisionList,
 } from '../components/Common.jsx';
 import PrCurve from '../components/PrCurve.jsx';
-import { FIELD_LABELS, delta, fmt, pct } from '../format.js';
+import { FIELD_LABELS, delta, fmt, fmtCI, pct, pctCI } from '../format.js';
 
 const FIELDS = [
   'borrower_name',
@@ -34,11 +34,10 @@ function MetricCard({ label, before, after, sub, tone = 'neutral' }) {
 }
 
 function RoutingTable({ before, after, neverRoute }) {
-  const nr = neverRoute;
   const rows = [
     { label: 'Before learning (baseline)', m: before },
     { label: 'After learning (live state)', m: after },
-    { label: 'Never-route baseline', m: nr },
+    { label: 'Never-route baseline', m: neverRoute },
   ];
   return (
     <div className="table-wrap">
@@ -50,11 +49,11 @@ function RoutingTable({ before, after, neverRoute }) {
             <th>FP</th>
             <th>FN</th>
             <th>TN</th>
-            <th>Precision</th>
-            <th>Recall</th>
-            <th>F1</th>
-            <th>F2</th>
-            <th>Accuracy</th>
+            <th>Precision [Wilson]</th>
+            <th>Recall [Wilson]</th>
+            <th>F1 [bootstrap]</th>
+            <th>F2 [bootstrap]</th>
+            <th>Accuracy [Wilson]</th>
           </tr>
         </thead>
         <tbody>
@@ -65,11 +64,11 @@ function RoutingTable({ before, after, neverRoute }) {
               <td>{m.fp}</td>
               <td>{m.fn}</td>
               <td>{m.tn}</td>
-              <td>{fmt(m.precision)}</td>
-              <td>{fmt(m.recall)}</td>
-              <td>{fmt(m.f1)}</td>
-              <td>{fmt(m.f2)}</td>
-              <td>{fmt(m.accuracy)}</td>
+              <td>{fmtCI(m.precision, m.precision_ci)}</td>
+              <td>{fmtCI(m.recall, m.recall_ci)}</td>
+              <td>{fmtCI(m.f1, m.f1_ci)}</td>
+              <td>{fmtCI(m.f2, m.f2_ci)}</td>
+              <td>{fmtCI(m.accuracy, m.accuracy_ci)}</td>
             </tr>
           ))}
         </tbody>
@@ -90,6 +89,108 @@ function macroNotes(summary, label) {
   return notes;
 }
 
+function DatasetLine({ label }) {
+  if (!label) return null;
+  return <div className="dataset-line">{label}</div>;
+}
+
+function FormatDriftSection({ drift, intervalNote }) {
+  if (!drift) return null;
+  if (!drift.targeted_slots || drift.targeted_slots === 0) {
+    return (
+      <p className="muted">
+        No promoted extraction rules are active yet. Run <code>make learn RESET=1</code> to apply DR-001,
+        DR-003 and DR-004; the format-drift slice then shows their coverage under unseen phrasing.
+      </p>
+    );
+  }
+  return (
+    <>
+      <div className="note-box">
+        <strong>Rule coverage under drift</strong> = correct fires by promoted extraction rules on the
+        held-out format-drift slice ÷ gold-positive drift field slots targeted by those rules.{' '}
+        <strong>Point: {fmtCI(drift.rule_coverage_under_drift, drift.rule_coverage_under_drift_ci)}</strong>{' '}
+        ({drift.resolved_by_promoted_rule}/{drift.targeted_slots} slots; seeded record bootstrap;
+        Wilson approx {fmtCI(drift.rule_coverage_under_drift, drift.rule_coverage_under_drift_wilson_ci)}).
+        Drift slice: {drift.record_count} records; routed to review:{' '}
+        <strong>{drift.records_routed_to_review}</strong>; fell back to model:{' '}
+        <strong>{drift.records_fell_back_to_model}</strong>.
+      </div>
+      <div className="table-wrap">
+        <table className="data-table compact-table">
+          <thead>
+            <tr>
+              <th>Promoted rule</th>
+              <th>Field</th>
+              <th>Drift fires</th>
+              <th>Drift slots</th>
+              <th>Correct fires</th>
+              <th>Coverage under drift [Wilson approx]</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(drift.per_rule || []).map((r) => (
+              <tr key={r.rule_id}>
+                <td><strong>{r.rule_id}</strong></td>
+                <td><code>{r.field}</code></td>
+                <td>{r.fires}</td>
+                <td>{r.slots}</td>
+                <td>{r.correct}</td>
+                <td>{fmtCI(r.coverage, r.wilson_ci)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {(drift.examples || []).length > 0 ? (
+        <div className="drift-examples">
+          <h4>Drift examples (promoted rule did not match; provenance fell back to the model)</h4>
+          {(drift.examples || []).map((ex) => (
+            <div key={ex.record_id} className="drift-example">
+              <div>
+                <code>{ex.record_id}</code> · <strong>{ex.title}</strong> · route:{' '}
+                <span className={`badge ${ex.route === 'human_review' ? 'badge-amber' : 'badge-green'}`}>
+                  {ex.route}
+                </span>{' '}
+                {ex.rule_ids_fired.length > 0 ? (
+                  <span className="muted">rules fired: {ex.rule_ids_fired.join(', ')}</span>
+                ) : (
+                  <span className="muted">no rule fired</span>
+                )}
+              </div>
+              <div className="table-wrap">
+                <table className="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Target field</th>
+                      <th>Extracted raw</th>
+                      <th>Normalized</th>
+                      <th>Gold</th>
+                      <th>Origin</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(ex.fields).map(([field, info]) => (
+                      <tr key={field}>
+                        <td><code>{field}</code></td>
+                        <td>{info.raw === null ? <em>null</em> : info.raw}</td>
+                        <td>{info.normalized === null ? <em>null</em> : info.normalized}</td>
+                        <td>{info.gold === null ? <em>null</em> : info.gold}</td>
+                        <td><span className="provenance provenance-model">Model fallback</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <p className="muted small">{intervalNote}</p>
+    </>
+  );
+}
+
 export default function EvalPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -101,28 +202,35 @@ export default function EvalPage() {
   useEffect(load, []);
 
   if (error) return <ErrorBox error={error} onRetry={load} />;
-  if (!data) return <Loading label="Evaluating the held-out split and sweeping the confidence threshold…" />;
+  if (!data) return <Loading label="Evaluating the 300-record benchmark held-out split and sweeping the confidence threshold…" />;
 
   const { before, after, pr_curves: curves, learn_report: report } = data;
   const bfm = before.field_metrics;
   const afm = after.field_metrics;
   const notes = [...macroNotes(before, 'Before'), ...macroNotes(after, 'After')];
   const votes = data.live_drift;
+  const r6 = data.r6_effect || {};
 
   return (
     <div className="page">
       <div className="page-heading">
-        <div className="eyebrow">Evaluation · Held-out split · Synthetic demo results</div>
+        <div className="eyebrow">Evaluation · Benchmark held-out split · Synthetic demo results</div>
         <h1>Evaluation</h1>
         <p className="lede">
-          All numbers below are computed on the held-out split of {data.evaluation_split.count} records
-          ({data.evaluation_split.field_slots} field slots). The 28 learning records never enter these
-          evaluations. <strong>All figures are synthetic demo results.</strong>
+          Every number below is a <strong>synthetic demo result</strong> computed on the 300-record
+          benchmark held-out split: {data.evaluation_split.count} records,{' '}
+          {data.evaluation_split.field_slots} field slots. The 190 benchmark learning records and the
+          disjoint 40-record walkthrough set never enter these evaluations.
         </p>
+        <DatasetLine label={data.dataset_label} />
       </div>
 
       <div className="notice-strip">
         <strong>Synthetic demo results.</strong> {data.split_note}
+      </div>
+      <div className="dataset-line dataset-note">
+        The default extractor is a deterministic mock. These metrics show workflow mechanics and the
+        learning-loop guardrails, not LLM extraction quality.
       </div>
 
       {votes.differs ? (
@@ -142,30 +250,30 @@ export default function EvalPage() {
       <div className="metric-grid">
         <MetricCard
           label="Micro-F1 (field extraction)"
-          before={fmt(bfm.micro.f1)}
-          after={fmt(afm.micro.f1)}
-          sub={`Change ${delta(bfm.micro.f1, afm.micro.f1)}`}
+          before={fmtCI(bfm.micro.f1, bfm.micro.f1_ci)}
+          after={fmtCI(afm.micro.f1, afm.micro.f1_ci)}
+          sub={`Change ${delta(bfm.micro.f1, afm.micro.f1)} · interval: seeded record-level bootstrap`}
           tone="teal"
         />
         <MetricCard
           label="Routing recall (safety)"
-          before={fmt(before.routing.recall)}
-          after={fmt(after.routing.recall)}
-          sub={`F2 ${fmt(before.routing.f2)} → ${fmt(after.routing.f2)}`}
+          before={fmtCI(before.routing.recall, before.routing.recall_ci)}
+          after={fmtCI(after.routing.recall, after.routing.recall_ci)}
+          sub={`F2 ${fmtCI(before.routing.f2, before.routing.f2_ci)} → ${fmtCI(after.routing.f2, after.routing.f2_ci)} · Wilson for recall`}
           tone="amber"
         />
         <MetricCard
           label="Silent errors (auto-accepted with a wrong value)"
-          before={`${before.silent_errors.count} / ${before.silent_errors.auto_accepted}`}
-          after={`${after.silent_errors.count} / ${after.silent_errors.auto_accepted}`}
-          sub={`Rate among auto-accepted: ${pct(before.silent_errors.rate)} → ${pct(after.silent_errors.rate)}`}
+          before={`${before.silent_errors.count} of ${before.silent_errors.heldout_records}`}
+          after={`${after.silent_errors.count} of ${after.silent_errors.heldout_records}`}
+          sub={`Held-out rate ${pctCI(before.silent_errors.rate, before.silent_errors.rate_ci)} → ${pctCI(after.silent_errors.rate, after.silent_errors.rate_ci)} · secondary among auto-accepted ${before.silent_errors.count}/${before.silent_errors.auto_accepted} → ${after.silent_errors.count}/${after.silent_errors.auto_accepted}`}
           tone="red"
         />
         <MetricCard
           label="Determinism share (rule-resolved fields)"
-          before={pct(before.determinism.share)}
-          after={pct(after.determinism.share)}
-          sub={`Rule-resolved accuracy: ${fmt(after.determinism.rule_resolved_accuracy)} (${after.determinism.rule_fields_correct}/${after.determinism.resolved_by_rule})`}
+          before={pctCI(before.determinism.share, before.determinism.share_ci)}
+          after={pctCI(after.determinism.share, after.determinism.share_ci)}
+          sub={`Rule-resolved accuracy ${fmtCI(before.determinism.rule_resolved_accuracy, before.determinism.rule_resolved_accuracy_ci)} → ${fmtCI(after.determinism.rule_resolved_accuracy, after.determinism.rule_resolved_accuracy_ci)} · seeded record bootstrap`}
           tone="blue"
         />
       </div>
@@ -173,7 +281,7 @@ export default function EvalPage() {
       <section className="card">
         <div className="section-heading">
           <h2>Level 1 · Field extraction</h2>
-          <span className="count-pill">Per field, micro average, macro average</span>
+          <span className="count-pill">Per field, micro, macro · bootstrap 95%</span>
         </div>
         <p className="muted">
           Strict matching. <strong>TP</strong>: non-null prediction equals gold. <strong>FP</strong>:
@@ -186,12 +294,12 @@ export default function EvalPage() {
             <thead>
               <tr>
                 <th>Field</th>
-                <th>Before P</th>
-                <th>Before R</th>
-                <th>Before F1</th>
-                <th>After P</th>
-                <th>After R</th>
-                <th>After F1</th>
+                <th>Before P [boot]</th>
+                <th>Before R [boot]</th>
+                <th>Before F1 [boot]</th>
+                <th>After P [boot]</th>
+                <th>After R [boot]</th>
+                <th>After F1 [boot]</th>
                 <th>After TP / FP / FN / TN</th>
               </tr>
             </thead>
@@ -205,34 +313,34 @@ export default function EvalPage() {
                       <div className="field-label">{FIELD_LABELS[field]}</div>
                       <code className="field-key">{field}</code>
                     </td>
-                    <td>{fmt(b.precision)}</td>
-                    <td>{fmt(b.recall)}</td>
-                    <td>{fmt(b.f1)}</td>
-                    <td>{fmt(a.precision)}</td>
-                    <td>{fmt(a.recall)}</td>
-                    <td>{fmt(a.f1)}</td>
+                    <td>{fmtCI(b.precision, b.precision_ci)}</td>
+                    <td>{fmtCI(b.recall, b.recall_ci)}</td>
+                    <td>{fmtCI(b.f1, b.f1_ci)}</td>
+                    <td>{fmtCI(a.precision, a.precision_ci)}</td>
+                    <td>{fmtCI(a.recall, a.recall_ci)}</td>
+                    <td>{fmtCI(a.f1, a.f1_ci)}</td>
                     <td>{a.tp} / {a.fp} / {a.fn} / {a.tn}</td>
                   </tr>
                 );
               })}
               <tr className="row-total">
-                <td><strong>Micro average (pooled counts)</strong></td>
-                <td>{fmt(bfm.micro.precision)}</td>
-                <td>{fmt(bfm.micro.recall)}</td>
-                <td>{fmt(bfm.micro.f1)}</td>
-                <td>{fmt(afm.micro.precision)}</td>
-                <td>{fmt(afm.micro.recall)}</td>
-                <td>{fmt(afm.micro.f1)}</td>
+                <td><strong>Micro average (pooled field slots)</strong></td>
+                <td>{fmtCI(bfm.micro.precision, bfm.micro.precision_ci)}</td>
+                <td>{fmtCI(bfm.micro.recall, bfm.micro.recall_ci)}</td>
+                <td>{fmtCI(bfm.micro.f1, bfm.micro.f1_ci)}</td>
+                <td>{fmtCI(afm.micro.precision, afm.micro.precision_ci)}</td>
+                <td>{fmtCI(afm.micro.recall, afm.micro.recall_ci)}</td>
+                <td>{fmtCI(afm.micro.f1, afm.micro.f1_ci)}</td>
                 <td>{afm.micro.tp} / {afm.micro.fp} / {afm.micro.fn} / {afm.micro.tn}</td>
               </tr>
               <tr className="row-total">
                 <td><strong>Macro average (mean of defined fields)</strong></td>
-                <td>{fmt(bfm.macro.precision)}</td>
-                <td>{fmt(bfm.macro.recall)}</td>
-                <td>{fmt(bfm.macro.f1)}</td>
-                <td>{fmt(afm.macro.precision)}</td>
-                <td>{fmt(afm.macro.recall)}</td>
-                <td>{fmt(afm.macro.f1)}</td>
+                <td>{fmtCI(bfm.macro.precision, bfm.macro.precision_ci)}</td>
+                <td>{fmtCI(bfm.macro.recall, bfm.macro.recall_ci)}</td>
+                <td>{fmtCI(bfm.macro.f1, bfm.macro.f1_ci)}</td>
+                <td>{fmtCI(afm.macro.precision, afm.macro.precision_ci)}</td>
+                <td>{fmtCI(afm.macro.recall, afm.macro.recall_ci)}</td>
+                <td>{fmtCI(afm.macro.f1, afm.macro.f1_ci)}</td>
                 <td className="muted">Mean over defined fields</td>
               </tr>
             </tbody>
@@ -243,7 +351,7 @@ export default function EvalPage() {
           <div><strong>Recall</strong> = TP / (TP + FN)</div>
           <div><strong>F1</strong> = 2PR / (P + R)</div>
           <div><strong>Micro</strong> pools TP/FP/FN across fields before dividing. <strong>Macro</strong> averages each field’s score equally.</div>
-          <div><strong>Micro field accuracy (incl. TN):</strong> before {fmt(bfm.micro.accuracy)} → after {fmt(afm.micro.accuracy)}</div>
+          <div><strong>Micro field accuracy (incl. TN):</strong> before {fmtCI(bfm.micro.accuracy, bfm.micro.accuracy_ci)} → after {fmtCI(afm.micro.accuracy, afm.micro.accuracy_ci)}</div>
           <div><strong>Correct field slots:</strong> before {bfm.micro.tp + bfm.micro.tn}/{before.field_slots} → after {afm.micro.tp + afm.micro.tn}/{after.field_slots}</div>
         </div>
         {notes.length > 0 ? (
@@ -270,7 +378,8 @@ export default function EvalPage() {
           <strong>Precision</strong> is the share of routed records that truly had a problem (reviewer
           efficiency). <strong>Recall</strong> is the share of problem records that were routed (safety).
           <strong> F2</strong> weights recall more heavily because a missed error costs more than an extra
-          review. Plain accuracy is shown beside them.
+          review. Plain accuracy is shown beside them. Precision, recall and accuracy use Wilson 95%
+          intervals at the record level; F1 and F2 use the seeded record bootstrap.
         </p>
         <div className="matrix-grid">
           <ConfusionMatrix metrics={before.routing} title="Confusion matrix · before learning" />
@@ -285,14 +394,44 @@ export default function EvalPage() {
           are costly.
         </div>
         <div className="silent-box">
-          <strong>Silent errors (auto-accepted records with at least one wrong value).</strong> Before:{' '}
-          {before.silent_errors.count} of {before.silent_errors.auto_accepted} auto-accepted records (
-          {pct(before.silent_errors.rate)}). After (live): {after.silent_errors.count} of{' '}
-          {after.silent_errors.auto_accepted} ({pct(after.silent_errors.rate)}).
-          {after.silent_errors.record_ids.length > 0 ? (
-            <span> Records: <code>{after.silent_errors.record_ids.join(', ')}</code>.</span>
-          ) : null}
+          <strong>Silent errors - headline: {after.silent_errors.count} of {after.silent_errors.heldout_records} held-out records</strong>{' '}
+          ({pctCI(after.silent_errors.rate, after.silent_errors.rate_ci)}); before:{' '}
+          {before.silent_errors.count} of {before.silent_errors.heldout_records} (
+          {pctCI(before.silent_errors.rate, before.silent_errors.rate_ci)}). A silent error is an
+          auto-accepted record with at least one wrong normalized value.
+          <div className="muted small" style={{ marginTop: '6px' }}>
+            Secondary rate among auto-accepted records: before {before.silent_errors.count}/{before.silent_errors.auto_accepted}{' '}
+            ({pctCI(before.silent_errors.rate_among_auto_accepted, before.silent_errors.rate_among_auto_accepted_ci)}) → after{' '}
+            {after.silent_errors.count}/{after.silent_errors.auto_accepted}{' '}
+            ({pctCI(after.silent_errors.rate_among_auto_accepted, after.silent_errors.rate_among_auto_accepted_ci)}).
+            This secondary rate can fall merely because the auto-accepted denominator grew, so the headline uses
+            all held-out records.
+          </div>
         </div>
+        {r6.enabled_live ? (
+          <div className="notice-strip notice-good">
+            <strong>R6 validator effect on routing (held-out synthetic demo results).</strong> Without R6:
+            precision {fmt(r6.routing_precision_without_r6)} · recall {fmt(r6.routing_recall_without_r6)}. With
+            R6: precision {fmt(r6.routing_precision_with_r6)} · recall {fmt(r6.routing_recall_with_r6)}. R6
+            flagged {r6.heldout_flags} records ({r6.correct_flags} correct, {r6.false_positive_flags} benign
+            false positives); newly routed clean records: {r6.newly_routed_clean} (budget{' '}
+            {data.learn_report?.r6_gate?.false_positive_budget ?? 8}). R6 is a validator and does not change
+            determinism share.
+          </div>
+        ) : null}
+      </section>
+
+      <section className="card">
+        <div className="section-heading">
+          <h2>Held-out format drift slice</h2>
+          <span className="count-pill">Unseen phrasing · rule coverage under drift</span>
+        </div>
+        <p className="muted">
+          The benchmark held-out split contains a seeded format-drift slice. Its records use wording the
+          promoted regex rules were not trained on. A promoted rule that fails to match leaves the field to
+          the model; if the model also misses, R1 sends the record to human review.
+        </p>
+        <FormatDriftSection drift={after.format_drift} intervalNote={data.interval_note} />
       </section>
 
       <section className="card">
@@ -302,7 +441,8 @@ export default function EvalPage() {
         </div>
         <p className="muted">
           Only the R4 confidence threshold is swept (observed confidences plus 0.00, the current threshold
-          and 1.00). R1, R2, R3 and R5 stay fixed. The current threshold is marked on both curves.
+          and 1.00). R1, R2, R3, R5 and any active R6 stay fixed. The current threshold is marked on both
+          curves.
         </p>
         <PrCurve baseline={curves.baseline} after={curves.after} />
       </section>
@@ -319,7 +459,7 @@ export default function EvalPage() {
         {!report ? (
           <p className="muted">
             Run <code>make learn</code> to evaluate soft extractor candidates and deterministic rule
-            promotion on the held-out split. Its report will appear here.
+            promotion on the 300-record benchmark held-out split. Its report will appear here.
           </p>
         ) : (
           <>
@@ -328,9 +468,14 @@ export default function EvalPage() {
               Report run directory: <code>{report.run_dir}</code>. Live state was
               {report.live_state_overwritten ? ' applied with --reset.' : ' not overwritten by that run.'}
             </p>
+            <p className="muted small">
+              Intervals: Wilson 95% for pooled routing precision/recall/accuracy; seeded record-level
+              bootstrap 95% (1,000 resamples, seed 20260214) for micro-F1, macro averages, field P/R/F1 and
+              routing F1/F2.
+            </p>
             <h3>Soft extractor candidates</h3>
             <RuleDecisionList candidates={report.soft.candidates} />
-            <h3>Rule promotion candidates</h3>
+            <h3>Rule promotion candidates and R6 validator</h3>
             <RuleDecisionList candidates={report.rules.candidates} />
           </>
         )}

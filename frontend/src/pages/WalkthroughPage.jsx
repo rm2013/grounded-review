@@ -33,6 +33,7 @@ export default function WalkthroughPage() {
           supplies values, confidence and source quotes; the rule router alone decides whether a record is
           auto-accepted or sent to a human reviewer.
         </p>
+        {data.dataset ? <div className="dataset-line">{data.dataset.label}</div> : null}
       </div>
 
       <div className="rule-caption" role="note">

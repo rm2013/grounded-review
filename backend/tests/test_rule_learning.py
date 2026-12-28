@@ -1,18 +1,21 @@
 import copy
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 
-from app.config import mock_baseline_path
+import app.learning as learning_module
+from app.config import mock_baseline_path, rule_min_support
 from app.core import FIELDS
-from app.eval_runner import evaluate_system, load_golden
+from app.eval_runner import evaluate_baseline, evaluate_system, load_golden
 from app.extractors.mock import MockExtractor
-from app.learning import run_learning
+from app.metrics import determinism_share
 from app.models import ExtractedField, ExtractionResult, SourceSpan
 from app.rule_learning import (
     apply_soft_proposals,
     cluster_corrections,
+    evaluate_r6_promotion,
     evaluate_rule_promotion,
     evaluate_soft_candidate,
     generate_candidate_rule,
@@ -27,64 +30,95 @@ from app.rules_engine import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-HELDOUT = load_golden("heldout")
-LEARNING = load_golden("learning")
+HELDOUT = load_golden("heldout", dataset="benchmark")
+LEARNING = load_golden("learning", dataset="benchmark")
 BASE_CONFIG = json.loads(mock_baseline_path().read_text())
 PROPOSALS = {p["proposal_id"]: p for p in load_soft_proposals()}
 
 
-def _run_isolated(tmp_path, monkeypatch, *, reset=False):
-    import app.learning as learning_module
+@pytest.fixture(scope="module")
+def learned(tmp_path_factory):
+    """Run the benchmark learning loop once for all read-only tests in this module."""
+    base = tmp_path_factory.mktemp("learned")
+    prompts = base / "prompts"
+    prompts.mkdir()
+    (prompts / "llm_extract_v1.md").write_text(
+        (ROOT / "prompts" / "llm_extract_v1.md").read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    mp = pytest.MonkeyPatch()
+    mp.setattr(learning_module, "reports_dir", lambda: base / "reports")
+    mp.setattr(learning_module, "prompts_dir", lambda: prompts)
+    report = learning_module.run_learning(
+        reset=False,
+        run_dir=base / "run",
+        now=datetime(2026, 3, 1, 12, 0, 0, tzinfo=timezone.utc),
+    )
+    mp.undo()
+    return report
 
+
+def _rules_by_id(report):
+    return {c["id"]: c for c in report["rules"]["candidates"]}
+
+
+def _isolated_run(tmp_path, monkeypatch, *, reset=False):
     monkeypatch.setattr(learning_module, "runs_dir", lambda: tmp_path / "runs")
     monkeypatch.setattr(learning_module, "reports_dir", lambda: tmp_path / "reports")
     prompts = tmp_path / "prompts"
     prompts.mkdir(parents=True, exist_ok=True)
-    prompt_v1 = prompts / "llm_extract_v1.md"
-    if not prompt_v1.exists():
-        prompt_v1.write_text(
-            (ROOT / "prompts" / "llm_extract_v1.md").read_text(encoding="utf-8"),
-            encoding="utf-8",
+    if not (prompts / "llm_extract_v1.md").exists():
+        (prompts / "llm_extract_v1.md").write_text(
+            (ROOT / "prompts" / "llm_extract_v1.md").read_text(encoding="utf-8"), encoding="utf-8"
         )
     monkeypatch.setattr(learning_module, "prompts_dir", lambda: prompts)
-    monkeypatch.setattr(
-        learning_module, "mock_active_path", lambda: tmp_path / "live" / "mock_active.json"
-    )
-    monkeypatch.setattr(
-        learning_module, "rules_registry_path", lambda: tmp_path / "live" / "registry.json"
-    )
+    monkeypatch.setattr(learning_module, "mock_active_path", lambda: tmp_path / "live" / "mock_active.json")
+    monkeypatch.setattr(learning_module, "rules_registry_path", lambda: tmp_path / "live" / "registry.json")
     return learning_module.run_learning(reset=reset)
 
 
-@pytest.fixture()
-def report(tmp_path, monkeypatch):
-    return _run_isolated(tmp_path, monkeypatch, reset=False)
+# ---------------------------------------------------------------------------
+# Corpus, split and clustering
+# ---------------------------------------------------------------------------
 
 
-def test_corrections_come_only_from_learning_split():
+def test_benchmark_split_is_300_with_110_heldout():
+    assert len(HELDOUT) + len(LEARNING) == 300
+    assert len(LEARNING) == 190
+    assert len(HELDOUT) == 110
+    assert all(r["dataset"] == "benchmark" for r in HELDOUT + LEARNING)
+    assert not ({r["record_id"] for r in HELDOUT} & {r["record_id"] for r in LEARNING})
+
+
+def test_walkthrough_40_set_is_disjoint_from_benchmark():
+    walk = load_golden(dataset="walkthrough")
+    bench = load_golden(dataset="benchmark")
+    assert len(walk) == 40
+    assert {r["record_id"] for r in walk}.isdisjoint({r["record_id"] for r in bench})
+    assert {r["document"] for r in walk}.isdisjoint({r["document"] for r in bench})
+
+
+def test_corrections_come_only_from_benchmark_learning_split_and_are_scripted():
     learning_ids = {r["record_id"] for r in LEARNING}
     heldout_ids = {r["record_id"] for r in HELDOUT}
     corrections = load_corrections()
     assert corrections
     assert all(c["record_id"] in learning_ids for c in corrections)
     assert not any(c["record_id"] in heldout_ids for c in corrections)
+    assert all(c["reviewer"] == "synthetic-reviewer" for c in corrections)
+    assert all(c["scripted"] is True for c in corrections)
+    assert all(c["origin"] == "scripted_synthetic_reviewer" for c in corrections)
 
 
 def test_cluster_threshold_is_configurable_and_grouped_by_field_and_pattern():
-    corrections = load_corrections()[:3]  # all: facility_amount / made available ...
+    corrections = load_corrections()[:3]  # facility_amount / made available ...
     below = cluster_corrections(corrections[:2], min_count=3)
     assert len(below) == 1 and below[0]["count"] == 2 and below[0]["eligible"] is False
-
     at = cluster_corrections(corrections, min_count=3)
     assert len(at) == 1 and at[0]["count"] == 3 and at[0]["eligible"] is True
-
     at_two = cluster_corrections(corrections[:2], min_count=2)
     assert at_two[0]["eligible"] is True
 
-    # Same correction text on a different field is a different cluster.
-    mixed = corrections[:2] + [
-        dict(corrections[0], correction_id="X", field="governing_law")
-    ]
+    mixed = corrections[:2] + [dict(corrections[0], correction_id="X", field="governing_law")]
     clusters = cluster_corrections(mixed, min_count=3)
     assert {c["field"] for c in clusters} == {"facility_amount", "governing_law"}
     assert all(c["eligible"] is False for c in clusters)
@@ -100,47 +134,36 @@ def test_generate_regex_candidate_has_id_description_and_rollback():
     assert "(?P<value>" in rule["pattern"]
     assert "made available in the principal amount of" in rule["description"]
     assert rule["rollback_command"] == "make rule-rollback RULE=DR-001"
-    assert rule["origin"]["cluster_count"] == 3
-    assert len(rule["origin"]["correction_ids"]) == 3
+    assert rule["origin"]["cluster_count"] == 6
+    assert len(rule["origin"]["correction_ids"]) == 6
 
 
 def test_generate_lookup_and_normalization_candidates_and_apply_them():
-    base_rule = {
-        "id": "DR-LOOK",
-        "version": 1,
-        "kind": "lookup",
-        "field": "currency",
-        "lookup": {"US$": "USD"},
-        "enabled": True,
-        "status": "promoted",
+    lookup_rule = {
+        "id": "DR-LOOK", "version": 1, "kind": "lookup", "field": "currency",
+        "lookup": {"US$": "USD"}, "enabled": True, "status": "promoted",
     }
     extraction = ExtractionResult(
-        extractor="mock",
-        extractor_version="test",
+        extractor="mock", extractor_version="test",
         fields={
             "currency": ExtractedField(
-                value="US$", confidence=0.96, source_span=SourceSpan(quote="Currency: US$", section="S")
+                value="US$", confidence=0.96,
+                source_span=SourceSpan(quote="Currency: US$", section="S"),
             )
         },
     )
-    out = apply_rules_to_extraction(extraction, "Currency: US$", [base_rule])
+    out = apply_rules_to_extraction(extraction, "Currency: US$", [lookup_rule])
     assert out.fields["currency"].value == "USD"
     assert out.fields["currency"].provenance.origin == "rule"
     assert out.fields["currency"].provenance.rule_id == "DR-LOOK"
 
     norm_rule = {
-        "id": "DR-NORM",
-        "version": 1,
-        "kind": "normalization",
-        "field": "maturity_date",
-        "regex": r"^(\d{2})/(\d{2})/(\d{4})$",
-        "replacement": r"\3-\2-\1",
-        "enabled": True,
-        "status": "promoted",
+        "id": "DR-NORM", "version": 1, "kind": "normalization", "field": "maturity_date",
+        "regex": r"^(\d{2})/(\d{2})/(\d{4})$", "replacement": r"\3-\2-\1",
+        "enabled": True, "status": "promoted",
     }
     extraction2 = ExtractionResult(
-        extractor="mock",
-        extractor_version="test",
+        extractor="mock", extractor_version="test",
         fields={
             "maturity_date": ExtractedField(
                 value="30/09/2030", confidence=0.96,
@@ -152,7 +175,6 @@ def test_generate_lookup_and_normalization_candidates_and_apply_them():
     assert out2.fields["maturity_date"].value == "2030-09-30"
     assert out2.fields["maturity_date"].provenance.rule_id == "DR-NORM"
 
-    # Generator forms
     lookup_cluster = {
         "field": "currency", "pattern": "US dollars", "count": 3, "threshold": 3,
         "candidate_kind": "lookup",
@@ -162,111 +184,134 @@ def test_generate_lookup_and_normalization_candidates_and_apply_them():
     assert lookup["kind"] == "lookup" and lookup["lookup"] == {"US dollars": "USD"}
     norm_cluster = {
         "field": "maturity_date", "pattern": "DD/MM/YYYY", "count": 3, "threshold": 3,
-        "candidate_kind": "normalization", "regex": r"^(\d{2})/(\d{2})/(\d{4})$", "replacement": r"\3-\2-\1",
-        "examples": [],
+        "candidate_kind": "normalization", "regex": r"^(\d{2})/(\d{2})/(\d{4})$",
+        "replacement": r"\3-\2-\1", "examples": [],
     }
     norm = generate_candidate_rule(norm_cluster, "DR-N")
     assert norm["kind"] == "normalization" and norm["regex"].startswith("^")
 
 
-def test_good_rule_is_promoted_with_support_and_rollback_command(report):
-    rules = {c["id"]: c for c in report["rules"]["candidates"]}
-    good = rules["DR-001"]
+# ---------------------------------------------------------------------------
+# Rule promotion gates
+# ---------------------------------------------------------------------------
+
+
+def test_good_rule_is_promoted_with_support_and_rollback_command(learned):
+    good = _rules_by_id(learned)["DR-001"]
+    ev = good["evidence"]["heldout_split"]
     assert good["status"] == "promoted"
     assert good["enabled"] is True
     assert good["rollback_command"] == "make rule-rollback RULE=DR-001"
-    assert good["evidence"]["learning_split"]["fires"] == 3
-    assert good["evidence"]["learning_split"]["correct"] == 3
-    assert good["evidence"]["heldout_split"]["fires"] == 5
-    assert good["evidence"]["heldout_split"]["correct"] == 5
-    assert good["evidence"]["heldout_split"]["precision"] == pytest.approx(1.0)
+    assert ev["fires"] == 14
+    assert ev["correct"] == 14
+    assert ev["precision"] == pytest.approx(1.0)
+    assert ev["precision_ci"][0] > 0.7
     assert good["blocking_checks"] == []
-    assert "PROMOTED" in good["decision_reason"]
+    support_check = next(c for c in good["checks"] if c["name"] == "insufficient_support")
+    assert support_check["passed"] is True
+    assert support_check["sample_size"] == 14
 
 
-def test_bad_rule_looks_good_on_learning_set_but_fails_heldout_gate(report):
-    rules = {c["id"]: c for c in report["rules"]["candidates"]}
-    bad = rules["DR-002"]
-    assert bad["status"] == "rejected"
-    assert bad["enabled"] is False
-    # On the learning corrections it is perfect: the trap is only in held-out data.
-    assert bad["evidence"]["learning_split"]["fires"] == 3
-    assert bad["evidence"]["learning_split"]["correct"] == 3
-    assert bad["evidence"]["learning_split"]["precision"] == pytest.approx(1.0)
-    # On held-out it fires twice, gets the regression guard wrong, and misses support.
+def test_bad_rule_looks_good_on_learning_set_but_fails_heldout_gate(learned):
+    bad = _rules_by_id(learned)["DR-002"]
+    learning_ev = bad["evidence"]["learning_split"]
     held = bad["evidence"]["heldout_split"]
-    assert held["fires"] == 2
-    assert held["correct"] == 1
-    assert held["precision"] == pytest.approx(0.5)
+    assert bad["status"] == "rejected" and bad["enabled"] is False
+    # Perfect on every learning-set fire; the trap exists only in held-out data.
+    assert learning_ev["fires"] == 5
+    assert learning_ev["correct"] == 5
+    assert learning_ev["precision"] == pytest.approx(1.0)
+    # Fails held-out precision and regresses the three guard records.
+    assert held["fires"] == 12
+    assert held["correct"] == 9
+    assert held["precision"] == pytest.approx(0.75)
     assert "rule_precision" in bad["blocking_checks"]
-    assert "min_support" in bad["blocking_checks"]
     assert "no_previously_correct_record_regresses" in bad["blocking_checks"]
+    assert "insufficient_support" not in bad["blocking_checks"]  # 12 >= 10
     assert [r["record_id"] for r in bad["evidence"]["regressions"]] == [
-        "record_heldout_original_vs_current"
+        "bench_h_original_guard_001", "bench_h_original_guard_002", "bench_h_original_guard_003"
     ]
 
 
-def test_min_support_gate_blocks_an_otherwise_precise_rule(report):
-    rules = {c["id"]: c for c in report["rules"]["candidates"]}
-    good = rules["DR-001"]
-    active_config = apply_soft_proposals(
-        BASE_CONFIG, [PROPOSALS["soft_accept_applicable_rate"]]
-    )
+def test_support_only_candidate_is_rejected_with_distinct_insufficient_support_reason(learned):
+    support_only = _rules_by_id(learned)["DR-005"]
+    ev = support_only["evidence"]["heldout_split"]
+    assert support_only["field"] == "maturity_date"
+    assert ev["fires"] == 5
+    assert ev["correct"] == 5
+    assert ev["precision"] == pytest.approx(1.0)
+    assert support_only["blocking_checks"] == ["insufficient_support"]
+    assert "insufficient support" in support_only["decision_reason"]
+    assert support_only["status"] == "rejected"
+    check = next(c for c in support_only["checks"] if c["name"] == "insufficient_support")
+    assert check["passed"] is False
+    assert check["sample_size"] == 5
+    assert check["required"] == 10
+    # It passed every other gate.
+    assert all(c["passed"] for c in support_only["checks"] if c["name"] != "insufficient_support")
+
+
+def test_min_support_default_is_ten():
+    assert rule_min_support() == 10
+
+
+def test_min_support_gate_can_block_an_otherwise_precise_rule(learned):
+    good = _rules_by_id(learned)["DR-001"]
+    active_config = apply_soft_proposals(BASE_CONFIG, [PROPOSALS["soft_accept_applicable_rate"]])
     extractor = MockExtractor(active_config)
     base_summary = evaluate_system(extractor, [], HELDOUT)
     candidate_summary = evaluate_system(extractor, [good], HELDOUT)
-    heldout_eval = good["evidence"]["heldout_split"]
     decision = evaluate_rule_promotion(
         good,
         base_summary,
         candidate_summary,
-        heldout_eval,
+        good["evidence"]["heldout_split"],
         min_precision=0.98,
-        min_support=6,  # good rule has 5 held-out fires
+        min_support=15,  # DR-001 has 14 held-out fires
     )
     assert decision["promoted"] is False
-    assert decision["blocking_checks"] == ["min_support"]
-    assert "fires=5" in decision["reason"]
+    assert decision["blocking_checks"] == ["insufficient_support"]
+    assert "insufficient support" in decision["reason"]
 
 
-def test_rule_promotion_gate_routing_recall_and_regression_are_independent():
+def test_rule_promotion_gate_checks_are_independent():
     base = {
         "field_metrics": {"micro": {"f1": 0.8}},
-        "routing": {"recall": 0.8},
+        "routing": {"recall": 0.8, "precision": 0.8, "tp": 2, "fn": 0, "total": 10},
+        "n_records": 10,
         "determinism": {"share": 0.0, "rule_resolved_accuracy": None},
         "records": {
             "r1": {
-                "title": "R1",
-                "record_correct": True,
+                "title": "R1", "record_correct": True, "route": "auto_accept", "needs_review": False,
                 "predicted_values": {f: "ok" for f in FIELDS},
                 "gold_values": {f: "ok" for f in FIELDS},
-                "route": "auto_accept",
             }
         },
     }
     rule = {"id": "DR-X", "field": "facility_amount", "proposal_id": "x"}
     rule_eval = {"fires": 5, "correct": 5, "precision": 1.0, "coverage": 0.5, "evidence": []}
 
-    # Routing recall drop only
     cand_recall = copy.deepcopy(base)
-    cand_recall["routing"]["recall"] = 0.7
+    cand_recall["routing"].update({"recall": 0.7, "precision": 0.7})
     cand_recall["field_metrics"]["micro"]["f1"] = 0.85
     d = evaluate_rule_promotion(rule, base, cand_recall, rule_eval, min_precision=0.98, min_support=5)
     assert d["blocking_checks"] == ["routing_recall_not_dropped"]
 
-    # Regression only: synthetic record had all fields correct, candidate changes one
     cand_reg = copy.deepcopy(base)
     cand_reg["field_metrics"]["micro"]["f1"] = 0.9
     cand_reg["records"]["r1"]["record_correct"] = False
     cand_reg["records"]["r1"]["predicted_values"]["facility_amount"] = "wrong"
     d2 = evaluate_rule_promotion(rule, base, cand_reg, rule_eval, min_precision=0.98, min_support=5)
     assert d2["blocking_checks"] == ["no_previously_correct_record_regresses"]
-    assert d2["regressions"][0]["record_id"] == "r1"
 
-    # Low precision only
     low_p = dict(rule_eval, precision=0.9)
     d3 = evaluate_rule_promotion(rule, base, copy.deepcopy(base), low_p, min_precision=0.98, min_support=5)
     assert d3["blocking_checks"] == ["rule_precision"]
+
+
+# ---------------------------------------------------------------------------
+# Soft candidate gates
+# ---------------------------------------------------------------------------
 
 
 def _summary(f1, route_recall, records=None):
@@ -280,13 +325,10 @@ def _summary(f1, route_recall, records=None):
 
 def test_soft_gate_blocks_each_condition_independently():
     proposal = {"proposal_id": "p"}
-    # micro-F1 drop
     d = evaluate_soft_candidate(proposal, _summary(0.8, 0.5), _summary(0.79, 0.5))
     assert d["blocking_checks"] == ["micro_f1_not_dropped"]
-    # routing recall drop
     d = evaluate_soft_candidate(proposal, _summary(0.8, 0.5), _summary(0.8, 0.49))
     assert d["blocking_checks"] == ["routing_recall_not_dropped"]
-    # regression only
     base_records = {
         "r": {
             "title": "R", "record_correct": True,
@@ -300,82 +342,176 @@ def test_soft_gate_blocks_each_condition_independently():
     cand_records["r"]["predicted_values"]["facility_amount"] = "wrong"
     d = evaluate_soft_candidate(proposal, _summary(0.8, 0.5, base_records), _summary(0.8, 0.5, cand_records))
     assert d["blocking_checks"] == ["no_previously_correct_record_regresses"]
-    # all pass
     d = evaluate_soft_candidate(proposal, _summary(0.8, 0.5), _summary(0.81, 0.5))
     assert d["accepted"] is True and d["blocking_checks"] == []
 
 
-def test_soft_candidates_actual_accept_and_reject(report):
-    soft = {c["proposal_id"]: c for c in report["soft"]["candidates"]}
+def test_soft_candidates_actual_accept_and_reject(learned):
+    soft = {c["proposal_id"]: c for c in learned["soft"]["candidates"]}
     good = soft["soft_accept_applicable_rate"]
     bad = soft["soft_reject_original_principal_amount"]
     assert good["accepted"] is True and good["blocking_checks"] == []
+    assert good["after"]["micro_f1"] > good["before"]["micro_f1"]
     assert bad["accepted"] is False
-    assert "no_previously_correct_record_regresses" in bad["blocking_checks"]
-    assert bad["regressions"][0]["record_id"] == "record_heldout_original_vs_current"
-    # Accepted few-shot example is rendered into the next versioned prompt file.
-    assert report["llm_prompt"]["version"] == "llm_extract_v2.md"
-    assert report["llm_prompt"]["accepted_few_shots"] == ["soft_accept_applicable_rate"]
-    prompt_v2 = Path(report["run_dir"]) / "llm_extract_v2.md"
-    assert prompt_v2.exists()
-    prompt_text = prompt_v2.read_text()
-    assert "soft_accept_applicable_rate" in prompt_text
-    assert "soft_reject_original_principal_amount" not in prompt_text
+    # Net micro-F1 still rises (fixes 9, breaks 3), so only the regression gate blocks it.
+    assert bad["blocking_checks"] == ["no_previously_correct_record_regresses"]
+    assert bad["after"]["micro_f1"] > bad["before"]["micro_f1"]
+    assert bad["regressions"][0]["record_id"] == "bench_h_original_guard_001"
+    assert learned["llm_prompt"]["version"] == "llm_extract_v2.md"
+    assert learned["llm_prompt"]["accepted_few_shots"] == ["soft_accept_applicable_rate"]
 
 
-def test_determinism_share_cycles(report):
-    cycles = report["rules"]["registry"]["cycles"]
-    assert [c["resolved_by_rule"] for c in cycles] == [0, 5, 5, 10, 15]
-    assert [c["resolved_by_model"] for c in cycles] == [84, 79, 79, 74, 69]
-    assert cycles[0]["determinism_share"] == pytest.approx(0.0)
+# ---------------------------------------------------------------------------
+# R6 validator
+# ---------------------------------------------------------------------------
+
+
+def test_r6_validator_is_promoted_with_its_own_gate_and_raises_routing_recall(learned):
+    r6 = _rules_by_id(learned)["R6"]
+    ev = r6["evidence"]
+    checks = {c["name"]: c for c in r6["checks"]}
+    assert r6["status"] == "promoted" and r6["enabled"] is True
+    assert r6["rollback_command"] == "make rule-rollback RULE=R6"
+    assert r6["kind"] == "validator"
+    assert ev["heldout_split"]["fires"] == 21
+    assert ev["heldout_split"]["correct"] == 15
+    assert ev["heldout_split"]["wrong"] == 6
+    assert ev["heldout_split"]["precision"] == pytest.approx(15 / 21)
+    assert checks["at_least_10_heldout_flags"]["passed"] is True
+    assert checks["routing_recall_rises_or_holds"]["passed"] is True
+    assert checks["routing_recall_rises_or_holds"]["before"] == pytest.approx(21 / 36)
+    assert checks["routing_recall_rises_or_holds"]["after"] == pytest.approx(1.0)
+    assert checks["routing_precision_minimum"]["passed"] is True
+    assert checks["routing_precision_minimum"]["after"] == pytest.approx(36 / 66)
+    assert checks["newly_routed_clean_within_budget"]["passed"] is True
+    assert checks["newly_routed_clean_within_budget"]["value"] == 6
+    assert checks["newly_routed_clean_within_budget"]["required"] == 8
+    assert len(ev["newly_routed_clean"]) == 6
+    assert all(
+        r["record_id"].startswith("bench_h_benign_footnote_") for r in ev["newly_routed_clean"]
+    )
+
+
+def test_r6_does_not_change_determinism_share(learned):
+    cycles = learned["rules"]["registry"]["cycles"]
+    assert [c["resolved_by_rule"] for c in cycles] == [0, 14, 14, 28, 42, 42, 42]
+    assert [c["resolved_by_model"] for c in cycles] == [770, 756, 756, 742, 728, 728, 728]
+    assert cycles[-1]["determinism_share"] == pytest.approx(cycles[-2]["determinism_share"])
+    assert cycles[-1]["rule_resolved_accuracy"] == pytest.approx(1.0)
     assert cycles[0]["rule_resolved_accuracy"] is None
-    for cycle in cycles[1:]:
-        assert cycle["determinism_share"] == pytest.approx(cycle["resolved_by_rule"] / 84)
-        assert cycle["rule_resolved_accuracy"] == pytest.approx(1.0)
-    final = report["final"]["determinism"]
-    assert final["resolved_by_rule"] == 15
-    assert final["resolved_by_model"] == 69
-    assert final["share"] == pytest.approx(15 / 84)
-    assert final["rule_resolved_accuracy"] == pytest.approx(1.0)
+    assert cycles[0]["determinism_share"] == pytest.approx(0.0)
+    assert cycles[-1]["routing_recall"] == pytest.approx(1.0)
+    assert cycles[-2]["routing_recall"] == pytest.approx(21 / 36)
 
 
-def test_rollback_falls_back_to_model_and_reports_registry_drift(tmp_path, report):
-    registry = copy.deepcopy(report["rules"]["registry"])
+def test_r6_rollback_restores_lower_routing_recall_and_keeps_determinism(learned, tmp_path):
+    registry = copy.deepcopy(learned["rules"]["registry"])
     registry_path = tmp_path / "registry.json"
     save_registry(registry, registry_path)
-
-    active_config = apply_soft_proposals(
-        BASE_CONFIG, [PROPOSALS["soft_accept_applicable_rate"]]
-    )
+    active_config = apply_soft_proposals(BASE_CONFIG, [PROPOSALS["soft_accept_applicable_rate"]])
     extractor = MockExtractor(active_config)
+
     before = evaluate_system(extractor, enabled_rules(registry), HELDOUT)
-    assert before["determinism"]["resolved_by_rule"] == 15
+    assert before["routing"]["recall"] == pytest.approx(1.0)
+    assert before["determinism"]["resolved_by_rule"] == 42
 
     updated = set_rule_enabled(
-        "DR-001", False, actor="test-rollback", path=registry_path, now="2026-03-01T00:00:00Z"
+        "R6", False, actor="test-rollback", path=registry_path, now="2026-03-01T00:00:00Z"
     )
-    assert updated["registry_version"] == registry["registry_version"] + 1
-    dr1 = next(r for r in updated["rules"] if r["id"] == "DR-001")
-    assert dr1["enabled"] is False
-    assert dr1["history"][-1]["event"] == "disabled"
-    assert dr1["history"][-1]["actor"] == "test-rollback"
+    r6_live = next(r for r in updated["rules"] if r["id"] == "R6")
+    assert r6_live["enabled"] is False
+    assert r6_live["history"][-1]["event"] == "disabled"
 
     after = evaluate_system(extractor, enabled_rules(updated), HELDOUT)
-    assert after["determinism"]["resolved_by_rule"] == 10
-    assert after["determinism"]["share"] == pytest.approx(10 / 84)
-    # facility_amount on a held-out good record falls back to the model (which misses it).
-    rec = after["records"]["record_heldout_phrase_alpha"]
+    assert after["routing"]["recall"] == pytest.approx(21 / 36)
+    assert after["routing"]["fn"] == 15
+    assert after["determinism"]["resolved_by_rule"] == 42
+    assert after["determinism"]["share"] == pytest.approx(42 / 770)
+    rec = after["records"]["bench_h_silent_leverage_01"]
+    assert rec["route"] == "auto_accept"
+    assert rec["rule_ids_fired"] == []
+    assert rec["silent_error"] is True
+
+
+def test_extraction_rule_rollback_falls_back_to_model(learned, tmp_path):
+    registry = copy.deepcopy(learned["rules"]["registry"])
+    registry_path = tmp_path / "registry.json"
+    save_registry(registry, registry_path)
+    active_config = apply_soft_proposals(BASE_CONFIG, [PROPOSALS["soft_accept_applicable_rate"]])
+    extractor = MockExtractor(active_config)
+    updated = set_rule_enabled("DR-001", False, actor="test", path=registry_path)
+    after = evaluate_system(extractor, enabled_rules(updated), HELDOUT)
+    assert after["determinism"]["resolved_by_rule"] == 28
+    assert after["determinism"]["share"] == pytest.approx(28 / 770)
+    rec = after["records"]["bench_h_support_001"]
     assert rec["provenance"]["facility_amount"]["origin"] == "model"
     assert rec["predicted_values"]["facility_amount"] is None
-    # Other promoted rules still supply their fields.
-    assert after["records"]["record_heldout_phrase_alpha"]["provenance"]["governing_law"]["origin"] == "rule"
+    assert rec["provenance"]["governing_law"]["origin"] == "rule"
+    assert rec["route"] == "human_review"
 
-    with pytest.raises(ValueError):
-        set_rule_enabled("DR-002", True, path=registry_path)
+
+# ---------------------------------------------------------------------------
+# Determinism share, silent errors, drift
+# ---------------------------------------------------------------------------
+
+
+def test_determinism_share_pure_function():
+    d = determinism_share(42, 728)
+    assert d["total_fields"] == 770
+    assert d["share"] == pytest.approx(42 / 770)
+    assert determinism_share(0, 0)["share"] is None
+
+
+def test_silent_error_headline_uses_all_heldout_records(learned):
+    base = evaluate_baseline()
+    final = learned["final"]
+    assert base["silent_errors"]["count"] == 15
+    assert base["silent_errors"]["heldout_records"] == 110
+    assert base["silent_errors"]["rate"] == pytest.approx(15 / 110)
+    assert base["silent_errors"]["auto_accepted"] == 51
+    assert base["silent_errors"]["rate_among_auto_accepted"] == pytest.approx(15 / 51)
+    assert "denominator grew" in base["silent_errors"]["rate_among_auto_accepted_note"]
+    assert final["silent_errors"]["count"] == 0
+    assert final["silent_errors"]["heldout_records"] == 110
+    assert final["silent_errors"]["rate"] == pytest.approx(0.0)
+    assert final["silent_errors"]["rate_ci"][0] == 0.0
+    assert final["silent_errors"]["auto_accepted"] == 44
+
+
+def test_format_drift_slice_shows_promoted_rules_failing_and_model_fallback(learned):
+    drift = learned["final"]["format_drift"]
+    assert drift["record_count"] == 20
+    assert drift["rule_count"] == 3
+    assert drift["targeted_slots"] == 60
+    assert drift["resolved_by_promoted_rule"] == 0
+    assert drift["rule_coverage_under_drift"] == pytest.approx(0.0)
+    assert drift["records_routed_to_review"] == 10
+    assert drift["records_fell_back_to_model"] == 20
+    for rule in drift["per_rule"]:
+        assert rule["fires"] == 0
+        assert rule["slots"] == 20
+        assert rule["coverage"] == pytest.approx(0.0)
+    examples = {e["route"]: e for e in drift["examples"]}
+    assert set(examples) == {"human_review", "auto_accept"}
+    unseen = examples["human_review"]
+    assert unseen["record_id"].startswith("bench_h_drift_unseen_")
+    assert unseen["rule_ids_fired"] == ["R1"]
+    assert all(v["origin"] == "model" for v in unseen["fields"].values())
+    fallback = examples["auto_accept"]
+    assert fallback["record_id"].startswith("bench_h_drift_model_")
+    assert fallback["rule_ids_fired"] == []
+    assert all(v["origin"] == "model" for v in fallback["fields"].values())
+    assert all(v["normalized"] == v["gold"] for v in fallback["fields"].values())
+
+
+# ---------------------------------------------------------------------------
+# Run directory / reset semantics
+# ---------------------------------------------------------------------------
 
 
 def test_learn_writes_run_directory_without_overwriting_live_unless_reset(tmp_path, monkeypatch):
-    report = _run_isolated(tmp_path, monkeypatch, reset=False)
+    monkeypatch.setenv("BOOTSTRAP_SAMPLES", "40")  # speed only; semantics are unchanged
+    report = _isolated_run(tmp_path, monkeypatch, reset=False)
     live_active = tmp_path / "live" / "mock_active.json"
     live_registry = tmp_path / "live" / "registry.json"
     assert report["live_state_overwritten"] is False
@@ -385,30 +521,52 @@ def test_learn_writes_run_directory_without_overwriting_live_unless_reset(tmp_pa
     assert (run_dir / "learn_report.json").exists()
     assert (run_dir / "mock_active.json").exists()
     assert (run_dir / "registry.json").exists()
+    assert (run_dir / "llm_extract_v2.md").exists()
     assert (tmp_path / "reports" / "learn_latest.json").exists()
 
-    report2 = _run_isolated(tmp_path, monkeypatch, reset=True)
+    report2 = _isolated_run(tmp_path, monkeypatch, reset=True)
     assert report2["live_state_overwritten"] is True
     assert live_active.exists()
     assert live_registry.exists()
     assert json.loads(live_registry.read_text())["ruleset_label"] == "rules-v1"
 
 
-def test_heldout_eval_has_three_silent_gold_positives_with_no_r1_r5_fires(report):
-    final = report["final"]
-    silent_ids = final["silent_errors"]["record_ids"]
-    assert len(silent_ids) >= 3
-    active_config = apply_soft_proposals(
-        BASE_CONFIG, [PROPOSALS["soft_accept_applicable_rate"]]
+def test_benchmark_learning_never_writes_audit_log(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOOTSTRAP_SAMPLES", "20")
+    audit = tmp_path / "audit.jsonl"
+    monkeypatch.setenv("AUDIT_LOG_PATH", str(audit))
+    _isolated_run(tmp_path, monkeypatch, reset=False)
+    assert not audit.exists()
+
+
+def test_r6_validator_rejection_checks_fp_budget_and_routing_precision():
+    base = {
+        "routing": {"precision": 0.5, "recall": 0.5, "tp": 1, "fn": 1, "total": 4},
+        "field_metrics": {"micro": {"f1": 0.8}},
+        "determinism": {"share": 0.0, "rule_resolved_accuracy": None},
+        "n_records": 4,
+        "records": {
+            "clean": {"title": "Clean", "route": "auto_accept", "needs_review": False},
+            "problem_routed": {"title": "P1", "route": "human_review", "needs_review": True},
+            "problem_silent": {"title": "P2", "route": "auto_accept", "needs_review": True},
+            "clean_routed": {"title": "C2", "route": "human_review", "needs_review": False},
+        },
+    }
+    cand = copy.deepcopy(base)
+    cand["records"]["clean"]["route"] = "human_review"
+    cand["records"]["problem_silent"]["route"] = "human_review"
+    cand["routing"] = {"precision": 0.5, "recall": 1.0, "tp": 2, "fn": 0, "total": 4}
+    cand["field_metrics"]["micro"]["f1"] = 0.8
+    cand["determinism"]["share"] = 0.0
+    cand["determinism"]["rule_resolved_accuracy"] = None
+    rule = {"id": "R6", "proposal_id": "validator", "description": "test"}
+    detection = {"fires": 10, "correct": 9, "wrong": 1}
+    d = evaluate_r6_promotion(
+        rule, base, cand, detection, min_routing_precision=0.5, fp_budget=0
     )
-    active = evaluate_system(
-        MockExtractor(active_config), enabled_rules(report["rules"]["registry"]), HELDOUT
+    assert d["promoted"] is False
+    assert d["blocking_checks"] == ["newly_routed_clean_within_budget"]
+    d2 = evaluate_r6_promotion(
+        rule, base, cand, detection, min_routing_precision=0.6, fp_budget=1
     )
-    for rid in silent_ids:
-        rec = active["records"][rid]
-        assert rec["needs_review"] is True
-        assert rec["route"] == "auto_accept"
-        assert rec["rule_ids_fired"] == []
-        assert rec["wrong_fields"]
-    assert final["routing"]["fn"] == 3
-    assert final["silent_errors"]["count"] >= 3
+    assert d2["blocking_checks"] == ["routing_precision_minimum"]

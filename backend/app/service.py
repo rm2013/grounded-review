@@ -16,10 +16,12 @@ from app.audit import (
 from app.banner import BANNER, RESULTS_LABEL, SYNTHETIC_NOTE
 from app.config import (
     ROOT,
+    benchmark_dir,
     confidence_threshold,
     corrections_path,
-    corrections_runtime_path,
     data_dir,
+    r6_fp_budget,
+    r6_min_routing_precision,
     reports_dir,
     rule_cluster_threshold,
     rule_min_precision,
@@ -30,19 +32,39 @@ from app.eval_runner import evaluate_active, evaluate_baseline, evaluate_system,
 from app.models import ExtractionResult, ReviewDecisionError, ValidationResult
 from app.pipeline import review_decision_from_payload, run_pipeline
 from app.rule_learning import cluster_corrections, load_corrections
-from app.rules import RULES
+from app.rules import RULES, detect_footnote_values
 from app.rules_engine import enabled_rules, load_registry, set_rule_enabled
 
 WALKTHROUGH_QUESTION = "What happens when a financial review is missing a source?"
 NAMED_RECORDS = ["record_complete", "record_missing_source"]
 SPLIT_NOTE = (
-    "Corrections and candidate rules come only from the learning split. "
-    "Every promotion gate and every reported evaluation number uses the held-out split."
+    "Corrections and candidate rules come only from the benchmark learning split through a scripted synthetic "
+    "reviewer. Every promotion gate and every reported evaluation number uses the benchmark held-out split. "
+    "The 40-record walkthrough set is disjoint from the benchmark."
 )
+
+WALKTHROUGH_DATASET = {
+    "name": "walkthrough",
+    "label": "Dataset: 40-record walkthrough set (28 learning + 12 held-out; disjoint from the benchmark)",
+    "records": 40,
+    "learning": 28,
+    "heldout": 12,
+}
+BENCHMARK_DATASET = {
+    "name": "benchmark",
+    "label": "Dataset: 300-record benchmark (190 learning + 110 held-out)",
+    "records": 300,
+    "learning": 190,
+    "heldout": 110,
+}
+
+
+def walkthrough_golden_records() -> list[dict[str, Any]]:
+    return load_golden(dataset="walkthrough")
 
 
 def golden_by_id() -> dict[str, dict[str, Any]]:
-    return {r["record_id"]: r for r in load_golden()}
+    return {r["record_id"]: r for r in walkthrough_golden_records()}
 
 
 def record_document(record: dict[str, Any]) -> str:
@@ -199,6 +221,7 @@ def get_walkthrough() -> dict[str, Any]:
         "synthetic": True,
         "banner": BANNER,
         "results_label": RESULTS_LABEL,
+        "dataset": WALKTHROUGH_DATASET,
         "question": WALKTHROUGH_QUESTION,
         "records": views,
         "outcome_caption": caption,
@@ -212,7 +235,7 @@ def get_walkthrough() -> dict[str, Any]:
 
 
 def get_queue() -> dict[str, Any]:
-    records = load_golden()
+    records = walkthrough_golden_records()
     reviews = read_reviews()
     pending: list[dict[str, Any]] = []
     completed = 0
@@ -239,6 +262,7 @@ def get_queue() -> dict[str, Any]:
     return {
         "synthetic": True,
         "banner": BANNER,
+        "dataset": WALKTHROUGH_DATASET,
         "queue": pending,
         "pending_count": len(pending),
         "completed_count": completed,
@@ -252,45 +276,12 @@ def get_record_detail(record_id: str) -> dict[str, Any]:
         raise KeyError(f"Unknown record: {record_id}")
     view = build_record_view(records[record_id])
     review = read_reviews().get(record_id)
+    view["dataset"] = WALKTHROUGH_DATASET
     view["review"] = review
     view["awaiting_review"] = view["route"] == "human_review" and not (
         review and review.get("status") == "completed"
     )
     return view
-
-
-def _append_runtime_corrections(record_id: str, decision, before: dict, after: dict, timestamp: str) -> None:
-    entries = []
-    for field, fd in decision.field_decisions.items():
-        if fd.action == "accept":
-            continue
-        if before.get(field) == after.get(field):
-            continue
-        entries.append(
-            {
-                "correction_id": f"RT-{timestamp}-{field}",
-                "record_id": record_id,
-                "field": field,
-                "pattern": fd.pattern or "",
-                "before": before.get(field),
-                "after": after.get(field),
-                "reviewer": decision.reviewer,
-                "created_at": timestamp,
-                "synthetic": True,
-            }
-        )
-    if not entries:
-        return
-    path = corrections_runtime_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        existing = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(existing, list):
-            existing = []
-    except (FileNotFoundError, json.JSONDecodeError):
-        existing = []
-    existing.extend(entries)
-    path.write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -312,6 +303,15 @@ def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     if current["route"] != "human_review":
         raise ReviewDecisionError(
             f"Record {record_id} is not awaiting human review (route: {current['route']})"
+        )
+    # Review form rule: every field flagged by a deterministic rule needs an
+    # explicit decision. Non-flagged fields may be omitted and default to accept.
+    field_rule_ids = current["validation"].get("field_rule_ids", {})
+    flagged = {field for field, ids in field_rule_ids.items() if ids}
+    missing_explicit = [field for field in FIELDS if field in flagged and field not in decision.field_decisions]
+    if missing_explicit:
+        raise ReviewDecisionError(
+            "Explicit decisions are required for flagged field(s): " + ", ".join(missing_explicit)
         )
     timestamp = utc_now_iso()
     try:
@@ -346,13 +346,9 @@ def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         "audit_entry": entry,
     }
     save_review(record_id, review)
-    _append_runtime_corrections(
-        record_id,
-        decision,
-        review["before_values"] or {},
-        review["after_values"] or {},
-        timestamp,
-    )
+    # Live corrections deliberately go to the audit log only. They never feed
+    # rule clustering or promotion; only the scripted synthetic reviewer on the
+    # benchmark learning split does that.
     return {"review": review, "audit_entry": entry}
 
 
@@ -368,6 +364,7 @@ def get_audit_log(limit: int | None = None) -> dict[str, Any]:
     return {
         "synthetic": True,
         "banner": BANNER,
+        "dataset": WALKTHROUGH_DATASET,
         "entries": list(reversed(entries)),
         "count": len(entries),
     }
@@ -472,13 +469,19 @@ def get_rules_view() -> dict[str, Any]:
     active = evaluate_active()
     cycles = (reproducible or live).get("cycles", [])
     clusters = cluster_corrections(load_corrections(), rule_cluster_threshold())
+    checksum = (benchmark_dir() / "CHECKSUM").read_text(encoding="utf-8").strip() if (benchmark_dir() / "CHECKSUM").exists() else None
     return {
         "synthetic": True,
         "banner": BANNER,
         "results_label": RESULTS_LABEL,
+        "dataset": BENCHMARK_DATASET,
+        "dataset_label": BENCHMARK_DATASET["label"],
+        "benchmark_checksum": checksum,
         "cluster_threshold": rule_cluster_threshold(),
         "min_rule_precision": rule_min_precision(),
         "min_rule_support": rule_min_support(),
+        "r6_min_routing_precision": r6_min_routing_precision(),
+        "r6_fp_budget": r6_fp_budget(),
         "live_registry_version": live.get("registry_version", 0),
         "live_ruleset_label": live.get("ruleset_label", "rules-v0"),
         "rules": rules,
@@ -539,7 +542,12 @@ def _pr_curve(extractor: Any, rules: list[dict[str, Any]], records: list[dict[st
     points = []
     for threshold in thresholds:
         summary = evaluate_system(
-            extractor, rules, records, split_label="held-out", threshold=threshold
+            extractor,
+            rules,
+            records,
+            split_label="held-out",
+            threshold=threshold,
+            include_intervals=False,
         )
         routing = summary["routing"]
         points.append(
@@ -581,23 +589,71 @@ def get_eval_view() -> dict[str, Any]:
 
     base_extractor = MockExtractor.baseline()
     active_extractor = MockExtractor.active()
-    active_rules = enabled_rules(load_registry())
+    live_registry = load_registry()
+    active_rules = enabled_rules(live_registry)
     baseline_curve = _pr_curve(base_extractor, [], records)
     active_curve = _pr_curve(active_extractor, active_rules, records)
+
+    r6_live = any(r.get("id") == "R6" for r in active_rules)
+    r6_effect: dict[str, Any] = {"enabled_live": r6_live}
+    if r6_live:
+        rules_without_r6 = [r for r in active_rules if r.get("id") != "R6"]
+        without_r6 = evaluate_system(
+            active_extractor,
+            rules_without_r6,
+            records,
+            include_intervals=False,
+        )
+        detections = {
+            rec["record_id"]: detect_footnote_values(record_document(rec)) for rec in records
+        }
+        flagged = [rid for rid, det in detections.items() if det]
+        correct_flags = [
+            rid for rid in flagged if next(r for r in records if r["record_id"] == rid)["needs_review"]
+        ]
+        newly_clean = [
+            rid
+            for rid in flagged
+            if after["records"][rid]["route"] == "human_review"
+            and without_r6["records"][rid]["route"] == "auto_accept"
+            and not after["records"][rid]["needs_review"]
+        ]
+        r6_effect.update(
+            {
+                "heldout_flags": len(flagged),
+                "correct_flags": len(correct_flags),
+                "false_positive_flags": len(flagged) - len(correct_flags),
+                "routing_recall_without_r6": without_r6["routing"]["recall"],
+                "routing_recall_with_r6": after["routing"]["recall"],
+                "routing_precision_without_r6": without_r6["routing"]["precision"],
+                "routing_precision_with_r6": after["routing"]["precision"],
+                "newly_routed_clean": len(newly_clean),
+                "newly_routed_clean_ids": newly_clean,
+            }
+        )
     return {
         "synthetic": True,
         "banner": BANNER,
         "results_label": RESULTS_LABEL,
         "synthetic_note": SYNTHETIC_NOTE,
         "split_note": SPLIT_NOTE,
+        "dataset": BENCHMARK_DATASET,
+        "dataset_label": BENCHMARK_DATASET["label"],
         "evaluation_split": {
             "name": "held-out",
             "count": len(records),
             "field_slots": len(records) * len(FIELDS),
         },
         "threshold": confidence_threshold(),
+        "interval_note": (
+            "Wilson 95% intervals are used for pooled record-level proportions (routing precision, recall and "
+            "accuracy; silent-error and rule-coverage rates). Seeded record-level bootstrap 95% intervals "
+            f"(1,000 resamples, seed {20260214}) are used for field-level P/R/F1, macro averages, routing F1/F2, "
+            "determinism share and rule-resolved accuracy."
+        ),
         "before": before,
         "after": after,
+        "r6_effect": r6_effect,
         "pr_curves": {
             "baseline": baseline_curve,
             "after": active_curve,

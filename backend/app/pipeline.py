@@ -54,6 +54,7 @@ class PipelineState(TypedDict, total=False):
     skip_routing_event: bool
     system_generated: bool
     clock: str | None
+    enable_r6: bool | None
 
 
 def _extract_fields(extraction: ExtractionResult) -> dict[str, str | None]:
@@ -86,10 +87,27 @@ def extract_node(state: PipelineState) -> dict[str, Any]:
     return {"extraction": extraction.model_dump()}
 
 
+def r6_enabled_in_rules(rules: list[dict[str, Any]] | None) -> bool:
+    return any(
+        r.get("id") == "R6"
+        and r.get("status") == "promoted"
+        and bool(r.get("enabled", True))
+        for r in (rules or [])
+    )
+
+
 def validate_node(state: PipelineState) -> dict[str, Any]:
     extraction = ExtractionResult.model_validate(state["extraction"])
     threshold = float(state.get("threshold", confidence_threshold()))
-    validation = validate_extraction(state["document"], extraction, threshold=threshold)
+    if state.get("enable_r6") is not None:
+        include_r6 = bool(state["enable_r6"])
+    elif "rules" in state:
+        include_r6 = r6_enabled_in_rules(state.get("rules") or [])
+    else:
+        include_r6 = r6_enabled_in_rules(enabled_rules(load_registry()))
+    validation = validate_extraction(
+        state["document"], extraction, threshold=threshold, include_r6=include_r6
+    )
     return {"validation": validation.model_dump()}
 
 
@@ -292,6 +310,7 @@ def run_pipeline(
     system_generated: bool = False,
     clock: str | None = None,
     threshold: float | None = None,
+    enable_r6: bool | None = None,
 ) -> dict[str, Any]:
     state: dict[str, Any] = {
         "record_id": record_id,
@@ -305,6 +324,8 @@ def run_pipeline(
         "system_generated": system_generated,
         "clock": clock,
     }
+    if enable_r6 is not None:
+        state["enable_r6"] = enable_r6
     if rules is not _UNSET:
         state["rules"] = rules
     if reviewer_decision is not None:

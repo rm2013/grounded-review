@@ -18,6 +18,8 @@ from app.config import (
     mock_active_path,
     mock_baseline_path,
     prompts_dir,
+    r6_fp_budget,
+    r6_min_routing_precision,
     reports_dir,
     rule_cluster_threshold,
     rule_min_precision,
@@ -31,12 +33,15 @@ from app.rule_learning import (
     apply_llm_few_shots,
     apply_soft_proposals,
     cluster_corrections,
+    evaluate_r6_detection,
+    evaluate_r6_promotion,
     evaluate_rule,
     evaluate_rule_promotion,
     evaluate_soft_candidate,
     generate_candidate_rule,
     load_corrections,
     load_soft_proposals,
+    make_r6_rule,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,6 +57,7 @@ def _compact(summary: dict[str, Any]) -> dict[str, Any]:
         "never_route_baseline": summary["never_route_baseline"],
         "silent_errors": summary["silent_errors"],
         "determinism": summary["determinism"],
+        "format_drift": summary.get("format_drift"),
     }
 
 
@@ -144,13 +150,17 @@ def run_learning(
             "candidate_id": None,
             "decision": "baseline",
             "micro_f1": current_summary["field_metrics"]["micro"]["f1"],
+            "micro_f1_ci": current_summary["field_metrics"]["micro"].get("f1_ci"),
             "routing_recall": current_summary["routing"]["recall"],
+            "routing_recall_ci": current_summary["routing"].get("recall_ci"),
             "resolved_by_rule": current_summary["determinism"]["resolved_by_rule"],
             "resolved_by_model": current_summary["determinism"]["resolved_by_model"],
             "total_fields": current_summary["determinism"]["total_fields"],
             "determinism_share": current_summary["determinism"]["share"],
+            "determinism_share_ci": current_summary["determinism"].get("share_ci"),
             "determinism_percentage": current_summary["determinism"]["percentage"],
             "rule_resolved_accuracy": current_summary["determinism"]["rule_resolved_accuracy"],
+            "rule_resolved_accuracy_ci": current_summary["determinism"].get("rule_resolved_accuracy_ci"),
         }
     ]
 
@@ -213,15 +223,86 @@ def run_learning(
                 "candidate_id": rule_record["id"],
                 "decision": rule_record["decision"],
                 "micro_f1": current_summary["field_metrics"]["micro"]["f1"],
+                "micro_f1_ci": current_summary["field_metrics"]["micro"].get("f1_ci"),
                 "routing_recall": current_summary["routing"]["recall"],
+                "routing_recall_ci": current_summary["routing"].get("recall_ci"),
                 "resolved_by_rule": current_summary["determinism"]["resolved_by_rule"],
                 "resolved_by_model": current_summary["determinism"]["resolved_by_model"],
                 "total_fields": current_summary["determinism"]["total_fields"],
                 "determinism_share": current_summary["determinism"]["share"],
+                "determinism_share_ci": current_summary["determinism"].get("share_ci"),
                 "determinism_percentage": current_summary["determinism"]["percentage"],
                 "rule_resolved_accuracy": current_summary["determinism"]["rule_resolved_accuracy"],
+                "rule_resolved_accuracy_ci": current_summary["determinism"].get("rule_resolved_accuracy_ci"),
             }
         )
+
+    # ----- R6 validator candidate: footnote-modified values -----------------
+    r6_rule = make_r6_rule()
+    r6_learning_eval = evaluate_r6_detection(learning)
+    r6_heldout_eval = evaluate_r6_detection(heldout)
+    r6_eval_rule = dict(r6_rule, status="promoted", enabled=True)
+    r6_candidate_summary = evaluate_system(
+        mock_after_soft, promoted_rules + [r6_eval_rule], heldout
+    )
+    r6_promotion = evaluate_r6_promotion(
+        r6_rule,
+        current_summary,
+        r6_candidate_summary,
+        r6_heldout_eval,
+        min_routing_precision=r6_min_routing_precision(),
+        fp_budget=r6_fp_budget(),
+        learning_eval=r6_learning_eval,
+    )
+    r6_record = json.loads(json.dumps(r6_rule))
+    r6_record["status"] = "promoted" if r6_promotion["promoted"] else "rejected"
+    r6_record["enabled"] = bool(r6_promotion["promoted"])
+    r6_record["decision"] = r6_promotion["decision"]
+    r6_record["decision_reason"] = r6_promotion["reason"]
+    r6_record["blocking_checks"] = r6_promotion["blocking_checks"]
+    r6_record["checks"] = r6_promotion["checks"]
+    r6_record["rollback_command"] = "make rule-rollback RULE=R6"
+    r6_record["evidence"] = {
+        "learning_split": r6_learning_eval,
+        "heldout_split": r6_heldout_eval,
+        "regressions": r6_promotion["regressions"],
+        "newly_routed_clean": r6_promotion["newly_routed_clean"],
+        "before": r6_promotion["before"],
+        "after": r6_promotion["after"],
+    }
+    r6_record["evaluated_at"] = timestamp
+    r6_record["history"] = [
+        {
+            "event": "promoted" if r6_promotion["promoted"] else "rejected",
+            "at": timestamp,
+            "registry_version": 1,
+        }
+    ]
+    registry_rules.append(r6_record)
+    rule_decisions.append(r6_record)
+    if r6_promotion["promoted"]:
+        promoted_rules.append(r6_record)
+        current_summary = r6_candidate_summary
+    cycles.append(
+        {
+            "cycle": len(cycles),
+            "label": f"R6 {r6_record['decision']} (validator)",
+            "candidate_id": "R6",
+            "decision": r6_record["decision"],
+            "micro_f1": current_summary["field_metrics"]["micro"]["f1"],
+            "micro_f1_ci": current_summary["field_metrics"]["micro"].get("f1_ci"),
+            "routing_recall": current_summary["routing"]["recall"],
+            "routing_recall_ci": current_summary["routing"].get("recall_ci"),
+            "resolved_by_rule": current_summary["determinism"]["resolved_by_rule"],
+            "resolved_by_model": current_summary["determinism"]["resolved_by_model"],
+            "total_fields": current_summary["determinism"]["total_fields"],
+            "determinism_share": current_summary["determinism"]["share"],
+            "determinism_share_ci": current_summary["determinism"].get("share_ci"),
+            "determinism_percentage": current_summary["determinism"]["percentage"],
+            "rule_resolved_accuracy": current_summary["determinism"]["rule_resolved_accuracy"],
+            "rule_resolved_accuracy_ci": current_summary["determinism"].get("rule_resolved_accuracy_ci"),
+        }
+    )
 
     registry = {
         "registry_version": 1,
@@ -230,6 +311,8 @@ def run_learning(
         "cluster_threshold": threshold,
         "min_rule_precision": min_precision,
         "min_rule_support": min_support,
+        "r6_min_routing_precision": r6_min_routing_precision(),
+        "r6_fp_budget": r6_fp_budget(),
         "evaluation_split": "heldout",
         "rules": registry_rules,
         "cycles": cycles,
@@ -257,11 +340,21 @@ def run_learning(
         "results_label": RESULTS_LABEL,
         "generated_at": timestamp,
         "extractor": "mock",
+        "dataset": "benchmark",
+        "dataset_note": (
+            "All gates and reported numbers use the 300-record benchmark held-out split. "
+            "The 40-record walkthrough set is disjoint and never feeds corrections or promotion."
+        ),
         "learning_split": {"count": len(learning), "record_ids": [r["record_id"] for r in learning]},
         "heldout_split": {"count": len(heldout), "record_ids": [r["record_id"] for r in heldout]},
         "cluster_threshold": threshold,
         "min_rule_precision": min_precision,
         "min_rule_support": min_support,
+        "r6_gate": {
+            "min_heldout_flags": 10,
+            "min_routing_precision": r6_min_routing_precision(),
+            "false_positive_budget": r6_fp_budget(),
+        },
         "confidence_threshold": 0.80,
         "baseline": _compact(baseline_summary),
         "soft": {

@@ -1,6 +1,7 @@
 {
   "synthetic": true,
   "banner": "SYNTHETIC DEMO - NOT REAL DATA",
+  "dataset": "walkthrough",
   "seed": 20260214,
   "seed_clock": "2026-02-14T09:00:00Z",
   "named_records": [

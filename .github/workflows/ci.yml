@@ -24,14 +24,14 @@ jobs:
       - name: Install dependencies (offline mock mode, no API keys)
         run: make setup
 
-      - name: Regenerate synthetic data and runtime baseline
-        run: make seed-data
+      - name: Detect benchmark generator drift (committed files and SHA256SUMS)
+        run: make check-data
 
       - name: Run tests
         run: make test
 
-      - name: Run learning loop (writes run directory; live state unchanged)
-        run: make learn
+      - name: Run learning loop and apply accepted changes to live state
+        run: make learn RESET=1
 
       - name: Run held-out evaluation
         run: make eval

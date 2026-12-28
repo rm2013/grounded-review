@@ -22,6 +22,26 @@ export function pct(value, digits = 2) {
   return `${(Number(value) * 100).toFixed(digits)}%`;
 }
 
+export function fmtCI(value, ci, digits = 4) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return 'undefined';
+  }
+  if (!ci || ci.length !== 2 || ci[0] === null || ci[1] === null) {
+    return `${Number(value).toFixed(digits)} [n/a]`;
+  }
+  return `${Number(value).toFixed(digits)} [${Number(ci[0]).toFixed(digits)}, ${Number(ci[1]).toFixed(digits)}]`;
+}
+
+export function pctCI(value, ci, digits = 2) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return 'undefined';
+  }
+  if (!ci || ci.length !== 2 || ci[0] === null || ci[1] === null) {
+    return `${(Number(value) * 100).toFixed(digits)}% [n/a]`;
+  }
+  return `${(Number(value) * 100).toFixed(digits)}% [${(Number(ci[0]) * 100).toFixed(digits)}%, ${(Number(ci[1]) * 100).toFixed(digits)}%]`;
+}
+
 export function delta(before, after, digits = 4) {
   if (before === null || before === undefined || after === null || after === undefined) {
     return 'undefined';
@@ -78,6 +98,7 @@ export function ruleShort(ruleId) {
     R3: 'No conflicting duplicates',
     R4: 'Confidence threshold',
     R5: 'Currency/date normalize',
+    R6: 'Footnote-modified value',
   };
   return names[ruleId] || ruleId;
 }

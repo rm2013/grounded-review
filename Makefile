@@ -4,7 +4,7 @@ VENV := .venv
 PY := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
 
-.PHONY: setup seed-data run frontend-build test eval learn rule-rollback dev-frontend
+.PHONY: setup seed-data check-data run frontend-build test eval learn rule-rollback dev-frontend
 
 $(VENV)/bin/python:
 	$(PYTHON) -m venv $(VENV)
@@ -18,6 +18,10 @@ setup: $(VENV)/bin/python
 
 seed-data:
 	$(PY) scripts/seed_data.py
+
+# Regenerate the benchmark in memory and compare against committed files and SHA256SUMS.
+check-data:
+	$(PY) scripts/seed_data.py --check
 
 frontend-build:
 	@cd frontend && npm run build

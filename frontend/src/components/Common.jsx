@@ -3,6 +3,7 @@ import {
   STATUS_LABEL,
   displayTimestamp,
   fmt,
+  fmtCI,
   ruleShort,
   short,
 } from '../format.js';
@@ -255,7 +256,8 @@ export function RuleDecisionList({ candidates, emptyLabel = 'No candidates yet.'
             {rm ? (
               <div className="decision-metrics">
                 Held-out fires <strong>{rm.fires}</strong> · correct <strong>{rm.correct}</strong> · precision{' '}
-                <strong>{fmt(rm.precision)}</strong> · coverage <strong>{fmt(rm.coverage)}</strong>
+                <strong>{fmtCI(rm.precision, rm.precision_ci)}</strong> · coverage{' '}
+                <strong>{fmtCI(rm.coverage, rm.coverage_ci)}</strong>
                 {rule.evidence.learning_split ? (
                   <>
                     {' '}· learning-set fires <strong>{rule.evidence.learning_split.fires}</strong>, correct{' '}
@@ -266,10 +268,19 @@ export function RuleDecisionList({ candidates, emptyLabel = 'No candidates yet.'
             ) : null}
             {rule.before && rule.after && !rule.evidence ? (
               <div className="decision-metrics">
-                Micro-F1 <strong>{fmt(rule.before.micro_f1)}</strong> →{' '}
-                <strong>{fmt(rule.after.micro_f1)}</strong> · routing recall{' '}
-                <strong>{fmt(rule.before.routing_recall)}</strong> →{' '}
-                <strong>{fmt(rule.after.routing_recall)}</strong>
+                Micro-F1{' '}
+                <strong>{fmtCI(rule.before.micro_f1, rule.before.micro_f1_ci)}</strong> →{' '}
+                <strong>{fmtCI(rule.after.micro_f1, rule.after.micro_f1_ci)}</strong> · routing recall{' '}
+                <strong>{fmtCI(rule.before.routing_recall, rule.before.routing_recall_ci)}</strong> →{' '}
+                <strong>{fmtCI(rule.after.routing_recall, rule.after.routing_recall_ci)}</strong>
+              </div>
+            ) : null}
+            {rule.before && rule.after && rule.evidence ? (
+              <div className="decision-metrics">
+                Micro-F1 <strong>{fmtCI(rule.before.micro_f1, rule.before.micro_f1_ci)}</strong> →{' '}
+                <strong>{fmtCI(rule.after.micro_f1, rule.after.micro_f1_ci)}</strong> · routing recall{' '}
+                <strong>{fmtCI(rule.before.routing_recall, rule.before.routing_recall_ci)}</strong> →{' '}
+                <strong>{fmtCI(rule.after.routing_recall, rule.after.routing_recall_ci)}</strong>
               </div>
             ) : null}
             <div className="decision-reason">{rule.reason || rule.decision_reason}</div>

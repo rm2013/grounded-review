@@ -13,10 +13,12 @@ from pathlib import Path
 from typing import Any
 
 from app.config import (
+    benchmark_golden_path,
     confidence_threshold,
     corrections_path,
-    golden_path,
     proposals_path,
+    r6_fp_budget,
+    r6_min_routing_precision,
     rule_cluster_threshold,
     rule_min_precision,
     rule_min_support,
@@ -25,6 +27,7 @@ from app.core import FIELDS, NormalizationError, normalize_field
 from app.metrics import format_metric, safe_div
 from app.models import ExtractionResult
 from app.pipeline import run_pipeline
+from app.rules import RULE_BY_ID, detect_footnote_values
 
 
 def _json(path: Path) -> dict[str, Any]:
@@ -32,7 +35,7 @@ def _json(path: Path) -> dict[str, Any]:
 
 
 def load_golden_data() -> dict[str, Any]:
-    return _json(golden_path())
+    return _json(benchmark_golden_path())
 
 
 def load_corrections() -> list[dict[str, Any]]:
@@ -226,14 +229,18 @@ def evaluate_soft_candidate(
         "reason": reason,
         "before": {
             "micro_f1": base_f1,
+            "micro_f1_ci": base_summary["field_metrics"]["micro"].get("f1_ci"),
             "routing_recall": base_recall,
+            "routing_recall_ci": base_summary["routing"].get("recall_ci"),
             "micro_precision": base_summary["field_metrics"]["micro"]["precision"],
             "micro_recall": base_summary["field_metrics"]["micro"]["recall"],
             "determinism_share": base_summary["determinism"]["share"],
         },
         "after": {
             "micro_f1": cand_f1,
+            "micro_f1_ci": cand_summary["field_metrics"]["micro"].get("f1_ci"),
             "routing_recall": cand_recall,
+            "routing_recall_ci": cand_summary["routing"].get("recall_ci"),
             "micro_precision": cand_summary["field_metrics"]["micro"]["precision"],
             "micro_recall": cand_summary["field_metrics"]["micro"]["recall"],
             "determinism_share": cand_summary["determinism"]["share"],
@@ -293,6 +300,10 @@ _FIELD_REGEX_TEMPLATES: dict[str, str] = {
         r"\s+(?:the State of\s+)?(?P<value>[A-Z][A-Za-z ]+?)(?=\.|,|;|\n|$)"
     ),
     "interest_rate_margin": r"\s*(?::|\|)\s*(?P<value>\d+(?:\.\d+)?\s*%)",
+    "maturity_date": (
+        r"\s*(?::|\|)\s*(?P<value>\d{4}-\d{2}-\d{2}|[A-Za-z]+\s+\d{1,2},\s+\d{4}|"
+        r"\d{1,2}\s+[A-Za-z]+\s+\d{4}|\d{1,2}/\d{1,2}/\d{4})"
+    ),
     "financial_covenant_leverage_max": (
         r"(?:\s*(?::|\|)\s*|\s+(?:is|of)\s+|\s+)"
         r"(?P<value>\d+(?:\.\d+)?\s*(?:x|:1\.00|to 1\.00))"
@@ -304,6 +315,7 @@ _FIELD_DESCRIPTIONS: dict[str, str] = {
     "facility_amount": 'Read facility_amount from the currency amount after "{phrase}".',
     "governing_law": 'Read governing_law from the prose phrase "{phrase}".',
     "interest_rate_margin": 'Read interest_rate_margin from the percentage after "{phrase}".',
+    "maturity_date": 'Read maturity_date from the date after "{phrase}".',
     "financial_covenant_leverage_max": 'Read financial_covenant_leverage_max from the ratio after "{phrase}".',
     "currency": 'Read currency from the token after "{phrase}".',
 }
@@ -439,6 +451,8 @@ def evaluate_rule(
         )
     precision = safe_div(correct, fires)
     coverage = safe_div(correct, gold_positives)
+    from app.metrics import wilson_interval
+
     return {
         "rule_id": rule["id"],
         "field": field,
@@ -447,7 +461,9 @@ def evaluate_rule(
         "wrong": fires - correct,
         "gold_positives": gold_positives,
         "precision": precision,
+        "precision_ci": wilson_interval(correct, fires),
         "coverage": coverage,
+        "coverage_ci": wilson_interval(correct, gold_positives),
         "evidence": evidence,
     }
 
@@ -472,6 +488,7 @@ def evaluate_rule_promotion(
     cand_recall = cand_summary["routing"]["recall"]
     base_f1 = base_summary["field_metrics"]["micro"]["f1"]
     cand_f1 = cand_summary["field_metrics"]["micro"]["f1"]
+    positive_records = int(base_summary["routing"].get("tp", 0)) + int(base_summary["routing"].get("fn", 0))
     regressions = find_regressions(base_summary, cand_summary)
 
     precision_ok = rule_precision is not None and rule_precision >= min_precision - 1e-12
@@ -486,18 +503,20 @@ def evaluate_rule_promotion(
             "passed": precision_ok,
             "value": rule_precision,
             "required": min_precision,
+            "sample_size": fires,
             "detail": (
-                f"rule precision {format_metric(rule_precision)} "
-                f"(required >= {min_precision:.2f}); fires={fires}, correct={rule_eval.get('correct', 0)}"
+                f"rule precision {format_metric(rule_precision)} on n={fires} fires "
+                f"(required >= {min_precision:.2f}); correct={rule_eval.get('correct', 0)}"
             ),
         },
         {
-            "name": "min_support",
-            "label": f"At least {min_support} held-out fires",
+            "name": "insufficient_support",
+            "label": f"Support >= {min_support} held-out fires",
             "passed": support_ok,
             "value": fires,
             "required": min_support,
-            "detail": f"fires={fires} (required >= {min_support})",
+            "sample_size": fires,
+            "detail": f"insufficient support: fires={fires} on held-out (required >= {min_support})",
         },
         {
             "name": "routing_recall_not_dropped",
@@ -505,8 +524,10 @@ def evaluate_rule_promotion(
             "passed": recall_ok,
             "before": base_recall,
             "after": cand_recall,
+            "sample_size": positive_records,
             "detail": (
-                f"routing recall {format_metric(base_recall)} -> {format_metric(cand_recall)}"
+                f"routing recall {format_metric(base_recall)} -> {format_metric(cand_recall)} "
+                f"on n={positive_records} gold-positive records"
             ),
         },
         {
@@ -514,8 +535,9 @@ def evaluate_rule_promotion(
             "label": "No previously correct record regresses",
             "passed": regression_ok,
             "regressions": [r["record_id"] for r in regressions],
+            "sample_size": int(base_summary.get("n_records", 0)),
             "detail": (
-                "no previously correct record regresses"
+                f"no previously correct record regresses (checked n={int(base_summary.get('n_records', 0))})"
                 if regression_ok
                 else "would regress previously-correct record(s): "
                 + "; ".join(f"{r['record_id']} ({r['summary']})" for r in regressions)
@@ -530,8 +552,16 @@ def evaluate_rule_promotion(
             f">= {min_support}; routing recall did not drop; no previously-correct record regressed."
         )
     else:
+        human = {
+            "rule_precision": "rule precision below minimum",
+            "insufficient_support": "insufficient support",
+            "routing_recall_not_dropped": "routing recall drop",
+            "no_previously_correct_record_regresses": "previously-correct record regression",
+        }
         reason = (
-            f"REJECTED: blocked by {', '.join(blocking)}. "
+            "REJECTED: "
+            + "; ".join(human.get(name, name) for name in blocking)
+            + ". "
             + " | ".join(c["detail"] for c in checks if not c["passed"])
         )
     return {
@@ -550,14 +580,243 @@ def evaluate_rule_promotion(
         "learning_evidence": learning_eval,
         "before": {
             "micro_f1": base_f1,
+            "micro_f1_ci": base_summary["field_metrics"]["micro"].get("f1_ci"),
             "routing_recall": base_recall,
+            "routing_recall_ci": base_summary["routing"].get("recall_ci"),
+            "routing_precision": base_summary["routing"].get("precision"),
+            "routing_precision_ci": base_summary["routing"].get("precision_ci"),
             "determinism_share": base_summary["determinism"]["share"],
+            "determinism_share_ci": base_summary["determinism"].get("share_ci"),
             "rule_resolved_accuracy": base_summary["determinism"]["rule_resolved_accuracy"],
+            "rule_resolved_accuracy_ci": base_summary["determinism"].get("rule_resolved_accuracy_ci"),
         },
         "after": {
             "micro_f1": cand_f1,
+            "micro_f1_ci": cand_summary["field_metrics"]["micro"].get("f1_ci"),
             "routing_recall": cand_recall,
+            "routing_recall_ci": cand_summary["routing"].get("recall_ci"),
+            "routing_precision": cand_summary["routing"].get("precision"),
+            "routing_precision_ci": cand_summary["routing"].get("precision_ci"),
             "determinism_share": cand_summary["determinism"]["share"],
+            "determinism_share_ci": cand_summary["determinism"].get("share_ci"),
             "rule_resolved_accuracy": cand_summary["determinism"]["rule_resolved_accuracy"],
+            "rule_resolved_accuracy_ci": cand_summary["determinism"].get("rule_resolved_accuracy_ci"),
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# R6 validator candidate (footnote-modified values)
+# ---------------------------------------------------------------------------
+
+
+def make_r6_rule() -> dict[str, Any]:
+    """Build the deterministic routing-validator candidate R6."""
+    return {
+        "id": "R6",
+        "version": 1,
+        "kind": "validator",
+        "validator": "footnote_modified_value",
+        "field": None,
+        "proposal_id": "validator_footnote_modified_value",
+        "description": RULE_BY_ID["R6"].description,
+        "origin": {
+            "source": "review-fix candidate",
+            "pattern": "Footnote N with a numeric value or modification wording",
+            "cluster_count": None,
+            "correction_ids": [],
+        },
+        "status": "candidate",
+        "enabled": False,
+        "rollback_command": "make rule-rollback RULE=R6",
+    }
+
+
+def evaluate_r6_detection(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Evaluate R6's document detector against golden needs_review labels."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    fires = 0
+    correct = 0
+    gold_positives = 0
+    evidence: list[dict[str, Any]] = []
+    for record in records:
+        gold_positive = bool(record.get("needs_review"))
+        if gold_positive:
+            gold_positives += 1
+        document = (root / record["document"]).read_text(encoding="utf-8")
+        detections = detect_footnote_values(document)
+        if not detections:
+            continue
+        fires += 1
+        is_correct = gold_positive
+        if is_correct:
+            correct += 1
+        evidence.append(
+            {
+                "record_id": record["record_id"],
+                "split": record.get("split"),
+                "slice": record.get("slice", "standard"),
+                "detected": True,
+                "correct": is_correct,
+                "gold_needs_review": gold_positive,
+                "footnote_count": len(detections),
+                "footnotes": [d["footnote"] for d in detections],
+            }
+        )
+    from app.metrics import wilson_interval
+
+    return {
+        "rule_id": "R6",
+        "field": None,
+        "fires": fires,
+        "correct": correct,
+        "wrong": fires - correct,
+        "gold_positives": gold_positives,
+        "precision": safe_div(correct, fires),
+        "precision_ci": wilson_interval(correct, fires),
+        "coverage": safe_div(correct, gold_positives),
+        "coverage_ci": wilson_interval(correct, gold_positives),
+        "evidence": evidence,
+    }
+
+
+def evaluate_r6_promotion(
+    rule: dict[str, Any],
+    base_summary: dict[str, Any],
+    cand_summary: dict[str, Any],
+    detection: dict[str, Any],
+    *,
+    min_routing_precision: float | None = None,
+    fp_budget: int | None = None,
+    learning_eval: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """R6 gate: detection volume, recall, routing precision and FP budget.
+
+    R6 does not supply field values, so it never changes determinism share.
+    """
+    min_routing_precision = (
+        r6_min_routing_precision() if min_routing_precision is None else float(min_routing_precision)
+    )
+    fp_budget = r6_fp_budget() if fp_budget is None else int(fp_budget)
+    fires = int(detection.get("fires", 0))
+    base_recall = base_summary["routing"]["recall"]
+    cand_recall = cand_summary["routing"]["recall"]
+    base_precision = base_summary["routing"]["precision"]
+    cand_precision = cand_summary["routing"]["precision"]
+    positive_records = int(base_summary["routing"].get("tp", 0)) + int(base_summary["routing"].get("fn", 0))
+    newly_routed_clean: list[dict[str, Any]] = []
+    for rid, before_rec in base_summary.get("records", {}).items():
+        after_rec = cand_summary.get("records", {}).get(rid, {})
+        if (
+            before_rec.get("route") == "auto_accept"
+            and before_rec.get("needs_review") is False
+            and after_rec.get("route") == "human_review"
+        ):
+            newly_routed_clean.append(
+                {
+                    "record_id": rid,
+                    "title": before_rec.get("title"),
+                    "summary": "clean auto-accepted record newly routed to human review",
+                }
+            )
+
+    checks = [
+        {
+            "name": "at_least_10_heldout_flags",
+            "label": "At least 10 held-out flags",
+            "passed": fires >= 10,
+            "value": fires,
+            "required": 10,
+            "sample_size": fires,
+            "detail": f"flags={fires} on held-out (required >= 10); correct={detection.get('correct', 0)}, false positives={detection.get('wrong', 0)}",
+        },
+        {
+            "name": "routing_recall_rises_or_holds",
+            "label": "Routing recall rises or holds",
+            "passed": _not_dropped(base_recall, cand_recall),
+            "before": base_recall,
+            "after": cand_recall,
+            "sample_size": positive_records,
+            "detail": f"routing recall {format_metric(base_recall)} -> {format_metric(cand_recall)} on n={positive_records} gold-positive records",
+        },
+        {
+            "name": "routing_precision_minimum",
+            "label": f"Routing precision >= {min_routing_precision:.2f}",
+            "passed": cand_precision is not None and cand_precision >= min_routing_precision - 1e-12,
+            "value": cand_precision,
+            "required": min_routing_precision,
+            "before": base_precision,
+            "after": cand_precision,
+            "sample_size": int(cand_summary["routing"].get("total", 0)),
+            "detail": f"routing precision {format_metric(base_precision)} -> {format_metric(cand_precision)} on n={int(cand_summary['routing'].get('total', 0))} records (required >= {min_routing_precision:.2f})",
+        },
+        {
+            "name": "newly_routed_clean_within_budget",
+            "label": f"Newly routed clean records <= {fp_budget}",
+            "passed": len(newly_routed_clean) <= fp_budget,
+            "value": len(newly_routed_clean),
+            "required": fp_budget,
+            "sample_size": int(base_summary.get("n_records", 0)),
+            "detail": f"newly routed clean records={len(newly_routed_clean)} (budget <= {fp_budget}); ids={[r['record_id'] for r in newly_routed_clean]}",
+        },
+    ]
+    blocking = [c["name"] for c in checks if not c["passed"]]
+    promoted = not blocking
+    if promoted:
+        reason = (
+            f"PROMOTED: {fires} held-out flags ({(detection.get('correct', 0))} correct, "
+            f"{detection.get('wrong', 0)} false positives); routing recall "
+            f"{format_metric(base_recall)} -> {format_metric(cand_recall)}; routing precision "
+            f"{format_metric(base_precision)} -> {format_metric(cand_precision)} "
+            f"(>= {min_routing_precision:.2f}); newly routed clean records "
+            f"{len(newly_routed_clean)} <= {fp_budget}."
+        )
+    else:
+        reason = (
+            "REJECTED: "
+            + "; ".join(c["name"].replace("_", " ") for c in checks if not c["passed"])
+            + ". "
+            + " | ".join(c["detail"] for c in checks if not c["passed"])
+        )
+    return {
+        "rule_id": "R6",
+        "field": None,
+        "proposal_id": rule.get("proposal_id"),
+        "description": rule.get("description"),
+        "kind": "validator",
+        "promoted": promoted,
+        "decision": "promoted" if promoted else "rejected",
+        "blocking_checks": blocking,
+        "checks": checks,
+        "reason": reason,
+        "regressions": [],
+        "newly_routed_clean": newly_routed_clean,
+        "rule_metrics": detection,
+        "learning_evidence": learning_eval,
+        "before": {
+            "micro_f1": base_summary["field_metrics"]["micro"]["f1"],
+            "micro_f1_ci": base_summary["field_metrics"]["micro"].get("f1_ci"),
+            "routing_recall": base_recall,
+            "routing_recall_ci": base_summary["routing"].get("recall_ci"),
+            "routing_precision": base_precision,
+            "routing_precision_ci": base_summary["routing"].get("precision_ci"),
+            "determinism_share": base_summary["determinism"]["share"],
+            "determinism_share_ci": base_summary["determinism"].get("share_ci"),
+            "rule_resolved_accuracy": base_summary["determinism"]["rule_resolved_accuracy"],
+            "rule_resolved_accuracy_ci": base_summary["determinism"].get("rule_resolved_accuracy_ci"),
+        },
+        "after": {
+            "micro_f1": cand_summary["field_metrics"]["micro"]["f1"],
+            "micro_f1_ci": cand_summary["field_metrics"]["micro"].get("f1_ci"),
+            "routing_recall": cand_recall,
+            "routing_recall_ci": cand_summary["routing"].get("recall_ci"),
+            "routing_precision": cand_precision,
+            "routing_precision_ci": cand_summary["routing"].get("precision_ci"),
+            "determinism_share": cand_summary["determinism"]["share"],
+            "determinism_share_ci": cand_summary["determinism"].get("share_ci"),
+            "rule_resolved_accuracy": cand_summary["determinism"]["rule_resolved_accuracy"],
+            "rule_resolved_accuracy_ci": cand_summary["determinism"].get("rule_resolved_accuracy_ci"),
         },
     }

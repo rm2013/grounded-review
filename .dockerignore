@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+frontend/node_modules
+frontend/dist
+data/runtime
+reports
+runs
+extractor_config/mock_active.json
+rules/registry.json
+prompts/llm_extract_v2.md

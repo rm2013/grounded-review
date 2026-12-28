@@ -6,10 +6,12 @@ supplies a route or an approval.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from app.core import FIELDS, NormalizationError, normalize_field
 from app.models import ExtractionResult, RuleCheck, ValidationResult
+from app.spans import section_for
 
 
 @dataclass(frozen=True)
@@ -45,9 +47,62 @@ RULES: tuple[RuleDefinition, ...] = (
         "currency_and_date_normalize",
         "Currency and maturity date normalize cleanly to a supported code and calendar date.",
     ),
+    RuleDefinition(
+        "R6",
+        "footnote_modified_value",
+        "A table footnote containing a numeric value or modification wording routes the record to human review, because the footnote may change a value shown in the table.",
+    ),
 )
 
 RULE_BY_ID: dict[str, RuleDefinition] = {rule.rule_id: rule for rule in RULES}
+
+# R6 is a promoted validator candidate, not part of the always-on R1-R5 baseline.
+FOOTNOTE_MODIFIER_CUES: tuple[str, ...] = (
+    "applies only",
+    "after the first",
+    "after the first anniversary",
+    "increases to",
+    "increased to",
+    "the table shows the initial",
+    "replaces",
+    "supersedes",
+    "is amended to",
+    "shall be increased",
+    "step-up",
+)
+FOOTNOTE_LINE_RE = re.compile(r"^\s*Footnote\s+(\d+)\s*[-–—:.]\s*(.*)$", re.IGNORECASE)
+
+
+def detect_footnote_values(document: str) -> list[dict]:
+    """Find footnotes that may change a table value.
+
+    R6 is deliberately conservative: any table footnote whose text contains a
+    number OR a modification cue is flagged. It does not attempt to understand
+    the footnote's legal effect, so benign numeric footnotes are false
+    positives. This is the documented limit of the detector.
+    """
+    detections: list[dict] = []
+    lines = document.splitlines()
+    offset = 0
+    for line in lines:
+        match = FOOTNOTE_LINE_RE.match(line)
+        if match:
+            remainder = match.group(2).strip()
+            has_numeric = bool(re.search(r"\d", remainder))
+            lowered = remainder.lower()
+            cues = [cue for cue in FOOTNOTE_MODIFIER_CUES if cue in lowered]
+            if has_numeric or cues:
+                detections.append(
+                    {
+                        "footnote": f"Footnote {match.group(1)}",
+                        "line": line.strip(),
+                        "section": section_for(document, offset),
+                        "has_numeric": has_numeric,
+                        "modifier_cues": cues,
+                    }
+                )
+        offset += len(line) + 1
+    return detections
 
 
 def _extraction_dict(extraction: ExtractionResult | dict) -> dict:
@@ -80,6 +135,8 @@ def validate_extraction(
     document: str,
     extraction: ExtractionResult | dict,
     threshold: float = 0.80,
+    *,
+    include_r6: bool = False,
 ) -> ValidationResult:
     data = _extraction_dict(extraction)
     fields: dict = data.get("fields") or {}
@@ -248,6 +305,31 @@ def validate_extraction(
     )
     checks.append(r5)
     checks_by_id["R5"] = r5
+
+    # R6 - optional promoted validator for footnote-modified values
+    if include_r6:
+        detections = detect_footnote_values(document)
+        r6_messages: list[str] = []
+        for det in detections:
+            if det["modifier_cues"]:
+                why = "modification cue: " + ", ".join(det["modifier_cues"])
+            else:
+                why = "numeric footnote (conservative match)"
+            r6_messages.append(f"{det['section']} / {det['footnote']}: {det['line']} [{why}]")
+        r6 = RuleCheck(
+            rule_id="R6",
+            name=RULE_BY_ID["R6"].name,
+            description=RULE_BY_ID["R6"].description,
+            passed=not detections,
+            details=(
+                "No numeric or modifying table footnotes found."
+                if not detections
+                else "Potential footnote-modified values: " + " | ".join(r6_messages)
+            ),
+            affected_fields=[],
+        )
+        checks.append(r6)
+        checks_by_id["R6"] = r6
 
     field_rule_ids: dict[str, list[str]] = {field: [] for field in FIELDS}
     for check in checks:

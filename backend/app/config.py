@@ -25,15 +25,30 @@ def agreements_dir() -> Path:
 
 
 def golden_path() -> Path:
+    """The 40-record walkthrough golden set (28 learning + 12 held-out)."""
     return data_dir() / "golden_set.json"
 
 
+def benchmark_dir() -> Path:
+    return data_dir() / "benchmark"
+
+
+def benchmark_golden_path() -> Path:
+    """The 300-record benchmark golden set (190 learning + 110 held-out)."""
+    return benchmark_dir() / "golden_set.json"
+
+
+def benchmark_checksums_path() -> Path:
+    return benchmark_dir() / "SHA256SUMS"
+
+
 def corrections_path() -> Path:
-    return data_dir() / "reviewer_corrections.json"
+    """Scripted synthetic-reviewer corrections from the benchmark learning split."""
+    return benchmark_dir() / "reviewer_corrections.json"
 
 
 def proposals_path() -> Path:
-    return data_dir() / "proposals.json"
+    return benchmark_dir() / "proposals.json"
 
 
 def runtime_dir() -> Path:
@@ -99,4 +114,20 @@ def rule_min_precision() -> float:
 
 
 def rule_min_support() -> int:
-    return int(os.getenv("RULE_MIN_SUPPORT", "5"))
+    return int(os.getenv("RULE_MIN_SUPPORT", "10"))
+
+
+def r6_min_routing_precision() -> float:
+    return float(os.getenv("R6_MIN_ROUTING_PRECISION", "0.50"))
+
+
+def r6_fp_budget() -> int:
+    return int(os.getenv("R6_FP_BUDGET", "8"))
+
+
+def bootstrap_samples() -> int:
+    return int(os.getenv("BOOTSTRAP_SAMPLES", "1000"))
+
+
+def bootstrap_seed() -> int:
+    return int(os.getenv("BOOTSTRAP_SEED", "20260214"))

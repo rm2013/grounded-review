@@ -44,8 +44,8 @@ def test_at_least_three_gold_positives_have_no_r1_r5_trigger_by_design():
     from app.extractors.mock import MockExtractor
     from app.rules import validate_extraction
 
-    records = json.loads((ROOT / "data" / "golden_set.json").read_text())["records"]
-    heldout = [r for r in records if r["split"] == "heldout"]
+    golden = json.loads((ROOT / "data" / "benchmark" / "golden_set.json").read_text())
+    heldout = [r for r in golden["records"] if r["split"] == "heldout"]
     extractor = MockExtractor.baseline()
     silent = []
     for rec in heldout:
@@ -55,3 +55,45 @@ def test_at_least_three_gold_positives_have_no_r1_r5_trigger_by_design():
             silent.append(rec)
     assert len(silent) >= 3
     assert all(r["expected_rule_ids"] == [] for r in silent)
+
+
+def test_benchmark_is_300_records_with_190_learning_and_110_heldout():
+    golden = json.loads((ROOT / "data" / "benchmark" / "golden_set.json").read_text())
+    records = golden["records"]
+    assert golden["dataset"] == "benchmark"
+    assert len(records) == 300
+    assert len(golden["split"]["learning"]) == 190
+    assert len(golden["split"]["heldout"]) == 110
+    docs = sorted((ROOT / "data" / "benchmark" / "agreements").glob("*.txt"))
+    assert len(docs) == 300
+    for rec in records:
+        assert rec["dataset"] == "benchmark"
+        text = (ROOT / rec["document"]).read_text()
+        assert text.startswith("SYNTHETIC DEMO - NOT REAL DATA")
+
+
+def test_walkthrough_and_benchmark_sets_are_disjoint():
+    walk = json.loads((ROOT / "data" / "golden_set.json").read_text())["records"]
+    bench = json.loads((ROOT / "data" / "benchmark" / "golden_set.json").read_text())["records"]
+    assert {r["record_id"] for r in walk}.isdisjoint({r["record_id"] for r in bench})
+    assert {r["document"] for r in walk}.isdisjoint({r["document"] for r in bench})
+
+
+def test_benchmark_checksums_detect_generator_drift():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "seed_data.py"), "--check"],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "SYNTHETIC DEMO - NOT REAL DATA" in result.stdout
+    assert "Benchmark check OK" in result.stdout
+    sums = ROOT / "data" / "benchmark" / "SHA256SUMS"
+    lines = sums.read_text().strip().splitlines()
+    assert len(lines) == 303  # 300 documents + golden_set + reviewer_corrections + proposals
+    assert any(line.endswith("  golden_set.json") for line in lines)
+    assert (ROOT / "data" / "benchmark" / "CHECKSUM").exists()

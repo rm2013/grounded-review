@@ -9,11 +9,13 @@ from app.metrics import (
     fbeta_score,
     field_confusion,
     format_metric,
+    format_metric_with_ci,
     metrics_from_counts,
     never_route_baseline,
     precision_recall_curve,
     routing_metrics,
     safe_div,
+    wilson_interval,
 )
 
 
@@ -193,3 +195,59 @@ def test_metric_values_are_finite_or_undefined():
     for value in [0.0, 0.5, 1.0]:
         assert math.isfinite(value)
     assert not isinstance(safe_div(0, 0), float)
+
+
+def test_wilson_interval_known_values_and_zero_trials():
+    assert wilson_interval(0, 0) is None
+    # 8 successes out of 10, z = 1.959963984540054.
+    lo, hi = wilson_interval(8, 10)
+    assert lo == pytest.approx(0.49016, abs=1e-4)
+    assert hi == pytest.approx(0.94332, abs=1e-4)
+    lo0, hi0 = wilson_interval(0, 10)
+    assert lo0 == 0.0
+    assert hi0 == pytest.approx(0.27753, abs=1e-4)
+    lo1, hi1 = wilson_interval(10, 10)
+    assert lo1 == pytest.approx(0.72247, abs=1e-4)
+    assert hi1 == pytest.approx(1.0)
+
+
+def test_metrics_from_counts_attaches_wilson_intervals():
+    m = metrics_from_counts(8, 2, 4, 6)
+    assert m["precision"] == pytest.approx(0.8)
+    assert m["precision_ci"] == pytest.approx(wilson_interval(8, 10))
+    assert m["recall"] == pytest.approx(8 / 12)
+    assert m["recall_ci"] == pytest.approx(wilson_interval(8, 12))
+    assert m["accuracy"] == pytest.approx(14 / 20)
+    assert m["accuracy_ci"] == pytest.approx(wilson_interval(14, 20))
+
+
+def test_routing_metrics_include_wilson_and_seeded_bootstrap_intervals():
+    expected = [True, True, True, True, False, False, False, False, False, False]
+    predicted = [True, True, False, False, True, False, False, False, False, False]
+    first = routing_metrics(expected, predicted)
+    second = routing_metrics(expected, predicted)
+    assert first["precision_ci"] == pytest.approx(wilson_interval(2, 3))
+    assert first["recall_ci"] == pytest.approx(wilson_interval(2, 4))
+    assert first["accuracy_ci"] == pytest.approx(wilson_interval(7, 10))
+    assert first["f1_ci"] is not None and first["f2_ci"] is not None
+    assert first["f1_ci"] == second["f1_ci"]  # fixed seed
+    assert 0.0 <= first["f1_ci"][0] <= first["f1_ci"][1] <= 1.0
+    assert 0.0 <= first["f2_ci"][0] <= first["f2_ci"][1] <= 1.0
+    assert "[" in format_metric_with_ci(first["precision"], first["precision_ci"])
+
+
+def test_field_metrics_bootstrap_is_seeded_and_covers_precision_recall_f1():
+    gold = {"A": ["A"] * 9 + [None], "B": ["B"] * 10}
+    pred = {"A": ["A"] * 9 + ["X"], "B": ["B"] + [None] * 9}
+    first = compute_field_metrics(gold, pred, samples=80, seed=20260214)
+    second = compute_field_metrics(gold, pred, samples=80, seed=20260214)
+    for field in ("A", "B"):
+        for name in ("precision", "recall", "f1"):
+            assert first["per_field"][field][f"{name}_ci"] is not None
+            assert first["per_field"][field][f"{name}_ci"] == second["per_field"][field][f"{name}_ci"]
+    for scope in ("micro", "macro"):
+        for name in ("precision", "recall", "f1"):
+            assert first[scope][f"{name}_ci"] is not None
+            assert first[scope][f"{name}_ci"] == second[scope][f"{name}_ci"]
+    # Micro F1 is a composite, bootstrapped from resampling whole records.
+    assert first["micro"]["f1_ci"] is not None

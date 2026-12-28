@@ -1,0 +1,40 @@
+SYNTHETIC DEMO - NOT REAL DATA
+CREDIT AGREEMENT EXCERPT
+Sable Creek Textiles Inc. and Northwind Lending Partners
+Dated as of January 14, 2026
+
+Summary Table
+| Term | Value |
+| --- | --- |
+| Borrower | Sable Creek Textiles Inc. |
+| Facility Amount | US$ 73,000,000 |
+| Currency | US$ |
+| Maturity Date | September 30, 2030 |
+| Interest Rate Margin | 2.95% per annum |
+| Maximum Total Leverage Ratio | 4.00x |
+| Governing Law | California |
+
+Footnote 1 - For every Test Period after the first Test Period, the applicable ratio is 3.50x; 4.00x applies only to the first Test Period.
+
+General Provisions
+1. This excerpt is a fictional illustration prepared for the missing-source-demo. It does not create any obligation, is not legal advice, and does not describe any real transaction.
+2. Sable Creek Textiles Inc. shall deliver to Northwind Lending Partners the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
+4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
+Section 9.02 Counterparts and Electronic Signatures
+5. This excerpt may be executed in counterparts, each of which is deemed an original. Delivery of a signed counterpart by electronic mail is effective for the fictional example.
+6. The Borrower shall maintain its books and records in accordance with generally accepted accounting principles applied on a consistent basis and shall permit the Lender to review those records upon reasonable notice.
+7. Notices, requests and demands under this excerpt must be in writing. A notice is deemed given when delivered to the address described above, and a copy must be sent to the Lender's credit administration office. The parties may agree to electronic delivery of routine correspondence.
+8. No waiver of any provision of this excerpt is effective unless it is in writing and signed by the party granting the waiver. No failure or delay in exercising any right operates as a waiver, and no single exercise prevents any further exercise of that right.
+Section 9.03 Preservation of Records and Audit Cooperation
+9. The Borrower shall keep its books and records in accordance with generally accepted accounting principles applied on a consistent basis, and shall permit the Lender to review those records upon reasonable notice and during normal business hours. The Borrower shall cooperate in good faith with any reasonable request for information about the records described in this excerpt.
+10. This excerpt is a synthetic illustration prepared solely for the missing-source-demo. It is not a real credit agreement, does not create any obligation to lend, and must not be relied upon for any financial, legal or investment decision.
+11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
+Signature Page
+IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
+Sable Creek Textiles Inc.
+By: /s/ Synthetic Authorized Officer
+Northwind Lending Partners
+By: /s/ Synthetic Authorized Signatory
+
+[End of synthetic excerpt 4821]

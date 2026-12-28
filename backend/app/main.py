@@ -19,6 +19,8 @@ from app.config import (
     confidence_threshold,
     extractor_name,
     frontend_dist,
+    r6_fp_budget,
+    r6_min_routing_precision,
     rule_cluster_threshold,
     rule_min_precision,
     rule_min_support,
@@ -78,6 +80,8 @@ def health() -> dict:
         "rule_cluster_threshold": rule_cluster_threshold(),
         "rule_min_precision": rule_min_precision(),
         "rule_min_support": rule_min_support(),
+        "r6_min_routing_precision": r6_min_routing_precision(),
+        "r6_fp_budget": r6_fp_budget(),
     }
 
 
