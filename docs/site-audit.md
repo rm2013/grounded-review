@@ -441,3 +441,31 @@ After this audit, the UI was refined again (see commits after `9ff6f7d`):
 - A new `/about` route was added; the sitemap and Vercel SPA rewrites include it.
 - The Eval page added **Review rate** and **Routing precision** cards, plus residual and R6 format-drift sections.
 - Intervals were revised: Wilson 95% for all proportion metrics; seeded record-level bootstrap 95% only for F1, F2 and macro averages, with point-inclusive endpoints and Clopper-Pearson fallback for degenerate bootstraps. This fixed the micro-F1 point estimate previously falling outside its bootstrap interval (the bootstrap encoder had counted wrong non-null values as FP only instead of FP+FN).
+
+## Addendum - third-round review fixes (commit `7a7b245`)
+
+**Local verification:**
+
+```text
+$ make test
+# 123 pytest tests passed; 3 frontend eval-summary Node tests passed (exit 0)
+
+$ make check-data
+Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggregate 7d056bbb4de6c87f038792ee4b7c063c37e6ed96c6937032a1e018f7bc752326).
+
+$ make learn RESET=1
+R4 confidence threshold selection: selected 0.90 on the learning split; baseline/default 0.80
+Final held-out: 10 of 110 silent errors; routing precision 0.5455; recall 0.7826; micro-F1 0.9245 [0.9099, 0.9406]
+```
+
+**Live verification after deployment** (https://grounded-review.ssc-i.com, headless Chrome plus direct HTTP):
+
+- `GET /` -> 200 React app; `GET /api/health` -> 200 with `confidence_threshold: 0.9`; `GET /api/eval` -> 200.
+- 45/45 browser/HTTP checks passed, including:
+  - Eval card and Level 2 box both show **10 of 110 held-out records**; no `run_dir` or filesystem path appears in the public Eval page or `/api/eval`.
+  - Eval shows the R4 threshold selection note (`0.90`, baseline `0.80`), the mock-confidence `0.90`/`0.91` cliff note, the efficient frontier, and the 1%-50% illustrative prevalence slider (default `41.82%`, recomputes routing precision, review rate and silent-error rate from held-out sensitivity/FPR).
+  - Rules R6 card shows the real detection regex and cue list, `routing validator`, `0 corrections` and its 6 benign-footnote guard records; DR-001 shows `support met: fires=14 (required >= 10)`, 14 labelled generated support records and guard records that did not fire; DR-004 shows marginal F1 delta `0.0000` with the soft-mapping explanation; DR-005's rejection reason mentions insufficient support once.
+  - Review public sandbox offers **Request source document**, produces a client-side preview with `requested_source_documents`, sets `persisted: false`, and makes no POST request.
+  - Walkthrough/review/audit display absent fields as `Not stated`.
+  - At `375 x 812` on `/`, `/review`, `/rules`, `/eval`, `/audit` and `/about`: `documentElement.scrollWidth == 375`, no page-level horizontal overflow, and every header badge/link is within the viewport (badge `26..239.4`, GitHub `16..56.8`, Case note `68.8..128.6`, About `140.6..174.8`, SSC-i `186.8..221.1`).
+  - Public-mode `POST /api/records/record_missing_source/review` with `request_source_document` and `POST /api/rules/DR-001/toggle` both return 403; the live audit log is unchanged.
