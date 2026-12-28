@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "banner": "SYNTHETIC DEMO - NOT REAL DATA",
+  "candidates": [
+    {
+      "proposal_id": "soft_accept_applicable_rate",
+      "title": "Map 'Applicable Rate' to interest_rate_margin",
+      "origin": "Learning-set corrections COR-010 to COR-012 (field=interest_rate_margin, pattern=Applicable Rate)",
+      "mock_change": {
+        "type": "phrase_mapping",
+        "field": "interest_rate_margin",
+        "phrase": "Applicable Rate"
+      },
+      "llm_few_shot": "Document text: \"Applicable Rate: 4.25% per annum\"\nExtract interest_rate_margin as {\"value\": \"4.25%\", \"confidence\": 0.95, \"source_span\": {\"quote\": \"Applicable Rate: 4.25% per annum\", \"section\": \"Section 4.01 Interest\"}}."
+    },
+    {
+      "proposal_id": "soft_reject_original_principal_amount",
+      "title": "Map 'original principal amount of' to facility_amount",
+      "origin": "Learning-set corrections COR-004 to COR-006 (field=facility_amount, pattern=original principal amount of)",
+      "mock_change": {
+        "type": "phrase_mapping",
+        "field": "facility_amount",
+        "phrase": "original principal amount of"
+      },
+      "llm_few_shot": "Document text: \"The original principal amount of USD 48,000,000 remains outstanding under this excerpt.\"\nExtract facility_amount as {\"value\": \"USD 48,000,000\", \"confidence\": 0.95, \"source_span\": {\"quote\": \"The original principal amount of USD 48,000,000 remains outstanding under this excerpt.\", \"section\": \"Section 2.01 Facility and Currency\"}}."
+    }
+  ]
+}

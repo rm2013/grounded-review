@@ -35,16 +35,6 @@
     },
     {
       "correction_id": "COR-004",
-      "record_id": "record_phrase_delta",
-      "field": "facility_amount",
-      "pattern": "made available in the principal amount of",
-      "before": null,
-      "after": "96000000.00",
-      "created_at": "2026-02-14T09:00:00Z",
-      "synthetic": true
-    },
-    {
-      "correction_id": "COR-005",
       "record_id": "record_original_amount_alpha",
       "field": "facility_amount",
       "pattern": "original principal amount of",
@@ -54,7 +44,7 @@
       "synthetic": true
     },
     {
-      "correction_id": "COR-006",
+      "correction_id": "COR-005",
       "record_id": "record_original_amount_beta",
       "field": "facility_amount",
       "pattern": "original principal amount of",
@@ -64,7 +54,7 @@
       "synthetic": true
     },
     {
-      "correction_id": "COR-007",
+      "correction_id": "COR-006",
       "record_id": "record_original_amount_gamma",
       "field": "facility_amount",
       "pattern": "original principal amount of",
@@ -74,7 +64,7 @@
       "synthetic": true
     },
     {
-      "correction_id": "COR-008",
+      "correction_id": "COR-007",
       "record_id": "record_prose_law_alpha",
       "field": "governing_law",
       "pattern": "governed by the internal laws of the State of",
@@ -84,7 +74,7 @@
       "synthetic": true
     },
     {
-      "correction_id": "COR-009",
+      "correction_id": "COR-008",
       "record_id": "record_prose_law_beta",
       "field": "governing_law",
       "pattern": "governed by the internal laws of the State of",
@@ -94,7 +84,7 @@
       "synthetic": true
     },
     {
-      "correction_id": "COR-010",
+      "correction_id": "COR-009",
       "record_id": "record_prose_law_gamma",
       "field": "governing_law",
       "pattern": "governed by the internal laws of the State of",
@@ -104,22 +94,32 @@
       "synthetic": true
     },
     {
-      "correction_id": "COR-011",
-      "record_id": "record_prose_law_delta",
-      "field": "governing_law",
-      "pattern": "governed by the internal laws of the State of",
+      "correction_id": "COR-010",
+      "record_id": "record_applicable_rate_alpha",
+      "field": "interest_rate_margin",
+      "pattern": "Applicable Rate",
       "before": null,
-      "after": "Texas",
+      "after": "4.00",
+      "created_at": "2026-02-14T09:00:00Z",
+      "synthetic": true
+    },
+    {
+      "correction_id": "COR-011",
+      "record_id": "record_applicable_rate_beta",
+      "field": "interest_rate_margin",
+      "pattern": "Applicable Rate",
+      "before": null,
+      "after": "3.10",
       "created_at": "2026-02-14T09:00:00Z",
       "synthetic": true
     },
     {
       "correction_id": "COR-012",
-      "record_id": "record_prose_law_epsilon",
-      "field": "governing_law",
-      "pattern": "governed by the internal laws of the State of",
+      "record_id": "record_applicable_rate_gamma",
+      "field": "interest_rate_margin",
+      "pattern": "Applicable Rate",
       "before": null,
-      "after": "Oregon",
+      "after": "3.75",
       "created_at": "2026-02-14T09:00:00Z",
       "synthetic": true
     }

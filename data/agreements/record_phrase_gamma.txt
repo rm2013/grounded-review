@@ -1,30 +1,30 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Brookmere Dental Partners LLC and Cobalt Harbor Trust
-Dated as of January 11, 2026
+Orchard Gate Property Group LLC and Cobalt Harbor Trust
+Dated as of January 21, 2026
 
 Section 1.01 Parties
-Borrower: Brookmere Dental Partners LLC
+Borrower: Orchard Gate Property Group LLC
 
 Section 2.01 Facility and Currency
 The facility is made available in the principal amount of £ 84,000,000.
-Currency: £
+Currency: GBP
 
 Section 3.01 Maturity
 Maturity Date: 09/30/2030
 
 Section 4.01 Interest
-Interest Rate Margin: 4.25% per annum
+Interest Rate Margin: 3.75% per annum
 
 Section 5.02 Financial Covenants
-Financial Covenant Leverage Maximum: 4.00x
+Financial Covenant Leverage Maximum: 3.25x
 
 Section 8.01 Governing Law
-Governing Law: Oregon
+Governing Law: Delaware
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for the missing-source-demo. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Brookmere Dental Partners LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Orchard Gate Property Group LLC shall deliver to Cobalt Harbor Trust the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -32,9 +32,9 @@ Section 9.02 Counterparts and Electronic Signatures
 6. The Borrower shall maintain its books and records in accordance with generally accepted accounting principles applied on a consistent basis and shall permit the Lender to review those records upon reasonable notice.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Brookmere Dental Partners LLC
+Orchard Gate Property Group LLC
 By: /s/ Synthetic Authorized Officer
 Cobalt Harbor Trust
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 7657]
+[End of synthetic excerpt 8110]

@@ -30,18 +30,28 @@ def test_named_records_and_gold_outcomes():
     assert records["record_missing_source"]["expected_rule_ids"] == ["R1"]
 
 
+def test_seeded_learning_heldout_split_is_28_12():
+    golden = json.loads((ROOT / "data" / "golden_set.json").read_text())
+    assert len(golden["split"]["learning"]) == 28
+    assert len(golden["split"]["heldout"]) == 12
+    assert {r["record_id"] for r in golden["records"] if r["split"] == "learning"} == set(
+        golden["split"]["learning"]
+    )
+
+
 def test_at_least_three_gold_positives_have_no_r1_r5_trigger_by_design():
-    """The 'silent error' records: clean by every rule but the model misses a phrase."""
+    """Held-out silent errors: the document needs review, yet R1-R5 all pass."""
+    from app.extractors.mock import MockExtractor
+    from app.rules import validate_extraction
+
     records = json.loads((ROOT / "data" / "golden_set.json").read_text())["records"]
-    silent = [
-        r
-        for r in records
-        if r["needs_review"] is False and r["record_id"] in {
-            "record_applicable_rate_alpha",
-            "record_original_amount_alpha",
-            "record_phrase_alpha",
-            "record_prose_law_alpha",
-        }
-    ]
-    assert len(silent) == 4
+    heldout = [r for r in records if r["split"] == "heldout"]
+    extractor = MockExtractor.baseline()
+    silent = []
+    for rec in heldout:
+        doc = (ROOT / rec["document"]).read_text()
+        validation = validate_extraction(doc, extractor.extract(doc))
+        if rec["needs_review"] and validation.rule_ids_fired == []:
+            silent.append(rec)
+    assert len(silent) >= 3
     assert all(r["expected_rule_ids"] == [] for r in silent)

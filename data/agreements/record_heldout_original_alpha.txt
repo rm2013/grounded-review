@@ -1,20 +1,20 @@
 SYNTHETIC DEMO - NOT REAL DATA
 CREDIT AGREEMENT EXCERPT
-Marlowe Street Retail LLC and Meridian Sample Bank
-Dated as of January 20, 2026
+Copper Finch Hardware Co. and Northwind Lending Partners
+Dated as of January 10, 2026
 
 Section 1.01 Parties
-Borrower: Marlowe Street Retail LLC
+Borrower: Copper Finch Hardware Co.
 
 Section 2.01 Facility and Currency
-Facility Amount: US$ 59,000,000
-Currency: US$
+The original principal amount of USD 48,000,000 remains outstanding under this excerpt.
+Currency: USD
 
 Section 3.01 Maturity
-Maturity Date: 2032-01-15
+Maturity Date: June 30, 2032
 
 Section 4.01 Interest
-Interest Rate Margin: 3.75% per annum
+Interest Rate Margin: 2.75% per annum
 
 Section 5.02 Financial Covenants
 Financial Covenant Leverage Maximum: 3.25x
@@ -24,7 +24,7 @@ Governing Law: Delaware
 
 General Provisions
 1. This excerpt is a fictional illustration prepared for the missing-source-demo. It does not create any obligation, is not legal advice, and does not describe any real transaction.
-2. Marlowe Street Retail LLC shall deliver to Meridian Sample Bank the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
+2. Copper Finch Hardware Co. shall deliver to Northwind Lending Partners the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
 Section 9.02 Counterparts and Electronic Signatures
@@ -32,9 +32,9 @@ Section 9.02 Counterparts and Electronic Signatures
 6. The Borrower shall maintain its books and records in accordance with generally accepted accounting principles applied on a consistent basis and shall permit the Lender to review those records upon reasonable notice.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.
-Marlowe Street Retail LLC
+Copper Finch Hardware Co.
 By: /s/ Synthetic Authorized Officer
-Meridian Sample Bank
+Northwind Lending Partners
 By: /s/ Synthetic Authorized Signatory
 
-[End of synthetic excerpt 4243]
+[End of synthetic excerpt 4979]

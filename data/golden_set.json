@@ -7,10 +7,58 @@
     "record_complete",
     "record_missing_source"
   ],
+  "split": {
+    "seed": 20260214,
+    "learning": [
+      "record_complete",
+      "record_missing_source",
+      "record_conflicting_margin",
+      "record_as_amended",
+      "record_table_footnote",
+      "record_ambiguous_date",
+      "record_missing_governing_law",
+      "record_phrase_alpha",
+      "record_phrase_beta",
+      "record_phrase_gamma",
+      "record_original_amount_alpha",
+      "record_original_amount_beta",
+      "record_original_amount_gamma",
+      "record_prose_law_alpha",
+      "record_prose_law_beta",
+      "record_prose_law_gamma",
+      "record_applicable_rate_alpha",
+      "record_applicable_rate_beta",
+      "record_applicable_rate_gamma",
+      "record_clean_01",
+      "record_clean_02",
+      "record_clean_03",
+      "record_clean_04",
+      "record_clean_05",
+      "record_clean_06",
+      "record_clean_07",
+      "record_clean_08",
+      "record_clean_09"
+    ],
+    "heldout": [
+      "record_conflicting_amount",
+      "record_ambiguous_amount",
+      "record_heldout_phrase_alpha",
+      "record_heldout_phrase_beta",
+      "record_heldout_phrase_gamma",
+      "record_heldout_phrase_delta",
+      "record_heldout_phrase_epsilon",
+      "record_heldout_original_alpha",
+      "record_heldout_original_vs_current",
+      "record_heldout_footnote_leverage",
+      "record_heldout_footnote_amount",
+      "record_heldout_footnote_margin"
+    ]
+  },
   "records": [
     {
       "record_id": "record_complete",
       "title": "Complete evidence package",
+      "split": "learning",
       "document": "data/agreements/record_complete.txt",
       "expected_fields": {
         "borrower_name": "Example Borrower Holdings LLC",
@@ -30,6 +78,7 @@
     {
       "record_id": "record_missing_source",
       "title": "Missing leverage covenant source",
+      "split": "learning",
       "document": "data/agreements/record_missing_source.txt",
       "expected_fields": {
         "borrower_name": "Harborlight Manufacturing LLC",
@@ -49,29 +98,9 @@
       "synthetic": true
     },
     {
-      "record_id": "record_conflicting_amount",
-      "title": "Conflicting facility amounts",
-      "document": "data/agreements/record_conflicting_amount.txt",
-      "expected_fields": {
-        "borrower_name": "Juniper Ridge Foods Inc",
-        "facility_amount": "175000000.00",
-        "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.10",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.75"
-      },
-      "needs_review": true,
-      "expected_rule_ids": [
-        "R3"
-      ],
-      "failure_mode": "conflicting_values",
-      "notes": "USD 150,000,000 in Section 2.01; USD 175,000,000 later in the same section. The later increased amount is operative.",
-      "synthetic": true
-    },
-    {
       "record_id": "record_conflicting_margin",
       "title": "Conflicting interest margins",
+      "split": "learning",
       "document": "data/agreements/record_conflicting_margin.txt",
       "expected_fields": {
         "borrower_name": "Alder and Finch Logistics LLC",
@@ -91,29 +120,9 @@
       "synthetic": true
     },
     {
-      "record_id": "record_ambiguous_amount",
-      "title": "Approximate facility amount",
-      "document": "data/agreements/record_ambiguous_amount.txt",
-      "expected_fields": {
-        "borrower_name": "Blue Harbor Senior Care LLC",
-        "facility_amount": "85000000.00",
-        "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "4.00",
-        "governing_law": "Delaware",
-        "financial_covenant_leverage_max": "3.25"
-      },
-      "needs_review": true,
-      "expected_rule_ids": [
-        "R4"
-      ],
-      "failure_mode": "ambiguous_phrase",
-      "notes": "'approximately' lowers extractor confidence below the threshold.",
-      "synthetic": true
-    },
-    {
       "record_id": "record_as_amended",
       "title": "Interest margin stated as amended",
+      "split": "learning",
       "document": "data/agreements/record_as_amended.txt",
       "expected_fields": {
         "borrower_name": "Cedarline Software Corp",
@@ -135,6 +144,7 @@
     {
       "record_id": "record_table_footnote",
       "title": "Table value changed by footnote",
+      "split": "learning",
       "document": "data/agreements/record_table_footnote.txt",
       "expected_fields": {
         "borrower_name": "Marlowe Street Retail LLC",
@@ -150,12 +160,13 @@
         "R3"
       ],
       "failure_mode": "table_footnote",
-      "notes": "Table shows 4.00x, but footnote 1 says 3.50x applies after the first Test Period.",
+      "notes": "Table shows 4.00x, but footnote 1 says 3.50x applies after the first Test Period; the repeated label makes the conflict visible.",
       "synthetic": true
     },
     {
       "record_id": "record_ambiguous_date",
       "title": "Ambiguous day-month date",
+      "split": "learning",
       "document": "data/agreements/record_ambiguous_date.txt",
       "expected_fields": {
         "borrower_name": "Quarry Lane Energy Services LLC",
@@ -177,6 +188,7 @@
     {
       "record_id": "record_missing_governing_law",
       "title": "Missing governing law",
+      "split": "learning",
       "document": "data/agreements/record_missing_governing_law.txt",
       "expected_fields": {
         "borrower_name": "Summit Kettle Brewing Co",
@@ -196,12 +208,57 @@
       "synthetic": true
     },
     {
-      "record_id": "record_applicable_rate_alpha",
-      "title": "Applicable Rate wording (alpha)",
-      "document": "data/agreements/record_applicable_rate_alpha.txt",
+      "record_id": "record_conflicting_amount",
+      "title": "Conflicting facility amounts",
+      "split": "heldout",
+      "document": "data/agreements/record_conflicting_amount.txt",
+      "expected_fields": {
+        "borrower_name": "Juniper Ridge Foods Inc",
+        "facility_amount": "175000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.10",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.75"
+      },
+      "needs_review": true,
+      "expected_rule_ids": [
+        "R3"
+      ],
+      "failure_mode": "conflicting_values",
+      "notes": "USD 150,000,000 in Section 2.01; USD 175,000,000 later in the same section. The later increased amount is operative.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_ambiguous_amount",
+      "title": "Approximate facility amount",
+      "split": "heldout",
+      "document": "data/agreements/record_ambiguous_amount.txt",
+      "expected_fields": {
+        "borrower_name": "Blue Harbor Senior Care LLC",
+        "facility_amount": "85000000.00",
+        "currency": "USD",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "4.00",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
+      },
+      "needs_review": true,
+      "expected_rule_ids": [
+        "R4"
+      ],
+      "failure_mode": "ambiguous_phrase",
+      "notes": "'approximately' lowers extractor confidence below the threshold.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_phrase_alpha",
+      "title": "Facility amount phrase (alpha)",
+      "split": "learning",
+      "document": "data/agreements/record_phrase_alpha.txt",
       "expected_fields": {
         "borrower_name": "Willow Bend Medical Group LLC",
-        "facility_amount": "45000000.00",
+        "facility_amount": "111000000.00",
         "currency": "USD",
         "maturity_date": "2031-09-30",
         "interest_rate_margin": "4.00",
@@ -211,16 +268,17 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
+      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
       "synthetic": true
     },
     {
-      "record_id": "record_applicable_rate_beta",
-      "title": "Applicable Rate wording (beta)",
-      "document": "data/agreements/record_applicable_rate_beta.txt",
+      "record_id": "record_phrase_beta",
+      "title": "Facility amount phrase (beta)",
+      "split": "learning",
+      "document": "data/agreements/record_phrase_beta.txt",
       "expected_fields": {
         "borrower_name": "Lantern Bay Marine Supply LLC",
-        "facility_amount": "90000000.00",
+        "facility_amount": "72000000.00",
         "currency": "EUR",
         "maturity_date": "2030-12-31",
         "interest_rate_margin": "3.10",
@@ -230,17 +288,18 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
+      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
       "synthetic": true
     },
     {
-      "record_id": "record_applicable_rate_gamma",
-      "title": "Applicable Rate wording (gamma)",
-      "document": "data/agreements/record_applicable_rate_gamma.txt",
+      "record_id": "record_phrase_gamma",
+      "title": "Facility amount phrase (gamma)",
+      "split": "learning",
+      "document": "data/agreements/record_phrase_gamma.txt",
       "expected_fields": {
         "borrower_name": "Orchard Gate Property Group LLC",
-        "facility_amount": "62000000.00",
-        "currency": "USD",
+        "facility_amount": "84000000.00",
+        "currency": "GBP",
         "maturity_date": "2030-09-30",
         "interest_rate_margin": "3.75",
         "governing_law": "Delaware",
@@ -249,31 +308,13 @@
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_applicable_rate_delta",
-      "title": "Applicable Rate wording (delta)",
-      "document": "data/agreements/record_applicable_rate_delta.txt",
-      "expected_fields": {
-        "borrower_name": "Sable Creek Textiles Inc",
-        "facility_amount": "108000000.00",
-        "currency": "GBP",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
+      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
       "synthetic": true
     },
     {
       "record_id": "record_original_amount_alpha",
       "title": "Original principal amount only (alpha)",
+      "split": "learning",
       "document": "data/agreements/record_original_amount_alpha.txt",
       "expected_fields": {
         "borrower_name": "Tidewater Drafting Services LLC",
@@ -293,6 +334,7 @@
     {
       "record_id": "record_original_amount_beta",
       "title": "Original principal amount only (beta)",
+      "split": "learning",
       "document": "data/agreements/record_original_amount_beta.txt",
       "expected_fields": {
         "borrower_name": "Kestrel Point Diagnostics LLC",
@@ -312,6 +354,7 @@
     {
       "record_id": "record_original_amount_gamma",
       "title": "Original principal amount only (gamma)",
+      "split": "learning",
       "document": "data/agreements/record_original_amount_gamma.txt",
       "expected_fields": {
         "borrower_name": "Juniper Lantern Studios LLC",
@@ -329,103 +372,9 @@
       "synthetic": true
     },
     {
-      "record_id": "record_original_vs_current",
-      "title": "Original amount versus increased facility amount",
-      "document": "data/agreements/record_original_vs_current.txt",
-      "expected_fields": {
-        "borrower_name": "Copper Finch Hardware Co",
-        "facility_amount": "75000000.00",
-        "currency": "USD",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.50",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.50"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Baseline correctly reads the Facility Amount (USD 75,000,000); an overbroad 'original principal amount of' rule would regress it to USD 50,000,000.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_phrase_alpha",
-      "title": "Facility amount phrase (alpha)",
-      "document": "data/agreements/record_phrase_alpha.txt",
-      "expected_fields": {
-        "borrower_name": "Meadowline Transport LLC",
-        "facility_amount": "111000000.00",
-        "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "3.10",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_phrase_beta",
-      "title": "Facility amount phrase (beta)",
-      "document": "data/agreements/record_phrase_beta.txt",
-      "expected_fields": {
-        "borrower_name": "Pinecrest Sample Foods Inc",
-        "facility_amount": "72000000.00",
-        "currency": "EUR",
-        "maturity_date": "2030-12-31",
-        "interest_rate_margin": "3.75",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_phrase_gamma",
-      "title": "Facility amount phrase (gamma)",
-      "document": "data/agreements/record_phrase_gamma.txt",
-      "expected_fields": {
-        "borrower_name": "Brookmere Dental Partners LLC",
-        "facility_amount": "84000000.00",
-        "currency": "GBP",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "4.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_phrase_delta",
-      "title": "Facility amount phrase (delta)",
-      "document": "data/agreements/record_phrase_delta.txt",
-      "expected_fields": {
-        "borrower_name": "Example Borrower Holdings LLC",
-        "facility_amount": "96000000.00",
-        "currency": "USD",
-        "maturity_date": "2032-06-30",
-        "interest_rate_margin": "2.95",
-        "governing_law": "New York",
-        "financial_covenant_leverage_max": "3.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Uses 'made available in the principal amount of'; the baseline extractor misses this phrasing.",
-      "synthetic": true
-    },
-    {
       "record_id": "record_prose_law_alpha",
       "title": "Governing law stated in prose (New York)",
+      "split": "learning",
       "document": "data/agreements/record_prose_law_alpha.txt",
       "expected_fields": {
         "borrower_name": "Harborlight Manufacturing LLC",
@@ -445,6 +394,7 @@
     {
       "record_id": "record_prose_law_beta",
       "title": "Governing law stated in prose (Delaware)",
+      "split": "learning",
       "document": "data/agreements/record_prose_law_beta.txt",
       "expected_fields": {
         "borrower_name": "Juniper Ridge Foods Inc",
@@ -464,6 +414,7 @@
     {
       "record_id": "record_prose_law_gamma",
       "title": "Governing law stated in prose (California)",
+      "split": "learning",
       "document": "data/agreements/record_prose_law_gamma.txt",
       "expected_fields": {
         "borrower_name": "Alder and Finch Logistics LLC",
@@ -481,142 +432,270 @@
       "synthetic": true
     },
     {
-      "record_id": "record_prose_law_delta",
-      "title": "Governing law stated in prose (Texas)",
-      "document": "data/agreements/record_prose_law_delta.txt",
+      "record_id": "record_applicable_rate_alpha",
+      "title": "Applicable Rate wording (alpha)",
+      "split": "learning",
+      "document": "data/agreements/record_applicable_rate_alpha.txt",
       "expected_fields": {
-        "borrower_name": "Blue Harbor Senior Care LLC",
-        "facility_amount": "79000000.00",
-        "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "4.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Governing law is stated only in prose: 'governed by the internal laws of the State of ...'.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_prose_law_epsilon",
-      "title": "Governing law stated in prose (Oregon)",
-      "document": "data/agreements/record_prose_law_epsilon.txt",
-      "expected_fields": {
-        "borrower_name": "Cedarline Software Corp",
-        "facility_amount": "86000000.00",
+        "borrower_name": "Willow Bend Medical Group LLC",
+        "facility_amount": "45000000.00",
         "currency": "USD",
         "maturity_date": "2031-09-30",
-        "interest_rate_margin": "3.75",
-        "governing_law": "Oregon",
-        "financial_covenant_leverage_max": "3.00"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "Governing law is stated only in prose: 'governed by the internal laws of the State of ...'.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_clean_01",
-      "title": "Clean record 01",
-      "document": "data/agreements/record_clean_01.txt",
-      "expected_fields": {
-        "borrower_name": "Meadowline Transport LLC",
-        "facility_amount": "104000000.00",
-        "currency": "USD",
-        "maturity_date": "2030-12-31",
         "interest_rate_margin": "4.00",
-        "governing_law": "California",
-        "financial_covenant_leverage_max": "3.50"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_clean_02",
-      "title": "Clean record 02",
-      "document": "data/agreements/record_clean_02.txt",
-      "expected_fields": {
-        "borrower_name": "Pinecrest Sample Foods Inc",
-        "facility_amount": "50000000.00",
-        "currency": "USD",
-        "maturity_date": "2032-01-15",
-        "interest_rate_margin": "3.10",
-        "governing_law": "Texas",
-        "financial_covenant_leverage_max": "3.75"
-      },
-      "needs_review": false,
-      "expected_rule_ids": [],
-      "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
-      "synthetic": true
-    },
-    {
-      "record_id": "record_clean_03",
-      "title": "Clean record 03",
-      "document": "data/agreements/record_clean_03.txt",
-      "expected_fields": {
-        "borrower_name": "Brookmere Dental Partners LLC",
-        "facility_amount": "59000000.00",
-        "currency": "EUR",
-        "maturity_date": "2031-12-31",
-        "interest_rate_margin": "3.75",
         "governing_law": "Oregon",
         "financial_covenant_leverage_max": "4.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
+      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
       "synthetic": true
     },
     {
-      "record_id": "record_clean_04",
-      "title": "Clean record 04",
-      "document": "data/agreements/record_clean_04.txt",
+      "record_id": "record_applicable_rate_beta",
+      "title": "Applicable Rate wording (beta)",
+      "split": "learning",
+      "document": "data/agreements/record_applicable_rate_beta.txt",
       "expected_fields": {
-        "borrower_name": "Example Borrower Holdings LLC",
-        "facility_amount": "68000000.00",
-        "currency": "USD",
-        "maturity_date": "2030-09-30",
-        "interest_rate_margin": "4.25",
+        "borrower_name": "Lantern Bay Marine Supply LLC",
+        "facility_amount": "90000000.00",
+        "currency": "EUR",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.10",
         "governing_law": "New York",
         "financial_covenant_leverage_max": "3.00"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
+      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
       "synthetic": true
     },
     {
-      "record_id": "record_clean_05",
-      "title": "Clean record 05",
-      "document": "data/agreements/record_clean_05.txt",
+      "record_id": "record_applicable_rate_gamma",
+      "title": "Applicable Rate wording (gamma)",
+      "split": "learning",
+      "document": "data/agreements/record_applicable_rate_gamma.txt",
       "expected_fields": {
-        "borrower_name": "Harborlight Manufacturing LLC",
-        "facility_amount": "77000000.00",
+        "borrower_name": "Orchard Gate Property Group LLC",
+        "facility_amount": "62000000.00",
         "currency": "USD",
-        "maturity_date": "2031-09-30",
-        "interest_rate_margin": "2.95",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.75",
         "governing_law": "Delaware",
         "financial_covenant_leverage_max": "3.25"
       },
       "needs_review": false,
       "expected_rule_ids": [],
       "failure_mode": null,
-      "notes": "All seven fields are stated once with valid source spans.",
+      "notes": "Uses 'Applicable Rate' instead of the baseline labels.",
       "synthetic": true
     },
     {
-      "record_id": "record_clean_06",
-      "title": "Clean record 06",
-      "document": "data/agreements/record_clean_06.txt",
+      "record_id": "record_heldout_phrase_alpha",
+      "title": "Held-out clean record using all three alternate phrases (alpha)",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_phrase_alpha.txt",
+      "expected_fields": {
+        "borrower_name": "Orchard Gate Property Group LLC",
+        "facility_amount": "68000000.00",
+        "currency": "USD",
+        "maturity_date": "2031-12-31",
+        "interest_rate_margin": "3.10",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.25"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_phrase_beta",
+      "title": "Held-out clean record using all three alternate phrases (beta)",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_phrase_beta.txt",
+      "expected_fields": {
+        "borrower_name": "Sable Creek Textiles Inc",
+        "facility_amount": "77000000.00",
+        "currency": "EUR",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.75",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.50"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_phrase_gamma",
+      "title": "Held-out clean record using all three alternate phrases (gamma)",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_phrase_gamma.txt",
+      "expected_fields": {
+        "borrower_name": "Tidewater Drafting Services LLC",
+        "facility_amount": "86000000.00",
+        "currency": "GBP",
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "4.25",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.75"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_phrase_delta",
+      "title": "Held-out clean record using all three alternate phrases (delta)",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_phrase_delta.txt",
+      "expected_fields": {
+        "borrower_name": "Kestrel Point Diagnostics LLC",
+        "facility_amount": "95000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "2.95",
+        "governing_law": "Texas",
+        "financial_covenant_leverage_max": "4.00"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_phrase_epsilon",
+      "title": "Held-out clean record using all three alternate phrases (epsilon)",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_phrase_epsilon.txt",
+      "expected_fields": {
+        "borrower_name": "Juniper Lantern Studios LLC",
+        "facility_amount": "104000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-09-30",
+        "interest_rate_margin": "3.25",
+        "governing_law": "Oregon",
+        "financial_covenant_leverage_max": "3.00"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Held-out support for the promoted facility, governing-law and applicable-rate rules.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_original_alpha",
+      "title": "Held-out original-principal-only amount",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_original_alpha.txt",
+      "expected_fields": {
+        "borrower_name": "Copper Finch Hardware Co",
+        "facility_amount": "48000000.00",
+        "currency": "USD",
+        "maturity_date": "2032-06-30",
+        "interest_rate_margin": "2.75",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Only the 'original principal amount of' wording states the facility amount; the bad rule gets this one right.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_original_vs_current",
+      "title": "Held-out original versus increased facility amount",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_original_vs_current.txt",
+      "expected_fields": {
+        "borrower_name": "Meadowline Transport LLC",
+        "facility_amount": "75000000.00",
+        "currency": "USD",
+        "maturity_date": "2030-12-31",
+        "interest_rate_margin": "3.50",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.50"
+      },
+      "needs_review": false,
+      "expected_rule_ids": [],
+      "failure_mode": null,
+      "notes": "Baseline correctly reads the Facility Amount (USD 75,000,000); the bad rule would regress it to USD 50,000,000.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_footnote_leverage",
+      "title": "Held-out silent error: leverage footnote",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_footnote_leverage.txt",
+      "expected_fields": {
+        "borrower_name": "Pinecrest Sample Foods Inc",
+        "facility_amount": "70000000.00",
+        "currency": "USD",
+        "maturity_date": "2032-03-31",
+        "interest_rate_margin": "3.40",
+        "governing_law": "New York",
+        "financial_covenant_leverage_max": "3.50"
+      },
+      "needs_review": true,
+      "expected_rule_ids": [],
+      "failure_mode": "silent_footnote",
+      "notes": "No rule fires: only the table value has the label. The footnote raises the effective maximum to 3.50x, so the auto-accepted 4.00x is a silent error.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_footnote_amount",
+      "title": "Held-out silent error: facility amount footnote",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_footnote_amount.txt",
+      "expected_fields": {
+        "borrower_name": "Brookmere Dental Partners LLC",
+        "facility_amount": "100000000.00",
+        "currency": "USD",
+        "maturity_date": "2031-06-30",
+        "interest_rate_margin": "3.20",
+        "governing_law": "Delaware",
+        "financial_covenant_leverage_max": "3.25"
+      },
+      "needs_review": true,
+      "expected_rule_ids": [],
+      "failure_mode": "silent_footnote",
+      "notes": "No rule fires: the footnote changes the committed amount to USD 100,000,000 without repeating the 'Facility Amount' label.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_heldout_footnote_margin",
+      "title": "Held-out silent error: margin footnote",
+      "split": "heldout",
+      "document": "data/agreements/record_heldout_footnote_margin.txt",
+      "expected_fields": {
+        "borrower_name": "Example Borrower Holdings LLC",
+        "facility_amount": "65000000.00",
+        "currency": "USD",
+        "maturity_date": "2031-09-30",
+        "interest_rate_margin": "3.75",
+        "governing_law": "California",
+        "financial_covenant_leverage_max": "3.50"
+      },
+      "needs_review": true,
+      "expected_rule_ids": [],
+      "failure_mode": "silent_footnote",
+      "notes": "No rule fires: the footnote raises the margin to 3.75% without repeating the table label.",
+      "synthetic": true
+    },
+    {
+      "record_id": "record_clean_01",
+      "title": "Clean record 01",
+      "split": "learning",
+      "document": "data/agreements/record_clean_01.txt",
       "expected_fields": {
         "borrower_name": "Juniper Ridge Foods Inc",
         "facility_amount": "86000000.00",
@@ -633,9 +712,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_07",
-      "title": "Clean record 07",
-      "document": "data/agreements/record_clean_07.txt",
+      "record_id": "record_clean_02",
+      "title": "Clean record 02",
+      "split": "learning",
+      "document": "data/agreements/record_clean_02.txt",
       "expected_fields": {
         "borrower_name": "Alder and Finch Logistics LLC",
         "facility_amount": "95000000.00",
@@ -652,9 +732,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_08",
-      "title": "Clean record 08",
-      "document": "data/agreements/record_clean_08.txt",
+      "record_id": "record_clean_03",
+      "title": "Clean record 03",
+      "split": "learning",
+      "document": "data/agreements/record_clean_03.txt",
       "expected_fields": {
         "borrower_name": "Blue Harbor Senior Care LLC",
         "facility_amount": "104000000.00",
@@ -671,9 +752,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_09",
-      "title": "Clean record 09",
-      "document": "data/agreements/record_clean_09.txt",
+      "record_id": "record_clean_04",
+      "title": "Clean record 04",
+      "split": "learning",
+      "document": "data/agreements/record_clean_04.txt",
       "expected_fields": {
         "borrower_name": "Cedarline Software Corp",
         "facility_amount": "50000000.00",
@@ -690,9 +772,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_10",
-      "title": "Clean record 10",
-      "document": "data/agreements/record_clean_10.txt",
+      "record_id": "record_clean_05",
+      "title": "Clean record 05",
+      "split": "learning",
+      "document": "data/agreements/record_clean_05.txt",
       "expected_fields": {
         "borrower_name": "Marlowe Street Retail LLC",
         "facility_amount": "59000000.00",
@@ -709,9 +792,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_11",
-      "title": "Clean record 11",
-      "document": "data/agreements/record_clean_11.txt",
+      "record_id": "record_clean_06",
+      "title": "Clean record 06",
+      "split": "learning",
+      "document": "data/agreements/record_clean_06.txt",
       "expected_fields": {
         "borrower_name": "Quarry Lane Energy Services LLC",
         "facility_amount": "68000000.00",
@@ -728,9 +812,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_12",
-      "title": "Clean record 12",
-      "document": "data/agreements/record_clean_12.txt",
+      "record_id": "record_clean_07",
+      "title": "Clean record 07",
+      "split": "learning",
+      "document": "data/agreements/record_clean_07.txt",
       "expected_fields": {
         "borrower_name": "Summit Kettle Brewing Co",
         "facility_amount": "77000000.00",
@@ -747,9 +832,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_13",
-      "title": "Clean record 13",
-      "document": "data/agreements/record_clean_13.txt",
+      "record_id": "record_clean_08",
+      "title": "Clean record 08",
+      "split": "learning",
+      "document": "data/agreements/record_clean_08.txt",
       "expected_fields": {
         "borrower_name": "Willow Bend Medical Group LLC",
         "facility_amount": "86000000.00",
@@ -766,9 +852,10 @@
       "synthetic": true
     },
     {
-      "record_id": "record_clean_14",
-      "title": "Clean record 14",
-      "document": "data/agreements/record_clean_14.txt",
+      "record_id": "record_clean_09",
+      "title": "Clean record 09",
+      "split": "learning",
+      "document": "data/agreements/record_clean_09.txt",
       "expected_fields": {
         "borrower_name": "Lantern Bay Marine Supply LLC",
         "facility_amount": "95000000.00",
