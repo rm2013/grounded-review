@@ -34,7 +34,10 @@ The repository uses Vercel’s **FastAPI framework preset**: `index.py` at the p
 EXTRACTOR=mock
 AUDIT_LOG_PATH=/tmp/grounded-review/audit_log.jsonl
 REVIEWS_PATH=/tmp/grounded-review/reviews.json
+CRON_SECRET=<a long random value; required for the nightly reset>
 ```
+
+Vercel deployments automatically run in **public read-only mode**: visitor review submissions and rule toggles return HTTP 403 and do not change shared state. Rate limits (`120` API requests / `20` mutations per 60 seconds), a `64 KiB` request-body limit and field length limits apply by default. The `vercel.json` cron calls `/api/internal/nightly-reset` at `03:00 UTC` with `Authorization: Bearer $CRON_SECRET` to clear ephemeral `/tmp` state.
 
 3. Deploy with `vercel --prod`, or let the GitHub integration deploy `main`.
 4. Verify `https://<your-project>.vercel.app/api/health` and `https://<your-project>.vercel.app/`.

@@ -1,6 +1,7 @@
 """Application services used by the FastAPI layer and scripts."""
 from __future__ import annotations
 
+import hmac
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -16,13 +17,19 @@ from app.audit import (
 from app.banner import BANNER, RESULTS_LABEL, SYNTHETIC_NOTE
 from app.config import (
     ROOT,
+    audit_log_path,
     benchmark_dir,
     confidence_threshold,
     corrections_path,
+    cron_secret,
     data_dir,
+    nightly_reset_marker_path,
+    nightly_reset_schedule,
+    public_mode,
     r6_fp_budget,
     r6_min_routing_precision,
     reports_dir,
+    reviews_path,
     rule_cluster_threshold,
     rule_min_precision,
     rule_min_support,
@@ -34,6 +41,11 @@ from app.pipeline import review_decision_from_payload, run_pipeline
 from app.rule_learning import cluster_corrections, load_corrections
 from app.rules import RULES, detect_footnote_values
 from app.rules_engine import enabled_rules, load_registry, set_rule_enabled
+from app.security import (
+    PUBLIC_MODE_REVIEW_MESSAGE,
+    PUBLIC_MODE_TOGGLE_MESSAGE,
+    PublicModeError,
+)
 
 WALKTHROUGH_QUESTION = "What happens when a financial review is missing a source?"
 NAMED_RECORDS = ["record_complete", "record_missing_source"]
@@ -221,6 +233,7 @@ def get_walkthrough() -> dict[str, Any]:
         "synthetic": True,
         "banner": BANNER,
         "results_label": RESULTS_LABEL,
+        "public_mode": public_mode(),
         "dataset": WALKTHROUGH_DATASET,
         "question": WALKTHROUGH_QUESTION,
         "records": views,
@@ -262,6 +275,7 @@ def get_queue() -> dict[str, Any]:
     return {
         "synthetic": True,
         "banner": BANNER,
+        "public_mode": public_mode(),
         "dataset": WALKTHROUGH_DATASET,
         "queue": pending,
         "pending_count": len(pending),
@@ -277,6 +291,7 @@ def get_record_detail(record_id: str) -> dict[str, Any]:
     view = build_record_view(records[record_id])
     review = read_reviews().get(record_id)
     view["dataset"] = WALKTHROUGH_DATASET
+    view["public_mode"] = public_mode()
     view["review"] = review
     view["awaiting_review"] = view["route"] == "human_review" and not (
         review and review.get("status") == "completed"
@@ -285,6 +300,8 @@ def get_record_detail(record_id: str) -> dict[str, Any]:
 
 
 def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if public_mode():
+        raise PublicModeError(PUBLIC_MODE_REVIEW_MESSAGE)
     records = golden_by_id()
     if record_id not in records:
         raise KeyError(f"Unknown record: {record_id}")
@@ -364,6 +381,7 @@ def get_audit_log(limit: int | None = None) -> dict[str, Any]:
     return {
         "synthetic": True,
         "banner": BANNER,
+        "public_mode": public_mode(),
         "dataset": WALKTHROUGH_DATASET,
         "entries": list(reversed(entries)),
         "count": len(entries),
@@ -474,6 +492,7 @@ def get_rules_view() -> dict[str, Any]:
         "synthetic": True,
         "banner": BANNER,
         "results_label": RESULTS_LABEL,
+        "public_mode": public_mode(),
         "dataset": BENCHMARK_DATASET,
         "dataset_label": BENCHMARK_DATASET["label"],
         "benchmark_checksum": checksum,
@@ -503,6 +522,8 @@ def get_rules_view() -> dict[str, Any]:
 
 
 def toggle_rule(rule_id: str, enabled: bool) -> dict[str, Any]:
+    if public_mode():
+        raise PublicModeError(PUBLIC_MODE_TOGGLE_MESSAGE)
     registry = set_rule_enabled(
         rule_id,
         bool(enabled),
@@ -635,6 +656,7 @@ def get_eval_view() -> dict[str, Any]:
         "synthetic": True,
         "banner": BANNER,
         "results_label": RESULTS_LABEL,
+        "public_mode": public_mode(),
         "synthetic_note": SYNTHETIC_NOTE,
         "split_note": SPLIT_NOTE,
         "dataset": BENCHMARK_DATASET,
@@ -663,3 +685,49 @@ def get_eval_view() -> dict[str, Any]:
         "learn_report": report,
         "live_drift": live_rule_drift(report),
     }
+
+
+# -----------------------------------------------------------------------
+# Public-mode housekeeping: nightly reset
+# -----------------------------------------------------------------------
+
+
+def last_nightly_reset() -> dict[str, Any] | None:
+    path = nightly_reset_marker_path()
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+def run_nightly_reset(authorization: str | None) -> dict[str, Any]:
+    """Clear ephemeral runtime state. Requires ``Authorization: Bearer $CRON_SECRET``."""
+    secret = cron_secret()
+    if not secret:
+        raise RuntimeError("Nightly reset is not configured: CRON_SECRET is required.")
+    expected = f"Bearer {secret}"
+    if not authorization or not hmac.compare_digest(authorization, expected):
+        raise PermissionError("Unauthorized")
+    timestamp = utc_now_iso()
+    cleared: list[str] = []
+    audit = audit_log_path()
+    audit.parent.mkdir(parents=True, exist_ok=True)
+    audit.write_text("", encoding="utf-8")
+    cleared.append(str(audit))
+    reviews = reviews_path()
+    reviews.parent.mkdir(parents=True, exist_ok=True)
+    reviews.write_text("{}\n", encoding="utf-8")
+    cleared.append(str(reviews))
+    marker = {
+        "reset_at": timestamp,
+        "public_mode": public_mode(),
+        "schedule": nightly_reset_schedule(),
+        "cleared": cleared,
+    }
+    marker_path = nightly_reset_marker_path()
+    marker_path.parent.mkdir(parents=True, exist_ok=True)
+    marker_path.write_text(json.dumps(marker, indent=2) + "\n", encoding="utf-8")
+    return marker

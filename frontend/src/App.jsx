@@ -1,5 +1,5 @@
-import React from 'react';
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import WalkthroughPage from './pages/WalkthroughPage.jsx';
 import ReviewQueuePage from './pages/ReviewQueuePage.jsx';
 import RulesPage from './pages/RulesPage.jsx';
@@ -14,15 +14,79 @@ const NAV = [
   { to: '/audit', label: 'Audit log' },
 ];
 
+const SITE_URL = 'https://grounded-review.ssc-i.com';
+
+const ROUTE_META = {
+  '/': {
+    title: 'Walkthrough · grounded-review',
+    description:
+      'What happens when a financial review is missing a source? Side-by-side synthetic walkthrough of deterministic evidence routing.',
+  },
+  '/review': {
+    title: 'Review queue · grounded-review',
+    description:
+      'Synthetic review queue: inspect flagged fields, evidence gaps and source spans, then choose an explicit decision.',
+  },
+  '/rules': {
+    title: 'Rules · grounded-review',
+    description:
+      'Promoted and rejected deterministic rules, R6 footnote validator, determinism share and held-out gate evidence.',
+  },
+  '/eval': {
+    title: 'Evaluation · grounded-review',
+    description:
+      'Held-out benchmark evaluation: field P/R/F1, routing confusion matrix, silent errors, format drift and PR curve.',
+  },
+  '/audit': {
+    title: 'Audit log · grounded-review',
+    description:
+      'Append-only synthetic audit log of routing events, auto-accept decisions and reviewer decisions.',
+  },
+};
+
+function setMeta(attribute, key, content) {
+  let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('content', content);
+}
+
+function updateDocumentMeta(pathname) {
+  const meta = ROUTE_META[pathname] || ROUTE_META['/'];
+  const canonicalUrl = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
+  document.title = meta.title;
+  setMeta('name', 'description', meta.description);
+  setMeta('property', 'og:title', meta.title);
+  setMeta('property', 'og:description', meta.description);
+  setMeta('property', 'og:url', canonicalUrl);
+  setMeta('name', 'twitter:title', meta.title);
+  setMeta('name', 'twitter:description', meta.description);
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute('href', canonicalUrl);
+}
+
 export default function App() {
+  const location = useLocation();
+  useEffect(() => {
+    updateDocumentMeta(location.pathname);
+  }, [location.pathname]);
+
   return (
     <div className="app-shell">
-      <div className="synthetic-banner" role="banner">
+      <aside className="synthetic-banner" aria-label="Synthetic demo notice">
         <strong>SYNTHETIC DEMO - NOT REAL DATA</strong>
         <span>
           Fictional companies, generated credit-agreement excerpts and synthetic demo results only.
         </span>
-      </div>
+      </aside>
       <header className="app-header">
         <div className="brand">
           <div className="brand-mark" aria-hidden="true">GR</div>

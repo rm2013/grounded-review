@@ -40,7 +40,7 @@ function RoutingTable({ before, after, neverRoute }) {
     { label: 'Never-route baseline', m: neverRoute },
   ];
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0}>
       <table className="data-table compact-table">
         <thead>
           <tr>
@@ -116,7 +116,7 @@ function FormatDriftSection({ drift, intervalNote }) {
         <strong>{drift.records_routed_to_review}</strong>; fell back to model:{' '}
         <strong>{drift.records_fell_back_to_model}</strong>.
       </div>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0}>
         <table className="data-table compact-table">
           <thead>
             <tr>
@@ -144,7 +144,7 @@ function FormatDriftSection({ drift, intervalNote }) {
       </div>
       {(drift.examples || []).length > 0 ? (
         <div className="drift-examples">
-          <h4>Drift examples (promoted rule did not match; provenance fell back to the model)</h4>
+          <h3>Drift examples (promoted rule did not match; provenance fell back to the model)</h3>
           {(drift.examples || []).map((ex) => (
             <div key={ex.record_id} className="drift-example">
               <div>
@@ -158,7 +158,7 @@ function FormatDriftSection({ drift, intervalNote }) {
                   <span className="muted">no rule fired</span>
                 )}
               </div>
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="data-table compact-table">
                   <thead>
                     <tr>
@@ -201,8 +201,29 @@ export default function EvalPage() {
   };
   useEffect(load, []);
 
-  if (error) return <ErrorBox error={error} onRetry={load} />;
-  if (!data) return <Loading label="Evaluating the 300-record benchmark held-out split and sweeping the confidence threshold…" />;
+  if (error) {
+    return (
+      <div className="page">
+        <div className="page-heading">
+          <div className="eyebrow">Evaluation · Benchmark held-out split · Synthetic demo results</div>
+          <h1>Evaluation</h1>
+        </div>
+        <ErrorBox error={error} onRetry={load} />
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="page">
+        <div className="page-heading">
+          <div className="eyebrow">Evaluation · Benchmark held-out split · Synthetic demo results</div>
+          <h1>Evaluation</h1>
+          <p className="lede">Loading the held-out benchmark evaluation and precision-recall sweep…</p>
+        </div>
+        <Loading label="Evaluating the 300-record benchmark held-out split and sweeping the confidence threshold…" />
+      </div>
+    );
+  }
 
   const { before, after, pr_curves: curves, learn_report: report } = data;
   const bfm = before.field_metrics;
@@ -232,6 +253,13 @@ export default function EvalPage() {
         The default extractor is a deterministic mock. These metrics show workflow mechanics and the
         learning-loop guardrails, not LLM extraction quality.
       </div>
+
+      {data.public_mode ? (
+        <div className="notice-strip notice-good" role="status">
+          <strong>Public read-only mode.</strong> Visitor actions are disabled; evaluation and rule state are
+          read-only on this deployment.
+        </div>
+      ) : null}
 
       {votes.differs ? (
         <div className="drift-banner" role="status">
@@ -289,7 +317,7 @@ export default function EvalPage() {
           different prediction. <strong>TN</strong>: both null. A wrong non-null value counts as both FP and
           FN. A zero denominator is shown as <code>undefined</code>, never 0.
         </p>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table eval-table">
             <thead>
               <tr>

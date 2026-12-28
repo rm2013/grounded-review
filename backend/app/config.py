@@ -97,8 +97,63 @@ def frontend_dist() -> Path:
     return ROOT / "frontend" / "dist"
 
 
+def frontend_public_dir() -> Path:
+    """Committed static metadata files (robots, sitemap, favicon, OG image).
+
+    Kept under backend/app/static so they are always present in the Python
+    function bundle; Vite also uses this directory as its publicDir.
+    """
+    return ROOT / "backend" / "app" / "static"
+
+
+def public_mode() -> bool:
+    """Whether visitor actions are read-only.
+
+    Explicit PUBLIC_MODE=1/0 wins. Otherwise Vercel deployments (VERCEL is set
+    by the platform) default to public read-only mode, while local/Docker runs
+    stay interactive.
+    """
+    raw = os.getenv("PUBLIC_MODE")
+    if raw is not None and raw.strip() != "":
+        return raw.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(os.getenv("VERCEL"))
+
+
 def extractor_name() -> str:
+    # Public deployments never expose the optional paid extractor to visitors.
+    if public_mode():
+        return "mock"
     return os.getenv("EXTRACTOR", "mock").strip().lower() or "mock"
+
+
+def max_request_body_bytes() -> int:
+    return int(os.getenv("MAX_REQUEST_BODY_BYTES", "65536"))
+
+
+def rate_limit_max_requests() -> int:
+    return int(os.getenv("RATE_LIMIT_MAX_REQUESTS", "120"))
+
+
+def rate_limit_mutation_max_requests() -> int:
+    return int(os.getenv("RATE_LIMIT_MUTATION_MAX_REQUESTS", "20"))
+
+
+def rate_limit_window_seconds() -> int:
+    return int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
+
+
+def cron_secret() -> str:
+    return os.getenv("CRON_SECRET", "")
+
+
+def nightly_reset_marker_path() -> Path:
+    return Path(
+        os.getenv("NIGHTLY_RESET_MARKER_PATH", str(runtime_dir() / "nightly_reset.json"))
+    )
+
+
+def nightly_reset_schedule() -> str:
+    return "0 3 * * *"
 
 
 def confidence_threshold() -> float:

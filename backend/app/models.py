@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SourceSpan(BaseModel):
@@ -59,14 +59,18 @@ class ValidationResult(BaseModel):
 
 
 class FieldDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     action: Literal["accept", "edit", "not_stated"]
-    value: str | None = None
-    pattern: str | None = None
+    value: str | None = Field(default=None, max_length=500)
+    pattern: str | None = Field(default=None, max_length=200)
 
 
 class ReviewDecision(BaseModel):
-    reviewer: str = "demo-reviewer"
-    field_decisions: dict[str, FieldDecision] = Field(default_factory=dict)
+    model_config = ConfigDict(extra="forbid")
+
+    reviewer: str = Field(default="demo-reviewer", min_length=1, max_length=80)
+    field_decisions: dict[str, FieldDecision] = Field(default_factory=dict, max_length=7)
 
 
 class ReviewDecisionError(ValueError):

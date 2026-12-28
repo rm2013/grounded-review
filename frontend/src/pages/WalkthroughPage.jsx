@@ -108,7 +108,7 @@ export default function WalkthroughPage() {
           The router sends a record to human review if any rule fails. There is no model-provided route or
           approval field.
         </p>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table compact-table">
             <thead>
               <tr>

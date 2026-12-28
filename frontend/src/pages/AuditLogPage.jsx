@@ -59,6 +59,11 @@ export default function AuditLogPage() {
           Benchmark records are never written to this audit log; benchmark evaluation runs do not create
           runtime audit events.
         </div>
+        {data.public_mode ? (
+          <div className="dataset-line dataset-note">
+            Public read-only mode: visitor review actions are disabled and cannot change this log.
+          </div>
+        ) : null}
       </div>
 
       <div className="notice-strip">
@@ -88,7 +93,7 @@ export default function AuditLogPage() {
           <h2>{FILTERS.find((f) => f.value === filter)?.label}</h2>
           <span className="count-pill">{entries.length} entries · newest first</span>
         </div>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table audit-table">
             <thead>
               <tr>

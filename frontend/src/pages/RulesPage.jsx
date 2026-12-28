@@ -33,7 +33,7 @@ function EvidenceTable({ evidence }) {
     return <p className="muted small">No held-out fires.</p>;
   }
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0}>
       <table className="data-table compact-table">
         <thead>
           <tr>
@@ -64,13 +64,13 @@ function EvidenceTable({ evidence }) {
   );
 }
 
-function RuleCard({ rule, onToggle, busy, minSupport }) {
+function RuleCard({ rule, onToggle, busy, minSupport, publicMode }) {
   const ev = rule.evidence || {};
   const held = ev.heldout_split || {};
   const learn = ev.learning_split || {};
   const checks = rule.checks || [];
   const promoted = rule.status === 'promoted';
-  const canToggle = promoted && rule.live_present;
+  const canToggle = promoted && rule.live_present && !publicMode;
   const liveDisabled = promoted && !rule.live_present;
   const isEnabled = promoted && rule.live_present && rule.enabled;
 
@@ -100,13 +100,16 @@ function RuleCard({ rule, onToggle, busy, minSupport }) {
             disabled={!canToggle || busy}
             onClick={() => onToggle(rule)}
             title={
-              liveDisabled
-                ? 'Run `make learn RESET=1` to apply the learn report to live state before toggling.'
-                : undefined
+              publicMode
+                ? 'Public read-only demo: rule toggles are disabled.'
+                : liveDisabled
+                  ? 'Run `make learn RESET=1` to apply the learn report to live state before toggling.'
+                  : undefined
             }
           >
             {busy ? 'Updating…' : isEnabled ? 'Disable rule (rollback)' : 'Enable rule'}
           </button>
+          {publicMode ? <div className="muted small">Read-only public demo</div> : null}
           {liveDisabled ? (
             <div className="muted small">Run <code>make learn RESET=1</code> to apply this report live.</div>
           ) : null}
@@ -194,7 +197,7 @@ function DeterminismChart({ cycles }) {
   const maxShare = Math.max(...cycles.map((c) => c.determinism_share || 0), 0.05);
   const axisMax = Math.max(0.05, Math.ceil(maxShare * 20) / 20); // nearest 5%
   return (
-    <div className="det-chart-wrap">
+    <div className="det-chart-wrap" tabIndex={0} aria-label="Scrollable determinism share chart">
       <div className="det-chart" role="img" aria-label="Determinism share across learning cycles">
         {cycles.map((c) => {
           const heightPct = Math.max(1.5, ((c.determinism_share || 0) / axisMax) * 100);
@@ -290,6 +293,13 @@ export default function RulesPage() {
         </div>
       </div>
 
+      {data.public_mode ? (
+        <div className="notice-strip notice-good" role="status">
+          <strong>Public read-only mode.</strong> Visitor rule toggles are disabled on this deployment and do
+          not change shared state.
+        </div>
+      ) : null}
+
       <div className="notice-strip">
         <strong>Synthetic demo results.</strong> Corrections and candidate rules come only from the
         300-record benchmark learning split (190 records). Rule precision, coverage, support, micro-F1 and
@@ -363,7 +373,7 @@ export default function RulesPage() {
           <h2>Learning-set correction clusters</h2>
           <span className="count-pill">Threshold {data.cluster_threshold} corrections</span>
         </div>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table compact-table">
             <thead>
               <tr>
@@ -411,6 +421,7 @@ export default function RulesPage() {
               onToggle={toggleRule}
               busy={busyRule === rule.id}
               minSupport={data.min_rule_support}
+              publicMode={data.public_mode}
             />
           ))
         )}
@@ -431,6 +442,7 @@ export default function RulesPage() {
               onToggle={toggleRule}
               busy={busyRule === rule.id}
               minSupport={data.min_rule_support}
+              publicMode={data.public_mode}
             />
           ))
         )}

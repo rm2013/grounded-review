@@ -173,6 +173,14 @@ export default function ReviewQueuePage() {
         </div>
       </div>
 
+      {queueData.public_mode ? (
+        <div className="notice-strip notice-good" role="status">
+          <strong>Public read-only mode.</strong> Visitor review actions are disabled on this deployment and
+          do not change shared state. You can still inspect the flagged records, evidence gaps and source
+          documents.
+        </div>
+      ) : null}
+
       {rejectedSubmission ? (
         <div className="success-box" role="status">
           <strong>Review submitted for {submission.title} ({submission.record_id}).</strong> The decision was
@@ -252,6 +260,13 @@ export default function ReviewQueuePage() {
               <h3>Extracted fields and evidence</h3>
               <FieldTable fields={detail.fields} threshold={detail.validation.threshold} />
 
+              {queueData.public_mode && !isSubmitted ? (
+                <div className="notice-strip">
+                  <strong>Read-only public demo.</strong> The review form is disabled. The API rejects
+                  visitor review submissions with HTTP 403, and live corrections never feed rule promotion.
+                </div>
+              ) : null}
+
               {isSubmitted ? (
                 <div className="success-box" role="status">
                   <h3>Decision recorded</h3>
@@ -262,7 +277,7 @@ export default function ReviewQueuePage() {
                     Reviewer: {submission.review.reviewer} · {displayTimestamp(submission.audit_entry.timestamp)} ·
                     audit event: <code>{submission.audit_entry.event_type}</code>
                   </p>
-                  <div className="mini-table-wrap">
+                  <div className="mini-table-wrap" tabIndex={0}>
                     <table className="data-table compact-table">
                       <thead>
                         <tr>
@@ -288,7 +303,7 @@ export default function ReviewQueuePage() {
                     </table>
                   </div>
                 </div>
-              ) : (
+              ) : queueData.public_mode ? null : (
                 <form className="review-form" onSubmit={submit}>
                   <h3>Reviewer decision</h3>
                   <p className="muted small">
@@ -308,7 +323,7 @@ export default function ReviewQueuePage() {
                     />
                   </div>
 
-                  <div className="table-wrap">
+                  <div className="table-wrap" tabIndex={0}>
                     <table className="data-table decision-table">
                       <thead>
                         <tr>

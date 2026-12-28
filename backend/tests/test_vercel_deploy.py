@@ -19,6 +19,18 @@ def test_vercel_config_uses_fastapi_preset_public_output_and_spa_rewrites():
     assert all(r["destination"] == "/index.html" for r in config["rewrites"])
     # The old /api file-function rewrite must not compete with the FastAPI preset.
     assert not any("/api/" in r["source"] for r in config["rewrites"])
+    header_keys = {h["key"] for h in config["headers"][0]["headers"]}
+    assert {
+        "Strict-Transport-Security",
+        "Content-Security-Policy",
+        "X-Content-Type-Options",
+        "X-Frame-Options",
+        "Referrer-Policy",
+        "Permissions-Policy",
+    }.issubset(header_keys)
+    assert config["crons"] == [
+        {"path": "/api/internal/nightly-reset", "schedule": "0 3 * * *"}
+    ]
 
 
 def test_vercel_entrypoint_is_configured_at_project_root():
@@ -29,6 +41,32 @@ def test_vercel_entrypoint_is_configured_at_project_root():
     ignore = (ROOT / ".vercelignore").read_text().splitlines()
     for entry in [".venv", "frontend/node_modules", ".vercel", ".env"]:
         assert entry in ignore
+
+
+def test_frontend_has_social_metadata_favicon_noscript_and_preview_image():
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    for needle in [
+        'rel="canonical"',
+        'property="og:title"',
+        'property="og:description"',
+        'property="og:image"',
+        'property="og:image:width" content="1200"',
+        'property="og:image:height" content="630"',
+        'name="twitter:card" content="summary_large_image"',
+        'name="twitter:image"',
+        'rel="icon"',
+        "<noscript>",
+    ]:
+        assert needle in html, needle
+    public = ROOT / "backend" / "app" / "static"
+    assert (public / "favicon.svg").exists()
+    assert "Sitemap:" in (public / "robots.txt").read_text(encoding="utf-8")
+    assert "<urlset" in (public / "sitemap.xml").read_text(encoding="utf-8")
+    png = (public / "og-image.png").read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    width = int.from_bytes(png[16:20], "big")
+    height = int.from_bytes(png[20:24], "big")
+    assert (width, height) == (1200, 630)
 
 
 def test_vercel_python_entrypoint_exports_the_fastapi_app():

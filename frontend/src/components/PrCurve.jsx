@@ -118,7 +118,7 @@ export default function PrCurve({ baseline, after }) {
         ) : null}
       </svg>
       <p className="chart-caption">{after.caption}</p>
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0}>
         <table className="data-table compact-table">
           <thead>
             <tr>

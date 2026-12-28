@@ -94,14 +94,14 @@ export function DocumentPanel({ document, title = 'Source document', defaultOpen
       <summary>
         {title} <span className="muted">· {words} words</span>
       </summary>
-      <pre className="document-text">{document}</pre>
+      <pre className="document-text" tabIndex={0} aria-label="Source document text">{document}</pre>
     </details>
   );
 }
 
 export function FieldTable({ fields, threshold = 0.8, dense = false }) {
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0}>
       <table className={`data-table field-table ${dense ? 'table-dense' : ''}`}>
         <colgroup>
           <col style={{ width: '23%' }} />
@@ -190,7 +190,7 @@ export function ConfusionMatrix({ metrics, title }) {
   if (!metrics) return null;
   return (
     <div className="confusion-card">
-      <h4>{title}</h4>
+      <h3>{title}</h3>
       <table className="confusion-table">
         <thead>
           <tr>
