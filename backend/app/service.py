@@ -18,6 +18,7 @@ from app.banner import BANNER, RESULTS_LABEL, SYNTHETIC_NOTE
 from app.config import (
     ROOT,
     audit_log_path,
+    audit_seed_path,
     benchmark_dir,
     confidence_threshold,
     corrections_path,
@@ -376,6 +377,13 @@ def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 def get_audit_log(limit: int | None = None) -> dict[str, Any]:
     entries = read_audit_log()
+    audit_source = "runtime" if entries else "none"
+    if not entries:
+        seed = audit_seed_path()
+        if seed.exists():
+            entries = read_audit_log(seed)
+            audit_source = "seeded_read_only" if entries else "none"
+    total = len(entries)
     if limit is not None:
         entries = entries[-limit:]
     return {
@@ -383,6 +391,8 @@ def get_audit_log(limit: int | None = None) -> dict[str, Any]:
         "banner": BANNER,
         "public_mode": public_mode(),
         "dataset": WALKTHROUGH_DATASET,
+        "audit_source": audit_source,
+        "total_count": total,
         "entries": list(reversed(entries)),
         "count": len(entries),
     }

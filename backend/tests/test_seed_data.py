@@ -97,3 +97,23 @@ def test_benchmark_checksums_detect_generator_drift():
     assert len(lines) == 303  # 300 documents + golden_set + reviewer_corrections + proposals
     assert any(line.endswith("  golden_set.json") for line in lines)
     assert (ROOT / "data" / "benchmark" / "CHECKSUM").exists()
+
+
+def test_committed_audit_seed_is_system_generated_fixed_clock_and_walkthrough_only():
+    seed_path = ROOT / "data" / "audit_seed.jsonl"
+    assert seed_path.exists()
+    entries = [json.loads(line) for line in seed_path.read_text().splitlines() if line.strip()]
+    assert len(entries) == 54
+    assert all(e["system_generated"] is True for e in entries)
+    assert all(e["origin"] == "seeded_system" for e in entries)
+    assert all(e["timestamp"] == "2026-02-14T09:00:00Z" for e in entries)
+    record_ids = {e["record_id"] for e in entries}
+    walk_ids = {
+        r["record_id"]
+        for r in json.loads((ROOT / "data" / "golden_set.json").read_text())["records"]
+    }
+    assert record_ids <= walk_ids
+    assert not any(rid.startswith("bench_") for rid in record_ids)
+    # Routing events are separate from decision events.
+    assert {e["event_type"] for e in entries} == {"routing", "auto_accept_decision"}
+    assert sum(1 for e in entries if e["event_type"] == "routing") == 40

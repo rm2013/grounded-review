@@ -59,6 +59,16 @@ def audit_log_path() -> Path:
     return Path(os.getenv("AUDIT_LOG_PATH", str(runtime_dir() / "audit_log.jsonl")))
 
 
+def audit_seed_path() -> Path:
+    """Committed, read-only system-generated audit baseline for read-only deployments.
+
+    Runtime audit entries (if any) take precedence. When the runtime log is
+    empty or absent - as on Vercel, where data/runtime is not bundled and /tmp
+    is ephemeral - the UI displays this seed instead.
+    """
+    return Path(os.getenv("AUDIT_SEED_PATH", str(data_dir() / "audit_seed.jsonl")))
+
+
 def reviews_path() -> Path:
     return Path(os.getenv("REVIEWS_PATH", str(runtime_dir() / "reviews.json")))
 

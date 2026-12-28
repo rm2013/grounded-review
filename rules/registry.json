@@ -1,7 +1,7 @@
 {
   "registry_version": 1,
   "ruleset_label": "rules-v1",
-  "generated_at": "2026-12-28T09:43:15Z",
+  "generated_at": "2026-12-28T12:11:45Z",
   "cluster_threshold": 3,
   "min_rule_precision": 0.98,
   "min_rule_support": 10,
@@ -328,11 +328,11 @@
           ]
         }
       },
-      "evaluated_at": "2026-12-28T09:43:15Z",
+      "evaluated_at": "2026-12-28T12:11:45Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T09:43:15Z",
+          "at": "2026-12-28T12:11:45Z",
           "registry_version": 1
         }
       ]
@@ -690,11 +690,11 @@
           ]
         }
       },
-      "evaluated_at": "2026-12-28T09:43:15Z",
+      "evaluated_at": "2026-12-28T12:11:45Z",
       "history": [
         {
           "event": "rejected",
-          "at": "2026-12-28T09:43:15Z",
+          "at": "2026-12-28T12:11:45Z",
           "registry_version": 1
         }
       ]
@@ -1021,11 +1021,11 @@
           ]
         }
       },
-      "evaluated_at": "2026-12-28T09:43:15Z",
+      "evaluated_at": "2026-12-28T12:11:45Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T09:43:15Z",
+          "at": "2026-12-28T12:11:45Z",
           "registry_version": 1
         }
       ]
@@ -1352,11 +1352,11 @@
           ]
         }
       },
-      "evaluated_at": "2026-12-28T09:43:15Z",
+      "evaluated_at": "2026-12-28T12:11:45Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T09:43:15Z",
+          "at": "2026-12-28T12:11:45Z",
           "registry_version": 1
         }
       ]
@@ -1604,11 +1604,11 @@
           ]
         }
       },
-      "evaluated_at": "2026-12-28T09:43:15Z",
+      "evaluated_at": "2026-12-28T12:11:45Z",
       "history": [
         {
           "event": "rejected",
-          "at": "2026-12-28T09:43:15Z",
+          "at": "2026-12-28T12:11:45Z",
           "registry_version": 1
         }
       ]
@@ -2294,11 +2294,11 @@
           ]
         }
       },
-      "evaluated_at": "2026-12-28T09:43:15Z",
+      "evaluated_at": "2026-12-28T12:11:45Z",
       "history": [
         {
           "event": "promoted",
-          "at": "2026-12-28T09:43:15Z",
+          "at": "2026-12-28T12:11:45Z",
           "registry_version": 1
         }
       ]
@@ -2516,7 +2516,7 @@
   "history": [
     {
       "event": "learning_run",
-      "at": "2026-12-28T09:43:15Z",
+      "at": "2026-12-28T12:11:45Z",
       "promoted": [
         "DR-001",
         "DR-003",

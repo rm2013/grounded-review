@@ -239,3 +239,33 @@ def test_metadata_files_are_served_with_expected_content_types(tmp_path, monkeyp
         assert og.status_code == 200
         assert og.headers["content-type"] == "image/png"
         assert len(og.content) > 10000
+
+
+def test_audit_falls_back_to_committed_seed_in_read_only_deployment(tmp_path, monkeypatch):
+    _env(monkeypatch, tmp_path, PUBLIC_MODE="1")
+    with TestClient(app) as client:
+        data = client.get("/api/audit").json()
+        assert data["audit_source"] == "seeded_read_only"
+        assert data["total_count"] == 54
+        assert data["count"] == 54
+        assert len(data["entries"]) == 54
+        assert all(e["system_generated"] is True for e in data["entries"])
+        assert all(e["timestamp"] == "2026-02-14T09:00:00Z" for e in data["entries"])
+        assert not any(e["record_id"].startswith("bench_") for e in data["entries"])
+        # Reading the fallback does not create a runtime audit file.
+        assert not (tmp_path / "audit.jsonl").exists()
+        limited = client.get("/api/audit?limit=5").json()
+        assert limited["count"] == 5
+        assert limited["total_count"] == 54
+        # The fallback does not invent any write: public review still returns 403.
+        assert client.post("/api/records/record_missing_source/review", json={"field_decisions": {}}).status_code == 403
+
+
+def test_runtime_audit_entries_take_precedence_over_seed_fallback(tmp_path, monkeypatch):
+    _env(monkeypatch, tmp_path, PUBLIC_MODE="1")
+    (tmp_path / "audit.jsonl").write_text('{"event_type":"routing","record_id":"record_complete","system_generated":true,"timestamp":"2026-02-14T09:00:00Z","rule_ids_fired":[],"route":"auto_accept","origin":"seeded_system"}\n')
+    with TestClient(app) as client:
+        data = client.get("/api/audit").json()
+        assert data["audit_source"] == "runtime"
+        assert data["total_count"] == 1
+        assert data["entries"][0]["record_id"] == "record_complete"

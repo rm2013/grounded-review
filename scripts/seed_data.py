@@ -1370,6 +1370,13 @@ def seed() -> dict:
             clock=SEED_CLOCK,
         )
 
+    # Keep a committed read-only baseline of the seeded audit log. Read-only
+    # deployments (Vercel) do not bundle data/runtime, so the audit API falls
+    # back to this file instead of showing an empty page.
+    runtime_audit = RUNTIME_DIR / "audit_log.jsonl"
+    if runtime_audit.exists():
+        shutil.copyfile(runtime_audit, DATA_DIR / "audit_seed.jsonl")
+
     return {"specs": specs, "docs": docs, "golden": golden, "benchmark": benchmark_info}
 
 
