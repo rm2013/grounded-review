@@ -38,6 +38,15 @@ def _run_isolated(tmp_path, monkeypatch, *, reset=False):
 
     monkeypatch.setattr(learning_module, "runs_dir", lambda: tmp_path / "runs")
     monkeypatch.setattr(learning_module, "reports_dir", lambda: tmp_path / "reports")
+    prompts = tmp_path / "prompts"
+    prompts.mkdir(parents=True, exist_ok=True)
+    prompt_v1 = prompts / "llm_extract_v1.md"
+    if not prompt_v1.exists():
+        prompt_v1.write_text(
+            (ROOT / "prompts" / "llm_extract_v1.md").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+    monkeypatch.setattr(learning_module, "prompts_dir", lambda: prompts)
     monkeypatch.setattr(
         learning_module, "mock_active_path", lambda: tmp_path / "live" / "mock_active.json"
     )
@@ -181,7 +190,7 @@ def test_bad_rule_looks_good_on_learning_set_but_fails_heldout_gate(report):
     assert bad["status"] == "rejected"
     assert bad["enabled"] is False
     # On the learning corrections it is perfect: the trap is only in held-out data.
-    assert bad["evidence"]["learning_split"]["fires"] == 2 + 1  # 3 corrections
+    assert bad["evidence"]["learning_split"]["fires"] == 3
     assert bad["evidence"]["learning_split"]["correct"] == 3
     assert bad["evidence"]["learning_split"]["precision"] == pytest.approx(1.0)
     # On held-out it fires twice, gets the regression guard wrong, and misses support.
@@ -304,6 +313,14 @@ def test_soft_candidates_actual_accept_and_reject(report):
     assert bad["accepted"] is False
     assert "no_previously_correct_record_regresses" in bad["blocking_checks"]
     assert bad["regressions"][0]["record_id"] == "record_heldout_original_vs_current"
+    # Accepted few-shot example is rendered into the next versioned prompt file.
+    assert report["llm_prompt"]["version"] == "llm_extract_v2.md"
+    assert report["llm_prompt"]["accepted_few_shots"] == ["soft_accept_applicable_rate"]
+    prompt_v2 = Path(report["run_dir"]) / "llm_extract_v2.md"
+    assert prompt_v2.exists()
+    prompt_text = prompt_v2.read_text()
+    assert "soft_accept_applicable_rate" in prompt_text
+    assert "soft_reject_original_principal_amount" not in prompt_text
 
 
 def test_determinism_share_cycles(report):

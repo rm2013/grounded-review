@@ -47,11 +47,14 @@ class ClaudeExtractor:
             raise ExtractorConfigurationError(
                 "MODEL_NAME is required when EXTRACTOR=claude. No model name is hardcoded or defaulted."
             )
-        self.prompt_path = Path(
-            prompt_path
-            or os.getenv("LLM_PROMPT_PATH")
-            or (prompts_dir() / "llm_extract_v1.md")
-        )
+        if prompt_path or os.getenv("LLM_PROMPT_PATH"):
+            selected_prompt = prompt_path or os.getenv("LLM_PROMPT_PATH")
+        else:
+            # Use the newest accepted prompt version when the learning loop
+            # has rendered one; otherwise the committed baseline prompt.
+            learned = prompts_dir() / "llm_extract_v2.md"
+            selected_prompt = learned if learned.exists() else (prompts_dir() / "llm_extract_v1.md")
+        self.prompt_path = Path(selected_prompt)
         if not self.prompt_path.exists():
             raise ExtractorConfigurationError(f"Prompt file not found: {self.prompt_path}")
         self.prompt = self.prompt_path.read_text(encoding="utf-8")

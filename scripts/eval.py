@@ -65,6 +65,10 @@ def print_summary(summary: dict, heading: str) -> None:
         print("Macro note: " + "; ".join(notes))
     else:
         print("Macro note: all 7 fields defined for precision, recall and F1; none excluded.")
+    print(
+        f"Micro field accuracy ((TP+TN)/all {mic['tp'] + mic['fp'] + mic['fn'] + mic['tn']} slots): "
+        f"{_metric(mic['accuracy'])} ({mic['tp'] + mic['tn']} correct)"
+    )
 
     r = summary["routing"]
     nr = summary["never_route_baseline"]

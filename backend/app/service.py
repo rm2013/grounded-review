@@ -303,7 +303,12 @@ def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     decision = review_decision_from_payload(payload)
     record = records[record_id]
     document = record_document(record)
-    current = build_record_view(record)
+    current = run_pipeline(
+        record_id=record_id,
+        title=record["title"],
+        document=document,
+        persist=False,
+    )
     if current["route"] != "human_review":
         raise ReviewDecisionError(
             f"Record {record_id} is not awaiting human review (route: {current['route']})"
@@ -314,6 +319,7 @@ def submit_review(record_id: str, payload: dict[str, Any]) -> dict[str, Any]:
             record_id=record_id,
             title=record["title"],
             document=document,
+            precomputed_extraction=current["extraction"],
             reviewer_decision=decision,
             persist=True,
             skip_routing_event=True,

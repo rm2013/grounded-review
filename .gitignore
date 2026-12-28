@@ -8,5 +8,8 @@ frontend/dist/
 data/runtime/
 reports/
 runs/
+extractor_config/mock_active.json
+rules/registry.json
+prompts/llm_extract_v2.md
 *.egg-info/
 .DS_Store

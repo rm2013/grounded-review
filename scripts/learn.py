@@ -54,28 +54,32 @@ def print_report(report: dict) -> None:
 
     print("")
     print("=== Part 3 - Rule promotion candidates (gates on held-out) ===")
+    print("For a rejected candidate, the candidate columns show what would happen if it were promoted; it is NOT applied.")
     h = (
         f"{'Rule':<7} {'Field':<32} {'Fires':>5} {'Correct':>7} {'Rule prec':>9} {'Coverage':>8} "
-        f"{'Micro-F1 before->after':>25} {'Route recall before->after':>28} {'Determinism before->after':>28} {'Decision':<9}"
+        f"{'Micro-F1 before->candidate':>28} {'Route recall before->candidate':>31} {'Determinism before->candidate':>31} {'Decision':<9}"
     )
     print(h)
     print("-" * len(h))
     for item in report["rules"]["candidates"]:
-        rm = item["rule_metrics"]
-        le = item.get("learning_evidence") or {}
+        ev = item.get("evidence") or {}
+        rm = ev.get("heldout_split") or {}
+        le = ev.get("learning_split") or {}
+        before = ev.get("before") or {}
+        after = ev.get("after") or {}
         print(
-            f"{item['rule_id']:<7} {item['field']:<32} {rm['fires']:>5} {rm['correct']:>7} "
-            f"{_m(rm['precision']):>9} {_m(rm['coverage']):>8} "
-            f"{(str(_m(item['before']['micro_f1'])) + ' -> ' + str(_m(item['after']['micro_f1']))):>25} "
-            f"{(str(_m(item['before']['routing_recall'])) + ' -> ' + str(_m(item['after']['routing_recall']))):>28} "
-            f"{(str(_m(item['before']['determinism_share'])) + ' -> ' + str(_m(item['after']['determinism_share']))):>28} "
+            f"{item['id']:<7} {item['field']:<32} {rm.get('fires', 0):>5} {rm.get('correct', 0):>7} "
+            f"{_m(rm.get('precision')):>9} {_m(rm.get('coverage')):>8} "
+            f"{(str(_m(before.get('micro_f1'))) + ' -> ' + str(_m(after.get('micro_f1')))):>28} "
+            f"{(str(_m(before.get('routing_recall'))) + ' -> ' + str(_m(after.get('routing_recall')))):>31} "
+            f"{(str(_m(before.get('determinism_share'))) + ' -> ' + str(_m(after.get('determinism_share')))):>31} "
             f"{item['decision'].upper():<9}"
         )
         print(
             f"  -> learning-set fires={le.get('fires', 0)}, correct={le.get('correct', 0)}; "
-            f"held-out fires={rm['fires']}, correct={rm['correct']}"
+            f"held-out fires={rm.get('fires', 0)}, correct={rm.get('correct', 0)}"
         )
-        print(f"  -> {item['reason']}")
+        print(f"  -> {item.get('decision_reason')}")
         for check in item.get("checks", []):
             if not check.get("passed"):
                 print(f"     FAILED {check['name']}: {check['detail']}")

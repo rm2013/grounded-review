@@ -129,6 +129,51 @@ def test_routing_and_decision_events_are_separate_and_seeded_marked(tmp_path, mo
     assert out["audit_entry"]["event_type"] == "auto_accept_decision"
 
 
+def test_human_review_routing_event_is_separate_from_later_decision(tmp_path, monkeypatch):
+    log = tmp_path / "audit.jsonl"
+    monkeypatch.setenv("AUDIT_LOG_PATH", str(log))
+    rec = BY_ID["record_missing_source"]
+    first = run_pipeline(
+        record_id=rec["record_id"],
+        title=rec["title"],
+        document=doc_for("record_missing_source"),
+        rules=[],
+        persist=True,
+        system_generated=True,
+        clock="2026-02-14T09:00:00Z",
+    )
+    assert first["route"] == "human_review"
+    entries = read_audit_log(log)
+    assert [e["event_type"] for e in entries] == ["routing"]
+    assert entries[0]["rule_ids_fired"] == ["R1"]
+    assert entries[0]["system_generated"] is True
+    assert entries[0]["timestamp"] == "2026-02-14T09:00:00Z"
+
+    second = run_pipeline(
+        record_id=rec["record_id"],
+        title=rec["title"],
+        document=doc_for("record_missing_source"),
+        rules=[],
+        reviewer_decision={
+            "reviewer": "test-reviewer",
+            "field_decisions": {"financial_covenant_leverage_max": {"action": "not_stated"}},
+        },
+        precomputed_extraction=first["extraction"],
+        persist=True,
+        skip_routing_event=True,
+        system_generated=False,
+        clock="2026-03-01T12:30:00Z",
+    )
+    entries = read_audit_log(log)
+    assert [e["event_type"] for e in entries] == ["routing", "reviewer_decision"]
+    assert entries[1]["system_generated"] is False
+    assert entries[1]["origin"] == "runtime"
+    assert entries[1]["timestamp"] == "2026-03-01T12:30:00Z"
+    assert entries[1]["reviewer"] == "test-reviewer"
+    assert entries[1]["rule_ids_fired"] == ["R1"]
+    assert second["audit_entry"]["event_type"] == "reviewer_decision"
+
+
 def test_human_review_continuation_writes_only_decision_event(tmp_path, monkeypatch):
     log = tmp_path / "audit.jsonl"
     monkeypatch.setenv("AUDIT_LOG_PATH", str(log))

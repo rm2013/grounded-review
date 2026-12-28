@@ -17,6 +17,7 @@ from app.banner import BANNER, RESULTS_LABEL
 from app.config import (
     mock_active_path,
     mock_baseline_path,
+    prompts_dir,
     reports_dir,
     rule_cluster_threshold,
     rule_min_precision,
@@ -27,6 +28,7 @@ from app.config import (
 from app.eval_runner import evaluate_system, load_golden
 from app.extractors.mock import DEFAULT_CONFIG, MockExtractor
 from app.rule_learning import (
+    apply_llm_few_shots,
     apply_soft_proposals,
     cluster_corrections,
     evaluate_rule,
@@ -110,6 +112,18 @@ def run_learning(
 
     active_config = apply_soft_proposals(baseline_config, accepted_proposals)
     after_soft_summary = evaluate_system(MockExtractor(active_config), [], heldout)
+
+    # Render accepted few-shot examples into the next versioned Claude prompt.
+    # This does not call the Claude API; the optional extractor reads the latest
+    # prompt version when EXTRACTOR=claude.
+    llm_prompt_version = "llm_extract_v1.md"
+    llm_prompt_text: str | None = None
+    v1_prompt_path = prompts_dir() / "llm_extract_v1.md"
+    if accepted_proposals and v1_prompt_path.exists():
+        llm_prompt_version = "llm_extract_v2.md"
+        llm_prompt_text = apply_llm_few_shots(
+            v1_prompt_path.read_text(encoding="utf-8"), accepted_proposals
+        )
 
     # ----- Rule promotion candidates ---------------------------------------
     threshold = rule_cluster_threshold()
@@ -234,6 +248,8 @@ def run_learning(
     target_dir.mkdir(parents=True, exist_ok=True)
     _write_json(target_dir / "mock_active.json", active_config)
     _write_json(target_dir / "registry.json", registry)
+    if llm_prompt_text is not None:
+        (target_dir / llm_prompt_version).write_text(llm_prompt_text, encoding="utf-8")
 
     report: dict[str, Any] = {
         "synthetic": True,
@@ -273,6 +289,11 @@ def run_learning(
             "registry": registry,
         },
         "final": _compact(current_summary),
+        "llm_prompt": {
+            "version": llm_prompt_version,
+            "accepted_few_shots": [p["proposal_id"] for p in accepted_proposals],
+            "rendered": llm_prompt_text is not None,
+        },
         "run_dir": str(target_dir.relative_to(ROOT)) if target_dir.is_relative_to(ROOT) else str(target_dir),
         "live_state_overwritten": bool(reset),
     }
@@ -288,5 +309,7 @@ def run_learning(
         registry_path = rules_registry_path()
         registry_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(target_dir / "registry.json", registry_path)
+        if llm_prompt_text is not None:
+            (prompts_dir() / llm_prompt_version).write_text(llm_prompt_text, encoding="utf-8")
 
     return report
