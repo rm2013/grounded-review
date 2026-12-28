@@ -297,6 +297,7 @@ export default function EvalPage() {
                 <th>Before P [boot]</th>
                 <th>Before R [boot]</th>
                 <th>Before F1 [boot]</th>
+                <th>Before TP / FP / FN / TN</th>
                 <th>After P [boot]</th>
                 <th>After R [boot]</th>
                 <th>After F1 [boot]</th>
@@ -316,6 +317,7 @@ export default function EvalPage() {
                     <td>{fmtCI(b.precision, b.precision_ci)}</td>
                     <td>{fmtCI(b.recall, b.recall_ci)}</td>
                     <td>{fmtCI(b.f1, b.f1_ci)}</td>
+                    <td>{b.tp} / {b.fp} / {b.fn} / {b.tn}</td>
                     <td>{fmtCI(a.precision, a.precision_ci)}</td>
                     <td>{fmtCI(a.recall, a.recall_ci)}</td>
                     <td>{fmtCI(a.f1, a.f1_ci)}</td>
@@ -328,6 +330,7 @@ export default function EvalPage() {
                 <td>{fmtCI(bfm.micro.precision, bfm.micro.precision_ci)}</td>
                 <td>{fmtCI(bfm.micro.recall, bfm.micro.recall_ci)}</td>
                 <td>{fmtCI(bfm.micro.f1, bfm.micro.f1_ci)}</td>
+                <td>{bfm.micro.tp} / {bfm.micro.fp} / {bfm.micro.fn} / {bfm.micro.tn}</td>
                 <td>{fmtCI(afm.micro.precision, afm.micro.precision_ci)}</td>
                 <td>{fmtCI(afm.micro.recall, afm.micro.recall_ci)}</td>
                 <td>{fmtCI(afm.micro.f1, afm.micro.f1_ci)}</td>
@@ -338,6 +341,7 @@ export default function EvalPage() {
                 <td>{fmtCI(bfm.macro.precision, bfm.macro.precision_ci)}</td>
                 <td>{fmtCI(bfm.macro.recall, bfm.macro.recall_ci)}</td>
                 <td>{fmtCI(bfm.macro.f1, bfm.macro.f1_ci)}</td>
+                <td className="muted">Mean counts</td>
                 <td>{fmtCI(afm.macro.precision, afm.macro.precision_ci)}</td>
                 <td>{fmtCI(afm.macro.recall, afm.macro.recall_ci)}</td>
                 <td>{fmtCI(afm.macro.f1, afm.macro.f1_ci)}</td>
