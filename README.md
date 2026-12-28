@@ -27,7 +27,7 @@ Open **http://127.0.0.1:8000/** for the walkthrough page. If port 8000 is busy, 
 
 The repository uses Vercel’s **FastAPI framework preset**: `index.py` at the project root exports the ASGI `app` (configured by `[tool.vercel] entrypoint = "index:app"` in `pyproject.toml`). `vercel.json` builds the React app into `public/` for the Vercel CDN and rewrites the SPA routes to `index.html`; FastAPI continues to own all `/api/*` routes. `.vercelignore` keeps local virtualenvs, node modules and runtime state out of the function bundle.
 
-1. Push the repository to GitHub and import it in Vercel (Root Directory: repository root). Vercel should detect the **FastAPI** framework preset from `requirements.txt`; do not set a separate Output Directory.
+1. Push the repository to GitHub and import it in Vercel (Root Directory: repository root). Set **Framework Preset: FastAPI** if it is not detected automatically from `pyproject.toml`/`requirements.txt`, and leave **Output Directory** empty. The root `index.py` is the supported FastAPI entrypoint; there is no `api/index.py` function. When upgrading an older deployment, remove any stale Output Directory override and redeploy without the old build cache.
 2. In Vercel Project Settings → Environment Variables, add:
 
 ```text
