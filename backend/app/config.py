@@ -48,6 +48,12 @@ def reviews_path() -> Path:
     return Path(os.getenv("REVIEWS_PATH", str(runtime_dir() / "reviews.json")))
 
 
+def corrections_runtime_path() -> Path:
+    return Path(
+        os.getenv("CORRECTIONS_RUNTIME_PATH", str(runtime_dir() / "corrections_runtime.json"))
+    )
+
+
 def mock_baseline_path() -> Path:
     return ROOT / "extractor_config" / "mock_baseline.json"
 
