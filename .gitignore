@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+node_modules/
+frontend/dist/
+data/runtime/
+reports/
+runs/
+*.egg-info/
+.DS_Store
