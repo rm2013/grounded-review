@@ -233,7 +233,7 @@ export function ConfusionMatrix({ metrics, title }) {
       <table className="confusion-table">
         <thead>
           <tr>
-            <th />
+            <th>Actual vs predicted</th>
             <th>Predicted: review</th>
             <th>Predicted: auto-accept</th>
           </tr>
