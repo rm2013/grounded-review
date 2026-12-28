@@ -209,7 +209,7 @@ Any fired rule routes to `human_review`; zero fired rules gives `auto_accept`. R
 
 ## Metrics and intervals
 
-Full definitions are in [`docs/metrics.md`](docs/metrics.md).
+Full definitions are in [`docs/metrics.md`](docs/metrics.md). The live deployment audit (SPA routes, metadata, Lighthouse/axe, headers, public mode, 375px banner and links) is in [`docs/site-audit.md`](docs/site-audit.md).
 
 - **Field extraction:** strict matching. A wrong non-null value is both FP and FN; a guessed value for a missing field is an FP; abstaining when a value exists is an FN; both null is TN. Zero denominators display `undefined`, never 0. Per-field, micro and macro precision/recall/F1 are reported.
 - **Routing:** positive gold = fixed golden `needs_review`; predicted positive = sent to `human_review`. Confusion matrix, precision, recall, F1, F2 (recall-weighted), plain accuracy, and a never-route baseline (accuracy paradox).
