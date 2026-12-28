@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_vercel_config_uses_fastapi_preset_public_output_and_spa_rewrites():
     config = json.loads((ROOT / "vercel.json").read_text())
     assert config["version"] == 2
+    # Forces the FastAPI preset for the deployment even if Project Settings say "Other".
+    assert config["framework"] == "fastapi"
     assert "outputDirectory" not in config
     assert "npm --prefix frontend ci" in config["buildCommand"]
     assert "npm --prefix frontend run build" in config["buildCommand"]
