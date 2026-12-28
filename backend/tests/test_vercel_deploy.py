@@ -35,7 +35,7 @@ def test_vercel_python_entrypoint_exports_the_fastapi_app():
     spec = importlib.util.spec_from_file_location("vercel_root_index", ROOT / "index.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    assert module.app.title == "missing-source-demo"
+    assert module.app.title == "grounded-review"
     paths = {getattr(route, "path", "") for route in module.app.routes}
     assert "/api/health" in paths
     assert "/api/walkthrough" in paths

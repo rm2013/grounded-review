@@ -1,4 +1,4 @@
-"""FastAPI application for missing-source-demo.
+"""FastAPI application for grounded-review.
 
 Run from the repository root with:
     .venv/bin/python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
@@ -38,7 +38,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="missing-source-demo",
+    title="grounded-review",
     description="SYNTHETIC DEMO - NOT REAL DATA. Financial review evidence routing and learning loop.",
     version="1.0.0",
     lifespan=lifespan,
@@ -164,7 +164,7 @@ def frontend(full_path: str):
         if index.exists():
             return FileResponse(index)
     return HTMLResponse(
-        "<h1>missing-source-demo API is running</h1>"
+        "<h1>grounded-review API is running</h1>"
         "<p>SYNTHETIC DEMO - NOT REAL DATA</p>"
         "<p>The frontend has not been built yet. Run <code>make setup</code> then "
         "<code>make run</code>, or run the Vite dev server from <code>frontend/</code>.</p>",

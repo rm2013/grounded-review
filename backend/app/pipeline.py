@@ -1,4 +1,4 @@
-"""The complete LangGraph pipeline for missing-source-demo.
+"""The complete LangGraph pipeline for grounded-review.
 
 Nodes: ingest -> extract -> validate -> route -> (auto_accept | human_review)
        -> record_decision

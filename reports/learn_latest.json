@@ -2,7 +2,7 @@
   "synthetic": true,
   "banner": "SYNTHETIC DEMO - NOT REAL DATA",
   "results_label": "Synthetic demo results",
-  "generated_at": "2026-12-28T06:08:52Z",
+  "generated_at": "2026-12-28T09:43:15Z",
   "extractor": "mock",
   "dataset": "benchmark",
   "dataset_note": "All gates and reported numbers use the 300-record benchmark held-out split. The 40-record walkthrough set is disjoint and never feeds corrections or promotion.",
@@ -2443,11 +2443,11 @@
             ]
           }
         },
-        "evaluated_at": "2026-12-28T06:08:52Z",
+        "evaluated_at": "2026-12-28T09:43:15Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T06:08:52Z",
+            "at": "2026-12-28T09:43:15Z",
             "registry_version": 1
           }
         ]
@@ -2805,11 +2805,11 @@
             ]
           }
         },
-        "evaluated_at": "2026-12-28T06:08:52Z",
+        "evaluated_at": "2026-12-28T09:43:15Z",
         "history": [
           {
             "event": "rejected",
-            "at": "2026-12-28T06:08:52Z",
+            "at": "2026-12-28T09:43:15Z",
             "registry_version": 1
           }
         ]
@@ -3136,11 +3136,11 @@
             ]
           }
         },
-        "evaluated_at": "2026-12-28T06:08:52Z",
+        "evaluated_at": "2026-12-28T09:43:15Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T06:08:52Z",
+            "at": "2026-12-28T09:43:15Z",
             "registry_version": 1
           }
         ]
@@ -3467,11 +3467,11 @@
             ]
           }
         },
-        "evaluated_at": "2026-12-28T06:08:52Z",
+        "evaluated_at": "2026-12-28T09:43:15Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T06:08:52Z",
+            "at": "2026-12-28T09:43:15Z",
             "registry_version": 1
           }
         ]
@@ -3719,11 +3719,11 @@
             ]
           }
         },
-        "evaluated_at": "2026-12-28T06:08:52Z",
+        "evaluated_at": "2026-12-28T09:43:15Z",
         "history": [
           {
             "event": "rejected",
-            "at": "2026-12-28T06:08:52Z",
+            "at": "2026-12-28T09:43:15Z",
             "registry_version": 1
           }
         ]
@@ -4409,11 +4409,11 @@
             ]
           }
         },
-        "evaluated_at": "2026-12-28T06:08:52Z",
+        "evaluated_at": "2026-12-28T09:43:15Z",
         "history": [
           {
             "event": "promoted",
-            "at": "2026-12-28T06:08:52Z",
+            "at": "2026-12-28T09:43:15Z",
             "registry_version": 1
           }
         ]
@@ -4432,7 +4432,7 @@
     "registry": {
       "registry_version": 1,
       "ruleset_label": "rules-v1",
-      "generated_at": "2026-12-28T06:08:52Z",
+      "generated_at": "2026-12-28T09:43:15Z",
       "cluster_threshold": 3,
       "min_rule_precision": 0.98,
       "min_rule_support": 10,
@@ -4759,11 +4759,11 @@
               ]
             }
           },
-          "evaluated_at": "2026-12-28T06:08:52Z",
+          "evaluated_at": "2026-12-28T09:43:15Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T06:08:52Z",
+              "at": "2026-12-28T09:43:15Z",
               "registry_version": 1
             }
           ]
@@ -5121,11 +5121,11 @@
               ]
             }
           },
-          "evaluated_at": "2026-12-28T06:08:52Z",
+          "evaluated_at": "2026-12-28T09:43:15Z",
           "history": [
             {
               "event": "rejected",
-              "at": "2026-12-28T06:08:52Z",
+              "at": "2026-12-28T09:43:15Z",
               "registry_version": 1
             }
           ]
@@ -5452,11 +5452,11 @@
               ]
             }
           },
-          "evaluated_at": "2026-12-28T06:08:52Z",
+          "evaluated_at": "2026-12-28T09:43:15Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T06:08:52Z",
+              "at": "2026-12-28T09:43:15Z",
               "registry_version": 1
             }
           ]
@@ -5783,11 +5783,11 @@
               ]
             }
           },
-          "evaluated_at": "2026-12-28T06:08:52Z",
+          "evaluated_at": "2026-12-28T09:43:15Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T06:08:52Z",
+              "at": "2026-12-28T09:43:15Z",
               "registry_version": 1
             }
           ]
@@ -6035,11 +6035,11 @@
               ]
             }
           },
-          "evaluated_at": "2026-12-28T06:08:52Z",
+          "evaluated_at": "2026-12-28T09:43:15Z",
           "history": [
             {
               "event": "rejected",
-              "at": "2026-12-28T06:08:52Z",
+              "at": "2026-12-28T09:43:15Z",
               "registry_version": 1
             }
           ]
@@ -6725,11 +6725,11 @@
               ]
             }
           },
-          "evaluated_at": "2026-12-28T06:08:52Z",
+          "evaluated_at": "2026-12-28T09:43:15Z",
           "history": [
             {
               "event": "promoted",
-              "at": "2026-12-28T06:08:52Z",
+              "at": "2026-12-28T09:43:15Z",
               "registry_version": 1
             }
           ]
@@ -6947,7 +6947,7 @@
       "history": [
         {
           "event": "learning_run",
-          "at": "2026-12-28T06:08:52Z",
+          "at": "2026-12-28T09:43:15Z",
           "promoted": [
             "DR-001",
             "DR-003",
@@ -7547,6 +7547,6 @@
     ],
     "rendered": true
   },
-  "run_dir": "runs/learn-20261228T060904Z",
+  "run_dir": "runs/learn-20261228T094328Z",
   "live_state_overwritten": true
 }

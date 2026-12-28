@@ -23,7 +23,7 @@ Section 8.01 Governing Law
 This Agreement is governed by the internal laws of the State of New York.
 
 General Provisions
-1. This excerpt is a fictional illustration prepared for the missing-source-demo. It does not create any obligation, is not legal advice, and does not describe any real transaction.
+1. This excerpt is a fictional illustration prepared for grounded-review. It does not create any obligation, is not legal advice, and does not describe any real transaction.
 2. Harborlight Manufacturing LLC shall deliver to Fable Ridge Credit Union the notices and compliance certificates described in this excerpt. No provision of this excerpt is a commitment to lend by any real person or entity.
 3. Capitalized terms that are not defined in this excerpt have the meanings given in the closing checklist. All amounts, dates and parties in this excerpt are stated solely for the fictional example.
 4. Notices to the Borrower shall be sent to the Borrower's principal office in Example City, State of Example. Notices to the Lender shall be sent to the Lender's credit administration office, Attention: Synthetic Facility Administrator.
@@ -34,7 +34,7 @@ Section 9.02 Counterparts and Electronic Signatures
 8. No waiver of any provision of this excerpt is effective unless it is in writing and signed by the party granting the waiver. No failure or delay in exercising any right operates as a waiver, and no single exercise prevents any further exercise of that right.
 Section 9.03 Preservation of Records and Audit Cooperation
 9. The Borrower shall keep its books and records in accordance with generally accepted accounting principles applied on a consistent basis, and shall permit the Lender to review those records upon reasonable notice and during normal business hours. The Borrower shall cooperate in good faith with any reasonable request for information about the records described in this excerpt.
-10. This excerpt is a synthetic illustration prepared solely for the missing-source-demo. It is not a real credit agreement, does not create any obligation to lend, and must not be relied upon for any financial, legal or investment decision.
+10. This excerpt is a synthetic illustration prepared solely for grounded-review. It is not a real credit agreement, does not create any obligation to lend, and must not be relied upon for any financial, legal or investment decision.
 11. The headings in this excerpt are for convenience only and do not affect its interpretation. If any provision is held unenforceable, the remaining provisions continue in full force and effect.
 Signature Page
 IN WITNESS WHEREOF, the parties have executed this excerpt as of the date first written above.

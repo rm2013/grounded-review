@@ -1,4 +1,4 @@
-"""Pure metric math for missing-source-demo.
+"""Pure metric math for grounded-review.
 
 Field extraction (Level 1)
 ---------------------------

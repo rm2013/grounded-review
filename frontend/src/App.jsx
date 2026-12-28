@@ -25,9 +25,9 @@ export default function App() {
       </div>
       <header className="app-header">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">MS</div>
+          <div className="brand-mark" aria-hidden="true">GR</div>
           <div>
-            <div className="brand-name">missing-source-demo</div>
+            <div className="brand-name">grounded-review</div>
             <div className="brand-sub">Evidence routing and a guarded learning loop for credit-agreement extraction</div>
           </div>
         </div>

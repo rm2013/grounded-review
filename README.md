@@ -1,4 +1,4 @@
-# missing-source-demo
+# grounded-review
 
 **SYNTHETIC DEMO - NOT REAL DATA**
 
@@ -32,8 +32,8 @@ The repository uses Vercel’s **FastAPI framework preset**: `index.py` at the p
 
 ```text
 EXTRACTOR=mock
-AUDIT_LOG_PATH=/tmp/missing-source-demo/audit_log.jsonl
-REVIEWS_PATH=/tmp/missing-source-demo/reviews.json
+AUDIT_LOG_PATH=/tmp/grounded-review/audit_log.jsonl
+REVIEWS_PATH=/tmp/grounded-review/reviews.json
 ```
 
 3. Deploy with `vercel --prod`, or let the GitHub integration deploy `main`.
@@ -44,7 +44,7 @@ The committed `extractor_config/mock_active.json`, `rules/registry.json` and `re
 ### Docker one-liner
 
 ```bash
-docker build -t missing-source-demo . && docker run --rm -p 8765:8000 missing-source-demo
+docker build -t grounded-review . && docker run --rm -p 8765:8000 grounded-review
 ```
 
 Then open **http://127.0.0.1:8765/**. The container entrypoint reseeds the synthetic data and starts FastAPI serving the built React app.
@@ -264,15 +264,15 @@ All figures below are **synthetic demo results** computed by this repository on 
 ```text
 .venv/bin/python scripts/seed_data.py --check
 SYNTHETIC DEMO - NOT REAL DATA
-Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggregate ad1cf6457becc8ede16a4368ce3898caf12166558b87590f08129624d9b64472).
+Benchmark check OK: 303 generated files match data/benchmark/SHA256SUMS (aggregate 86e5025726ad258bee077ec00d584165b411e6119fb94e304efa8a06d604fd03).
 ```
 
 ### `make test`
 
 ```text
 .venv/bin/python -m pytest -q
-........................................................................ [ 79%]
-...................                                                      [100%]
+........................................................................ [ 76%]
+......................                                                   [100%]
 ```
 
 ### `make learn RESET=1`
@@ -358,7 +358,7 @@ SILENT ERRORS (headline): 0 of 110 held-out records (0.00% [0.0000, 0.0337])
 Determinism share: 42 / 770 (5.45% [0.0312, 0.0857]); model-resolved 728; rule-resolved accuracy: 1.0000 [1.0000, 1.0000] (42/42); interval method: record_bootstrap
 Format drift: rule coverage under drift = 0/60 (0.00% [0.0000, 0.0000]); routed to review=10; fell back to model=20
 
-Run directory: runs/learn-20261228T052034Z
+Run directory: runs/learn-20261228T094328Z
 Learn report for the UI: reports/learn_latest.json
 Live state WAS overwritten (--reset): extractor_config/mock_active.json and rules/registry.json now match this run.
 ```
@@ -461,7 +461,7 @@ R6 validator effect on routing (held-out; synthetic demo results):
   Without R6: precision=0.4667 recall=0.5833 TP=21 FP=24 FN=15
   With R6:    precision=0.5455 recall=1.0000 TP=36 FP=30 FN=0
 
-Latest learn report: /home/rashid/workspace/missing-source-demo/reports/learn_latest.json (generated 2026-12-28T05:20:23Z; live state was applied with --reset).
+Latest learn report: /home/rashid/workspace/grounded-review/reports/learn_latest.json (generated 2026-12-28T09:43:15Z; live state was applied with --reset).
 ```
 
 ---
@@ -484,7 +484,7 @@ Latest learn report: /home/rashid/workspace/missing-source-demo/reports/learn_la
 ## Repository map
 
 ```text
-missing-source-demo/
+grounded-review/
 ├── README.md
 ├── LICENSE                               # MIT
 ├── Dockerfile / .dockerignore

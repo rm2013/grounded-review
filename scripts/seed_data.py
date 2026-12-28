@@ -146,7 +146,7 @@ def boilerplate(fields: dict, rng: random.Random) -> list[str]:
     clauses = [
         "General Provisions",
         (
-            "1. This excerpt is a fictional illustration prepared for the missing-source-demo. "
+            "1. This excerpt is a fictional illustration prepared for grounded-review. "
             "It does not create any obligation, is not legal advice, and does not describe any real transaction."
         ),
         (
@@ -188,7 +188,7 @@ def boilerplate(fields: dict, rng: random.Random) -> list[str]:
             "records described in this excerpt."
         ),
         (
-            "10. This excerpt is a synthetic illustration prepared solely for the missing-source-demo. It is not a real credit "
+            "10. This excerpt is a synthetic illustration prepared solely for grounded-review. It is not a real credit "
             "agreement, does not create any obligation to lend, and must not be relied upon for any financial, legal or "
             "investment decision."
         ),
