@@ -1,10 +1,7 @@
 .git
 .venv
-.pytest_cache
+.vercel
 __pycache__
 *.pyc
 .env
 frontend/node_modules
-runs
-data/runtime
-docs/screenshots
